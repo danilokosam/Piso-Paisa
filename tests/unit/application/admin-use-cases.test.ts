@@ -3,7 +3,7 @@ import { InMemoryApartmentRepository } from '../../../src/adapters/in-memory/in-
 import { InMemoryImageStorage } from '../../../src/adapters/in-memory/in-memory-image-storage';
 import { createAdminUseCases, type AdminUseCases } from '../../../src/application/admin-use-cases';
 import { ConflictError, ForbiddenError } from '../../../src/ports/errors';
-import type { SiteRebuildTrigger } from '../../../src/ports/site-rebuild-trigger';
+import type { RebuildRecord, SiteRebuildTrigger } from '../../../src/ports/site-rebuild-trigger';
 import { imagePath, LISTING_ID, validInput } from '../../fixtures/apartment-input';
 
 const OTHER_ID = '9b1c2d3e-4f50-4a6b-8c7d-8e9f0a1b2c3d';
@@ -12,14 +12,22 @@ const upload = (n: number) => ({ path: imagePath(n), blob: photo() });
 
 let repo: InMemoryApartmentRepository;
 let storage: InMemoryImageStorage;
-let rebuild: SiteRebuildTrigger & { calls: number };
+let rebuild: SiteRebuildTrigger & { calls: number; record: RebuildRecord | null };
 let admin: AdminUseCases;
 let suffixes: string[];
 
 beforeEach(() => {
   repo = new InMemoryApartmentRepository();
   storage = new InMemoryImageStorage('https://cdn.test');
-  rebuild = { calls: 0, request: async () => void rebuild.calls++ };
+  rebuild = {
+    calls: 0,
+    record: null,
+    request: async () => {
+      rebuild.calls++;
+      return { outcome: 'triggered' };
+    },
+    latest: async () => rebuild.record,
+  };
   suffixes = ['a1b2', 'c3d4', 'e5f6', 'g7h8'];
   admin = createAdminUseCases({
     apartments: repo,
@@ -341,5 +349,59 @@ describe('find', () => {
   it('maps data source failures', async () => {
     vi.spyOn(repo, 'findById').mockRejectedValue(new Error('down'));
     expect(await admin.find(LISTING_ID)).toEqual({ ok: false, error: 'save.failed' });
+  });
+});
+
+describe('publishing (BR-84, BR-85)', () => {
+  it('warns when the rebuild was throttled, so the admin can publish again', async () => {
+    rebuild.request = async () => ({ outcome: 'throttled', retryAfter: 12 });
+    const result = await admin.save({
+      mode: 'create',
+      id: LISTING_ID,
+      input: validInput(),
+      uploads: [upload(1)],
+    });
+    expect(result).toMatchObject({ ok: true, warnings: ['rebuild.throttled'] });
+  });
+
+  it('publish() requests one rebuild and returns its outcome', async () => {
+    expect(await admin.publish()).toEqual({
+      ok: true,
+      value: { outcome: 'triggered' },
+      warnings: [],
+    });
+    expect(rebuild.calls).toBe(1);
+  });
+
+  it('publish() passes the cool-down through', async () => {
+    rebuild.request = async () => ({ outcome: 'throttled', retryAfter: 7 });
+    expect(await admin.publish()).toMatchObject({
+      ok: true,
+      value: { outcome: 'throttled', retryAfter: 7 },
+    });
+  });
+
+  it('publish() fails with rebuild.failed, or auth.forbidden for non-admins', async () => {
+    rebuild.request = async () => {
+      throw new Error('down');
+    };
+    expect(await admin.publish()).toEqual({ ok: false, error: 'rebuild.failed' });
+    rebuild.request = async () => {
+      throw new ForbiddenError('no');
+    };
+    expect(await admin.publish()).toEqual({ ok: false, error: 'auth.forbidden' });
+  });
+
+  it('publishState() reads the latest rebuild record', async () => {
+    const now = new Date('2026-12-05T12:00:00Z');
+    rebuild.record = { outcome: 'triggered', requestedAt: new Date('2026-12-05T11:59:00Z') };
+    expect(await admin.publishState(now)).toEqual({
+      kind: 'publishing',
+      since: rebuild.record.requestedAt,
+    });
+    rebuild.latest = async () => {
+      throw new Error('offline');
+    };
+    expect(await admin.publishState(now)).toEqual({ kind: 'unknown' });
   });
 });

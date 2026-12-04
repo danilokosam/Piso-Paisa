@@ -38,6 +38,15 @@ export const adminText = {
     deleted: 'Apartamento eliminado.',
     statusChanged: 'Estado actualizado.',
   },
+  publish: {
+    publishing: 'Publicando los cambios… el sitio público se actualiza en 1–3 minutos.',
+    published: 'Sitio publicado: {when}.',
+    unpublished: 'Hay cambios que todavía no están en el sitio público.',
+    publishNow: 'Publicar ahora',
+    publishingNow: 'Publicando…',
+    started: 'Publicación iniciada. Los cambios aparecerán en 1–3 minutos.',
+    wait: 'Se acaba de iniciar otra publicación. Inténtalo de nuevo en {seconds} s.',
+  },
   editor: {
     createHeading: 'Nuevo apartamento',
     editHeading: 'Editar apartamento',
@@ -157,7 +166,9 @@ export const adminText = {
     'auth.notAdmin': 'Este usuario no es administrador.',
     // Warnings
     'rebuild.failed':
-      'Se guardó, pero no se pudo pedir la actualización del sitio. Se aplicará en la próxima.',
+      'Se guardó, pero no se pudo publicar el sitio. Usa «Publicar ahora» para reintentarlo.',
+    'rebuild.throttled':
+      'Se guardó. Hubo otra publicación hace unos segundos: usa «Publicar ahora» para incluir este cambio.',
     'photos.cleanupFailed': 'Se guardó, pero algunas fotos antiguas no se pudieron borrar.',
   } as Record<string, string>,
 };

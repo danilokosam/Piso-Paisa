@@ -35,6 +35,7 @@ export async function ensureUser(email: string, { admin }: { admin: boolean }): 
 }
 
 export async function resetData(): Promise<void> {
+  await service.from('site_rebuilds').delete().gte('id', 0);
   await service.from('apartments').delete().not('id', 'is', null);
   const bucket = service.storage.from(BUCKET);
   const { data: folders } = await bucket.list('', { limit: 1000 });
@@ -113,4 +114,41 @@ export function collectConsoleErrors(page: Page): string[] {
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
   page.on('pageerror', (e) => errors.push(e.message));
   return errors;
+}
+
+type RebuildOutcome = 'pending' | 'triggered' | 'throttled' | 'failed';
+
+/** Records a past rebuild request, as the Edge Function would. */
+export async function recordRebuild(outcome: RebuildOutcome, secondsAgo = 0): Promise<void> {
+  const requested_at = new Date(Date.now() - secondsAgo * 1000).toISOString();
+  const { error } = await service.from('site_rebuilds').insert({ outcome, requested_at });
+  if (error) throw error;
+}
+
+export type RebuildReply = 'triggered' | 'failed' | { throttled: number };
+
+/**
+ * Stands in for the `trigger-rebuild` Edge Function (tested on its own in tests/functions):
+ * answers like it and records the outcome in `site_rebuilds`. Returns the call counter.
+ */
+export async function stubRebuild(
+  page: Page,
+  reply: RebuildReply = 'triggered',
+): Promise<{ calls: number }> {
+  const counter = { calls: 0 };
+  await page.route('**/functions/v1/trigger-rebuild', async (route) => {
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204 });
+    counter.calls++;
+    if (reply === 'triggered') {
+      await recordRebuild('triggered');
+      return route.fulfill({ json: { outcome: 'triggered' } });
+    }
+    if (reply === 'failed') {
+      await recordRebuild('failed');
+      return route.fulfill({ status: 502, json: { outcome: 'failed' } });
+    }
+    await recordRebuild('throttled');
+    return route.fulfill({ json: { outcome: 'throttled', retryAfter: reply.throttled } });
+  });
+  return counter;
 }

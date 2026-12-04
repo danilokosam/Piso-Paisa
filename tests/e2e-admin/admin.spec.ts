@@ -10,7 +10,9 @@ import {
   service,
   signIn,
   signInAsAdmin,
+  recordRebuild,
   storedFiles,
+  stubRebuild,
   VISITOR_EMAIL,
 } from './support';
 
@@ -19,8 +21,9 @@ test.beforeAll(async () => {
   await ensureUser(VISITOR_EMAIL, { admin: false });
 });
 
-test.beforeEach(async () => {
+test.beforeEach(async ({ page }) => {
   await resetData();
+  await stubRebuild(page);
 });
 
 test.describe('access (BR-80, BR-81)', () => {
@@ -99,7 +102,7 @@ test.describe('create', () => {
 
     await page.getByRole('button', { name: 'Guardar' }).click();
     await expect(page).toHaveURL(/\/admin\/$/, { timeout: 30_000 });
-    await expect(page.getByRole('status')).toContainText('Cambios guardados.');
+    await expect(page.locator('#flash')).toContainText('Cambios guardados.');
     const row = page.getByRole('row', { name: /Apartamento nuevo en Belén con vista/ });
     await expect(row).toContainText('Disponible');
     await expect(row).toContainText('$ 520.000.000 COP');
@@ -199,7 +202,7 @@ test.describe('status and delete', () => {
 
     await row.getByRole('combobox').selectOption('sold');
     await row.getByRole('button', { name: 'Aplicar' }).click();
-    await expect(page.getByRole('status')).toHaveText('Estado actualizado.');
+    await expect(page.locator('#flash')).toHaveText('Estado actualizado.');
     await expect(row).toContainText('Vendido');
     const { data } = await service
       .from('apartments')
@@ -224,7 +227,7 @@ test.describe('status and delete', () => {
       return dialog.accept();
     });
     await row.getByRole('button', { name: 'Eliminar' }).click();
-    await expect(page.getByRole('status')).toHaveText('Apartamento eliminado.');
+    await expect(page.locator('#flash')).toHaveText('Apartamento eliminado.');
     await expect(row).toBeHidden();
     const { count } = await service.from('apartments').select('*', { count: 'exact', head: true });
     expect(count).toBe(0);
@@ -280,4 +283,76 @@ test.describe('loading states (skeletons)', () => {
     await expect(page.getByTestId('photo-skeleton')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Guardar' }).locator('svg')).toHaveCount(1);
   });
+});
+
+test.describe('publishing the public site (BR-84, BR-85)', () => {
+  test('saving publishes once and the dashboard says the site is updating', async ({ page }) => {
+    const rebuild = await stubRebuild(page);
+    const listing = await seedListing();
+    await signInAsAdmin(page);
+    await page.goto(`/admin/apartamento/?id=${listing.id}`);
+    await page.getByLabel('Barrio o vereda').fill('Envigado Centro');
+    await page.getByRole('button', { name: 'Guardar' }).click();
+    await expect(page.getByRole('heading', { name: 'Apartamentos' })).toBeVisible();
+    await expect(page.getByTestId('publish-status')).toContainText('Publicando los cambios');
+    await expect(page.getByRole('button', { name: 'Publicar ahora' })).toBeHidden();
+    expect(rebuild.calls).toBe(1);
+  });
+
+  test('a failed publish keeps the change and offers to retry', async ({ page }) => {
+    await stubRebuild(page, 'failed');
+    const listing = await seedListing();
+    await signInAsAdmin(page);
+    await page.goto(`/admin/apartamento/?id=${listing.id}`);
+    await page.getByLabel('Barrio o vereda').fill('Envigado Centro');
+    await page.getByRole('button', { name: 'Guardar' }).click();
+    await expect(page.locator('#flash')).toContainText('no se pudo publicar el sitio');
+    const status = page.getByTestId('publish-status');
+    await expect(status).toContainText('Hay cambios que todavía no están en el sitio público.');
+
+    const retry = await stubRebuild(page, 'triggered');
+    await page.getByRole('button', { name: 'Publicar ahora' }).click();
+    await expect(page.locator('#flash')).toHaveText(
+      'Publicación iniciada. Los cambios aparecerán en 1–3 minutos.',
+    );
+    await expect(status).toContainText('Publicando los cambios');
+    expect(retry.calls).toBe(1);
+  });
+
+  test('publishing during the cool-down says how long to wait', async ({ page }) => {
+    await recordRebuild('throttled');
+    await stubRebuild(page, { throttled: 12 });
+    await signInAsAdmin(page);
+    await page.getByRole('button', { name: 'Publicar ahora' }).click();
+    await expect(page.locator('#flash')).toHaveText(
+      'Se acaba de iniciar otra publicación. Inténtalo de nuevo en 12 s.',
+    );
+    await expect(page.getByRole('button', { name: 'Publicar ahora' })).toBeVisible();
+  });
+
+  test('shows when the site was last published', async ({ page }) => {
+    await recordRebuild('triggered', 600);
+    await signInAsAdmin(page);
+    await expect(page.getByTestId('publish-status')).toContainText('Sitio publicado:');
+  });
+
+  test('deleting a listing also publishes once', async ({ page }) => {
+    const rebuild = await stubRebuild(page);
+    await seedListing();
+    await signInAsAdmin(page);
+    page.once('dialog', (d) => void d.accept());
+    await page.getByRole('button', { name: 'Eliminar' }).click();
+    await expect(page.locator('#flash')).toContainText('Apartamento eliminado.');
+    await expect(page.getByTestId('publish-status')).toContainText('Publicando los cambios');
+    expect(rebuild.calls).toBe(1);
+  });
+});
+
+test('the admin panel does not opt in to page transitions', async ({ page, request }) => {
+  await page.goto('/admin/');
+  for (const href of await page
+    .locator('link[rel="stylesheet"]')
+    .evaluateAll((links) => links.map((l) => (l as HTMLLinkElement).href))) {
+    expect(await (await request.get(href)).text()).not.toContain('@view-transition');
+  }
 });

@@ -14,7 +14,8 @@ import { type FieldErrors, fieldErrorsOf } from '../domain/shared/validation';
 import type { ApartmentRepository } from '../ports/apartment-repository';
 import { ConflictError, ForbiddenError, NotFoundError } from '../ports/errors';
 import type { ImageStorage } from '../ports/image-storage';
-import type { SiteRebuildTrigger } from '../ports/site-rebuild-trigger';
+import type { RebuildRequestResult, SiteRebuildTrigger } from '../ports/site-rebuild-trigger';
+import { publishStateOf, type PublishState } from '../domain/publishing/publish-state';
 
 /**
  * Admin use cases (BR-60…BR-66, BR-80…BR-85). Framework-free: the admin pages call these
@@ -29,9 +30,10 @@ export type AdminError =
   | 'save.uploadFailed'
   | 'save.failed'
   | 'auth.forbidden'
+  | 'rebuild.failed'
   | StatusTransitionError;
 
-export type AdminWarning = 'rebuild.failed' | 'photos.cleanupFailed';
+export type AdminWarning = 'rebuild.failed' | 'rebuild.throttled' | 'photos.cleanupFailed';
 
 export type { FieldErrors };
 
@@ -95,9 +97,30 @@ export function createAdminUseCases(deps: AdminDeps) {
 
   async function requestRebuild(warnings: AdminWarning[]): Promise<void> {
     try {
-      await rebuild.request();
+      const result = await rebuild.request();
+      if (result.outcome === 'throttled') warnings.push('rebuild.throttled');
     } catch {
       warnings.push('rebuild.failed');
+    }
+  }
+
+  /** "Publish now": retries a failed or throttled rebuild (BR-85). */
+  async function publish(): Promise<AdminResult<RebuildRequestResult>> {
+    try {
+      return { ok: true, value: await rebuild.request(), warnings: [] };
+    } catch (error) {
+      return {
+        ok: false,
+        error: error instanceof ForbiddenError ? 'auth.forbidden' : 'rebuild.failed',
+      };
+    }
+  }
+
+  async function publishState(now: Date = new Date()): Promise<PublishState> {
+    try {
+      return publishStateOf(await rebuild.latest(), now);
+    } catch {
+      return { kind: 'unknown' };
     }
   }
 
@@ -264,7 +287,7 @@ export function createAdminUseCases(deps: AdminDeps) {
     }
   }
 
-  return { save, changeStatus, remove, list, find };
+  return { save, changeStatus, remove, list, find, publish, publishState };
 }
 
 export type AdminUseCases = ReturnType<typeof createAdminUseCases>;
