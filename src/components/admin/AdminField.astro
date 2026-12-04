@@ -1,0 +1,81 @@
+---
+/**
+ * One labelled admin form control with its error slot. Field names are the dotted domain
+ * paths, so validation errors (e.g. `title.es`) land next to the right control.
+ */
+interface Props {
+  label: string;
+  name: string;
+  type?: 'text' | 'number' | 'textarea' | 'select';
+  options?: ReadonlyArray<{ value: string; label: string; group?: string }>;
+  hint?: string;
+  attrs?: Record<string, string | number | boolean>;
+  class?: string;
+}
+
+const {
+  label,
+  name,
+  type = 'text',
+  options = [],
+  hint,
+  attrs = {},
+  class: className,
+} = Astro.props;
+const id = `f-${name.replace(/[^a-zA-Z0-9]+/g, '-')}`;
+const errorId = `${id}-error`;
+const hintId = hint ? `${id}-hint` : undefined;
+const describedBy = [hintId, errorId].filter(Boolean).join(' ');
+const control = 'mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2';
+const groups = [...new Set(options.map((o) => o.group).filter(Boolean))] as string[];
+---
+
+<div class={className}>
+  <label for={id} class="block text-sm font-medium">
+    {label}
+  </label>
+  {type === 'textarea' ? (
+    <textarea
+      id={id}
+      name={name}
+      rows="6"
+      class={control}
+      aria-describedby={describedBy}
+      {...attrs}
+    />
+  ) : type === 'select' ? (
+    <select id={id} name={name} class={control} aria-describedby={describedBy} {...attrs}>
+      {groups.length === 0
+        ? options.map((o) => <option value={o.value}>{o.label}</option>)
+        : [
+            ...options
+              .filter((o) => !o.group)
+              .map((o) => <option value={o.value}>{o.label}</option>),
+            ...groups.map((g) => (
+              <optgroup label={g}>
+                {options
+                  .filter((o) => o.group === g)
+                  .map((o) => (
+                    <option value={o.value}>{o.label}</option>
+                  ))}
+              </optgroup>
+            )),
+          ]}
+    </select>
+  ) : (
+    <input
+      id={id}
+      name={name}
+      type={type}
+      class={control}
+      aria-describedby={describedBy}
+      {...attrs}
+    />
+  )}
+  {hint && (
+    <p id={hintId} class="mt-1 text-xs text-slate-500">
+      {hint}
+    </p>
+  )}
+  <p id={errorId} data-error-for={name} class="mt-1 text-sm text-red-700" hidden></p>
+</div>

@@ -1,0 +1,41 @@
+---
+import '../styles/global.css';
+import { adminText } from '../i18n/admin';
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title} · {adminText.title} · Piso-Paisa</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body class="min-h-screen bg-slate-100 text-slate-900 antialiased">
+    <header class="border-b border-slate-200 bg-white">
+      <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
+        <a href="/admin/" class="font-bold text-teal-700">
+          Piso-Paisa · {adminText.title}
+        </a>
+        <div id="session" hidden class="flex items-center gap-3 text-sm">
+          <span id="session-email"></span>
+          <button id="sign-out" type="button" class="rounded border border-slate-300 px-3 py-1">
+            {adminText.login.signOut}
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="mx-auto max-w-6xl px-4 py-6">
+      <p id="flash" role="status" class="mb-4 rounded bg-green-100 p-3 text-green-900" hidden></p>
+      <p id="error" role="alert" class="mb-4 rounded bg-red-100 p-3 text-red-900" hidden></p>
+      <slot />
+    </main>
+  </body>
+</html>
