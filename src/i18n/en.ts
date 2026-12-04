@@ -98,6 +98,16 @@ export const en: Dictionary = {
     bathrooms: '{count} ba',
     parking: '{count} pkg',
   },
+  viewer: {
+    open: 'Enlarge photo {n} of {total}',
+    show: 'Show photo {n}',
+    all: 'All photos',
+    close: 'Close',
+    zoom: 'Zoom in or out',
+    previous: 'Previous photo',
+    next: 'Next photo',
+    error: 'The photo could not be loaded.',
+  },
   amenities: {
     elevator: 'Elevator',
     pool: 'Swimming pool',

@@ -73,5 +73,6 @@ export type ImageResolver = ReturnType<typeof createImageResolver>;
 export const IMAGE_SIZES = Object.freeze({
   card: '(min-width: 1280px) 360px, (min-width: 640px) 50vw, 100vw',
   hero: '(min-width: 1152px) 1120px, 100vw',
-  gallery: '(min-width: 1152px) 560px, (min-width: 640px) 50vw, 100vw',
+  /** Thumbnails under the main photo (w-24 / sm:w-32). */
+  thumb: '(min-width: 640px) 128px, 96px',
 });

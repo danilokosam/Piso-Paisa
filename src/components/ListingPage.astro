@@ -26,6 +26,7 @@ import { IMAGE_SIZES } from '../infrastructure/responsive-image';
 import { loadSiteData } from '../infrastructure/site-data';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import AmenityIcon from './icons/AmenityIcon.astro';
+import PhotoGallery from './PhotoGallery.astro';
 import { priceSummary, whatsappUrl } from '../presentation/listing-view';
 import { listingJsonLd, safeJson } from '../seo/structured-data';
 
@@ -47,7 +48,7 @@ const url = new URL(listingPath(locale, apartment.slug), site).toString();
 const absolute = (src: string) => new URL(src, site).toString();
 const photos = await Promise.all(
   apartment.images.map(async (photo, index) => ({
-    ...(await image(photo, index === 0 ? IMAGE_SIZES.hero : IMAGE_SIZES.gallery)),
+    ...(await image(photo, IMAGE_SIZES.hero)),
     alt:
       (locale === 'en' ? (photo.altEn ?? photo.altEs) : photo.altEs) ??
       format(dict.listing.photoAlt, { title, n: index + 1 }),
@@ -150,27 +151,7 @@ const cover = photos[0];
       )}
     </header>
 
-    <section aria-label={dict.listing.photos}>
-      <ul class="grid gap-2 sm:grid-cols-2">
-        {photos.map((photo, index) => (
-          <li class:list={['skeleton rounded-lg', { 'sm:col-span-2': index === 0 }]}>
-            <img
-              src={photo.src}
-              srcset={photo.srcset}
-              sizes={photo.sizes}
-              alt={photo.alt}
-              width={photo.width}
-              height={photo.height}
-              loading={index === 0 ? 'eager' : 'lazy'}
-              fetchpriority={index === 0 ? 'high' : 'auto'}
-              decoding="async"
-              data-transition-key={index === 0 ? apartment.slug : undefined}
-              class:list={['w-full rounded-lg object-cover', { 'listing-hero': index === 0 }]}
-            />
-          </li>
-        ))}
-      </ul>
-    </section>
+    <PhotoGallery locale={locale} transitionKey={apartment.slug} photos={photos} />
 
     <div class="grid gap-6 lg:grid-cols-[1fr_20rem]">
       <div class="space-y-6">
