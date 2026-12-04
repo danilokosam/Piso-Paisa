@@ -4,6 +4,7 @@ import { MUNICIPALITIES, SUBREGIONS } from '../domain/location/antioquia';
 import { OPERATION_FILTERS, SORT_OPTIONS } from '../domain/search/search';
 import type { Locale } from '../domain/shared/locale';
 import { format, t } from '../i18n/translate';
+import { IMAGE_SIZES } from '../infrastructure/responsive-image';
 import { loadSiteData } from '../infrastructure/site-data';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { safeJson } from '../seo/structured-data';
@@ -15,7 +16,10 @@ interface Props {
 
 const { locale } = Astro.props;
 const dict = t(locale);
-const { catalog, imageUrl } = await loadSiteData();
+const { catalog, image } = await loadSiteData();
+const covers = await Promise.all(
+  catalog.map((item) => item.coverImage && image(item.coverImage, IMAGE_SIZES.card)),
+);
 
 const usedMunicipalities = new Set(catalog.map((i) => i.municipalityId));
 const municipalityGroups = SUBREGIONS.map((s) => ({
@@ -196,12 +200,7 @@ const field = 'mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1.5'
 
       <ul id="listing-grid" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {catalog.map((item, index) => (
-          <ListingCard
-            item={item}
-            locale={locale}
-            imageUrl={item.coverImage && imageUrl(item.coverImage.path)}
-            eager={index < 3}
-          />
+          <ListingCard item={item} locale={locale} image={covers[index]} eager={index < 3} />
         ))}
       </ul>
 

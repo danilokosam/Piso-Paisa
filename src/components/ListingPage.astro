@@ -6,6 +6,7 @@ import { formatCop } from '../domain/money/cop';
 import type { Locale } from '../domain/shared/locale';
 import { catalogPath, listingPath } from '../i18n/routes';
 import { format, localizedText, t } from '../i18n/translate';
+import { IMAGE_SIZES } from '../infrastructure/responsive-image';
 import { loadSiteData } from '../infrastructure/site-data';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { priceSummary, whatsappUrl } from '../presentation/listing-view';
@@ -18,7 +19,7 @@ interface Props {
 
 const { locale, apartment } = Astro.props;
 const dict = t(locale);
-const { env, imageUrl } = await loadSiteData();
+const { env, image } = await loadSiteData();
 
 const title = localizedText(apartment.title, locale);
 const description = localizedText(apartment.description, locale);
@@ -26,14 +27,15 @@ const municipality = findMunicipality(apartment.municipalityId)?.name ?? '';
 const place = `${apartment.neighborhood}, ${municipality}`;
 const site = Astro.site ?? new URL(Astro.url.origin);
 const url = new URL(listingPath(locale, apartment.slug), site).toString();
-const absolute = (path: string) => new URL(imageUrl(path), site).toString();
-const photos = apartment.images.map((image, index) => ({
-  ...image,
-  src: imageUrl(image.path),
-  alt:
-    (locale === 'en' ? (image.altEn ?? image.altEs) : image.altEs) ??
-    format(dict.listing.photoAlt, { title, n: index + 1 }),
-}));
+const absolute = (src: string) => new URL(src, site).toString();
+const photos = await Promise.all(
+  apartment.images.map(async (photo, index) => ({
+    ...(await image(photo, index === 0 ? IMAGE_SIZES.hero : IMAGE_SIZES.gallery)),
+    alt:
+      (locale === 'en' ? (photo.altEn ?? photo.altEs) : photo.altEs) ??
+      format(dict.listing.photoAlt, { title, n: index + 1 }),
+  })),
+);
 
 const characteristics = [
   [dict.listing.area, format(dict.units.m2, { value: apartment.areaM2 })],
@@ -61,9 +63,9 @@ const contactUrl =
 const jsonLd = listingJsonLd(apartment, {
   locale,
   url,
-  imageUrls: photos.map((p) => absolute(p.path)),
+  imageUrls: photos.map((p) => absolute(p.src)),
 });
-const cover = apartment.images[0];
+const cover = photos[0];
 ---
 
 <BaseLayout
@@ -71,7 +73,7 @@ const cover = apartment.images[0];
   title={`${title} · ${place}`}
   description={description.slice(0, 160)}
   page={{ kind: 'listing', slug: apartment.slug }}
-  ogImage={cover && absolute(cover.path)}
+  ogImage={cover && absolute(cover.src)}
 >
   <script slot="head" is:inline type="application/ld+json" set:html={safeJson(jsonLd)} />
   <a href={catalogPath(locale)} class="text-sm text-teal-700 hover:underline">
@@ -116,6 +118,8 @@ const cover = apartment.images[0];
           <li class={index === 0 ? 'sm:col-span-2' : ''}>
             <img
               src={photo.src}
+              srcset={photo.srcset}
+              sizes={photo.sizes}
               alt={photo.alt}
               width={photo.width}
               height={photo.height}

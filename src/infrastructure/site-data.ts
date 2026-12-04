@@ -2,6 +2,7 @@ import type { Apartment } from '../domain/apartment/schema';
 import { type CatalogItem, toCatalogItem } from '../domain/search/catalog-item';
 import { createBuildContainer } from './container';
 import { type Env, parseEnv } from './env';
+import { createImageResolver, type ImageResolver } from './responsive-image';
 
 export interface SiteData {
   env: Env;
@@ -9,7 +10,8 @@ export interface SiteData {
   apartments: Apartment[];
   /** Compact projection embedded in the catalog page for client-side filtering (ADR 0006). */
   catalog: CatalogItem[];
-  imageUrl: (path: string) => string;
+  /** Responsive, self-hosted variants of a listing photo (ADR 0008). */
+  image: ImageResolver;
 }
 
 let cached: Promise<SiteData> | undefined;
@@ -28,7 +30,7 @@ export function loadSiteData(): Promise<SiteData> {
       env,
       apartments: publicApartments,
       catalog: publicApartments.map(toCatalogItem),
-      imageUrl: (path) => images.publicUrl(path),
+      image: createImageResolver(env, (path) => images.publicUrl(path)),
     };
   })();
   return cached;

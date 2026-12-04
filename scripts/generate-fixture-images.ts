@@ -1,5 +1,5 @@
 /**
- * Generates placeholder WebP photos for the fixture dataset into public/fixtures/images.
+ * Generates placeholder WebP photos for the fixture dataset into src/assets/fixtures/images.
  * Run with: bun scripts/generate-fixture-images.ts
  * Output is committed so builds and e2e tests need no network.
  */
@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 import sharp from 'sharp';
 import { FIXTURE_APARTMENTS } from '../src/adapters/in-memory/fixtures';
 
-const OUT = join(import.meta.dirname, '..', 'public', 'fixtures', 'images');
+const OUT = join(import.meta.dirname, '..', 'src', 'assets', 'fixtures', 'images');
 const PALETTE = ['#0f766e', '#1d4ed8', '#b45309', '#7c3aed', '#be123c', '#15803d', '#0369a1'];
 
 for (const [index, apartment] of FIXTURE_APARTMENTS.entries()) {

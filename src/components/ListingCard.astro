@@ -2,6 +2,7 @@
 import { findMunicipality } from '../domain/location/antioquia';
 import type { CatalogItem } from '../domain/search/catalog-item';
 import type { Locale } from '../domain/shared/locale';
+import type { ResponsiveImage } from '../infrastructure/responsive-image';
 import { listingPath } from '../i18n/routes';
 import { format, localizedText, t } from '../i18n/translate';
 import { priceSummary } from '../presentation/listing-view';
@@ -9,12 +10,12 @@ import { priceSummary } from '../presentation/listing-view';
 interface Props {
   item: CatalogItem;
   locale: Locale;
-  imageUrl: string | undefined;
+  image: ResponsiveImage | undefined;
   /** First cards load eagerly to improve LCP. */
   eager?: boolean;
 }
 
-const { item, locale, imageUrl, eager = false } = Astro.props;
+const { item, locale, image, eager = false } = Astro.props;
 const dict = t(locale);
 const title = localizedText(item.title, locale);
 const municipality = findMunicipality(item.municipalityId)?.name ?? '';
@@ -25,12 +26,14 @@ const prices = priceSummary(item, locale);
   <article class="flex h-full flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
     <a href={listingPath(locale, item.slug)} class="group flex flex-1 flex-col">
       <div class="relative aspect-[3/2] bg-slate-200">
-        {imageUrl && item.coverImage && (
+        {image && (
           <img
-            src={imageUrl}
+            src={image.src}
+            srcset={image.srcset}
+            sizes={image.sizes}
             alt={title}
-            width={item.coverImage.width}
-            height={item.coverImage.height}
+            width={image.width}
+            height={image.height}
             loading={eager ? 'eager' : 'lazy'}
             decoding="async"
             class="h-full w-full object-cover"

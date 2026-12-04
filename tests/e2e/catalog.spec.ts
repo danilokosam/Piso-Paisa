@@ -80,7 +80,7 @@ test.describe('catalog (es)', () => {
     await page.getByLabel('Habitaciones (mín.)').selectOption('2');
     await expect(cards(page)).toHaveCount(1);
 
-    expect(requests.filter((u) => !u.includes('/fixtures/images/'))).toEqual([]);
+    expect(requests.filter((u) => !u.includes('/_astro/'))).toEqual([]);
   });
 
   test('has no console errors (including CSP violations)', async ({ page }) => {
