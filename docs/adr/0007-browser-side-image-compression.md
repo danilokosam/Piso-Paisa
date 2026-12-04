@@ -21,7 +21,7 @@ Before upload, the admin panel processes each photo **in the browser** through t
    per step until it fits.
 5. Re-encoding through canvas drops all metadata (EXIF/GPS).
 
-Some browsers (notably Safari) cannot *encode* WebP from a canvas and silently return PNG.
+Some browsers (notably Safari) cannot _encode_ WebP from a canvas and silently return PNG.
 The adapter detects this and falls back to a **WASM WebP encoder** (e.g. `@jsquash/webp`),
 loaded lazily only when needed.
 

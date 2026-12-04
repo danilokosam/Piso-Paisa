@@ -14,7 +14,7 @@ We want fast local feedback and confidence that business rules hold as the proje
 - **Bun** is the package manager and script runner: `bun install`, `bun run <script>`,
   `bunx <bin>`. **npm, yarn and pnpm are not used**; only `bun.lock` is committed.
 - **Vitest** for unit and integration tests, run with `bun run test` (which invokes Vitest).
-  Note: `bun test` is Bun's *own* test runner and is **not** used.
+  Note: `bun test` is Bun's _own_ test runner and is **not** used.
 - **Playwright** for end-to-end tests against the built static site with fixture data,
   run with `bun run test:e2e`.
 - TypeScript `strict`, ESLint (with Astro plugin and import-boundary rules), Prettier.

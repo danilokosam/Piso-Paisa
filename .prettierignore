@@ -1,0 +1,8 @@
+dist/
+.astro/
+coverage/
+playwright-report/
+test-results/
+.wrangler/
+bun.lock
+public/_headers
