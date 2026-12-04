@@ -1,7 +1,10 @@
+import { readFile, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 import { loadEnv } from 'vite';
 import { parseEnv } from './src/infrastructure/env';
+import { renderHeaders } from './src/infrastructure/headers';
 import { IMAGE_BUCKET } from './src/adapters/supabase/supabase-image-storage';
 
 // Fail fast: an invalid or dangerous configuration must never produce a build.
@@ -36,6 +39,19 @@ export default defineConfig({
     inlineStylesheets: 'never',
   },
   image: { remotePatterns },
+  integrations: [
+    {
+      // public/_headers is a template: fill in the Supabase origin of the admin CSP.
+      name: 'piso-paisa:headers',
+      hooks: {
+        'astro:build:done': async ({ dir }) => {
+          const file = fileURLToPath(new URL('_headers', dir));
+          const supabaseUrl = env.dataSource === 'supabase' ? env.supabaseUrl : undefined;
+          await writeFile(file, renderHeaders(await readFile(file, 'utf8'), supabaseUrl));
+        },
+      },
+    },
+  ],
   vite: {
     plugins: [tailwindcss()],
     build: { assetsInlineLimit: 0 },
