@@ -124,36 +124,36 @@ Admin form ─▶ Zod validate ─▶ ImageCompressor (WebP ≤200 KB) ─▶ Im
 
 ## 5. Security model
 
-| Threat | Mitigation |
-|---|---|
-| Someone writes to the DB with the public anon key | RLS: anon can only `SELECT` public listings. Writes require `auth.uid()` in `admins`. |
-| Someone signs up to get a session | Sign-ups disabled in Supabase Auth **and** write policies require the `admins` allowlist. |
-| Leaking the deploy hook URL (anyone could trigger builds) | Only stored as an Edge Function secret; never in client code or the repo. |
-| Leaking the service-role key | It is **never used** by the app. Not present in any env file of the site. |
-| Malicious file upload | Bucket accepts only `image/webp` ≤ 300 KB, admins only; random file names; files are re-encoded through canvas. |
-| XSS through listing texts | All texts rendered as escaped text (Astro default); no `set:html` on user content; strict CSP via Cloudflare `_headers`. |
-| Clickjacking of `/admin` | `X-Frame-Options: DENY` / `frame-ancestors 'none'`. |
-| Tampered filter URLs | Query string parsed with Zod; invalid values are ignored. |
-| Brute-force login | Supabase Auth rate limiting; generic error messages; strong password required. |
-| Location privacy | Exact address/coordinates hidden unless `showExactLocation`; EXIF/GPS stripped from photos. |
-| Secrets committed by mistake | `.env*` git-ignored; env is parsed and validated with Zod at startup; only `PUBLIC_*` vars reach the browser. |
+| Threat                                                    | Mitigation                                                                                                               |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Someone writes to the DB with the public anon key         | RLS: anon can only `SELECT` public listings. Writes require `auth.uid()` in `admins`.                                    |
+| Someone signs up to get a session                         | Sign-ups disabled in Supabase Auth **and** write policies require the `admins` allowlist.                                |
+| Leaking the deploy hook URL (anyone could trigger builds) | Only stored as an Edge Function secret; never in client code or the repo.                                                |
+| Leaking the service-role key                              | It is **never used** by the app. Not present in any env file of the site.                                                |
+| Malicious file upload                                     | Bucket accepts only `image/webp` ≤ 300 KB, admins only; random file names; files are re-encoded through canvas.          |
+| XSS through listing texts                                 | All texts rendered as escaped text (Astro default); no `set:html` on user content; strict CSP via Cloudflare `_headers`. |
+| Clickjacking of `/admin`                                  | `X-Frame-Options: DENY` / `frame-ancestors 'none'`.                                                                      |
+| Tampered filter URLs                                      | Query string parsed with Zod; invalid values are ignored.                                                                |
+| Brute-force login                                         | Supabase Auth rate limiting; generic error messages; strong password required.                                           |
+| Location privacy                                          | Exact address/coordinates hidden unless `showExactLocation`; EXIF/GPS stripped from photos.                              |
+| Secrets committed by mistake                              | `.env*` git-ignored; env is parsed and validated with Zod at startup; only `PUBLIC_*` vars reach the browser.            |
 
 ## 6. Environment variables
 
-| Variable | Where | Secret? |
-|---|---|---|
-| `PUBLIC_SUPABASE_URL` | site (build + browser) | No |
-| `PUBLIC_SUPABASE_ANON_KEY` | site (build + browser) | No — protected by RLS |
-| `PUBLIC_SITE_URL` | site (canonical URLs, sitemap) | No |
-| `DATA_SOURCE` | build (`supabase` \| `fixtures`) | No |
-| `CLOUDFLARE_DEPLOY_HOOK_URL` | Supabase Edge Function secret only | **Yes** |
+| Variable                     | Where                              | Secret?               |
+| ---------------------------- | ---------------------------------- | --------------------- |
+| `PUBLIC_SUPABASE_URL`        | site (build + browser)             | No                    |
+| `PUBLIC_SUPABASE_ANON_KEY`   | site (build + browser)             | No — protected by RLS |
+| `PUBLIC_SITE_URL`            | site (canonical URLs, sitemap)     | No                    |
+| `DATA_SOURCE`                | build (`supabase` \| `fixtures`)   | No                    |
+| `CLOUDFLARE_DEPLOY_HOOK_URL` | Supabase Edge Function secret only | **Yes**               |
 
 ## 7. Free-tier budget (approximate)
 
-| Service | Limit that matters | Our expected use |
-|---|---|---|
-| Cloudflare Pages | 500 builds / month, 20 000 files / deploy | One build per admin save; a few hundred images |
-| Supabase DB | 500 MB | A few MB of rows |
-| Supabase Storage | 1 GB | ~200 KB × photos → ~5 000 photos |
-| Supabase egress | 5 GB / month | Only at build time (images served from Cloudflare) |
-| Supabase project pausing | Paused after ~7 days of inactivity | Weekly keep-alive GitHub Action ([M7](MILESTONES.md)) |
+| Service                  | Limit that matters                        | Our expected use                                      |
+| ------------------------ | ----------------------------------------- | ----------------------------------------------------- |
+| Cloudflare Pages         | 500 builds / month, 20 000 files / deploy | One build per admin save; a few hundred images        |
+| Supabase DB              | 500 MB                                    | A few MB of rows                                      |
+| Supabase Storage         | 1 GB                                      | ~200 KB × photos → ~5 000 photos                      |
+| Supabase egress          | 5 GB / month                              | Only at build time (images served from Cloudflare)    |
+| Supabase project pausing | Paused after ~7 days of inactivity        | Weekly keep-alive GitHub Action ([M7](MILESTONES.md)) |

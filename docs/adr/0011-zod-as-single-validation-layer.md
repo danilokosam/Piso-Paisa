@@ -13,13 +13,13 @@ filters via URL. Duplicated hand-written validation drifts out of sync.
 Every boundary validates with **Zod schemas defined once in `src/domain/`**, and TypeScript
 types are inferred from them (`z.infer`):
 
-| Boundary | Schema use |
-|---|---|
-| Admin form submit | `ApartmentInputSchema.safeParse` → field errors shown in the form |
-| Repository read (build time) | Rows parsed into domain objects; invalid data fails the build |
-| URL query → filter state | `SearchParamsSchema` with `.catch()` defaults: invalid values ignored |
-| Environment variables | `EnvSchema` parsed at startup; missing config fails fast |
-| Edge Function request | Request body/headers validated |
+| Boundary                     | Schema use                                                            |
+| ---------------------------- | --------------------------------------------------------------------- |
+| Admin form submit            | `ApartmentInputSchema.safeParse` → field errors shown in the form     |
+| Repository read (build time) | Rows parsed into domain objects; invalid data fails the build         |
+| URL query → filter state     | `SearchParamsSchema` with `.catch()` defaults: invalid values ignored |
+| Environment variables        | `EnvSchema` parsed at startup; missing config fails fast              |
+| Edge Function request        | Request body/headers validated                                        |
 
 The database repeats critical constraints with `CHECK` constraints as defense in depth.
 

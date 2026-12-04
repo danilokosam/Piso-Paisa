@@ -17,5 +17,5 @@ section.
 
 ## Consequences
 
-- New contributors can understand the *why*, not just the *what*.
+- New contributors can understand the _why_, not just the _what_.
 - Small overhead per decision. Accepted ADRs are never edited; they are superseded.
