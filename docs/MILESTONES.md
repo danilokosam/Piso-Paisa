@@ -15,7 +15,7 @@ Global Definition of Done (applies to every milestone):
 
 ---
 
-## M0 — Foundation (documentation) 🟨
+## M0 — Foundation (documentation) ✅
 
 **Goal:** agree on what we build and why, before writing code.
 
@@ -25,19 +25,20 @@ Global Definition of Done (applies to every milestone):
 - [x] ADRs 0001–0015
 - [x] Milestones (this file)
 - [x] CONTRIBUTING guide
-- [ ] Owner review and approval
+- [x] Owner review and approval
 
-## M1 — Project scaffolding & tooling ⬜
+## M1 — Project scaffolding & tooling ✅
 
 **Goal:** an empty but production-grade project skeleton.
 
-- Astro (static) + TypeScript strict + Tailwind, created and managed with **Bun**
-- Vitest (with coverage) and Playwright configured; one smoke test each, written first
-- ESLint (Astro + import boundaries between layers) + Prettier
-- `src/` layer folders from [ARCHITECTURE.md](ARCHITECTURE.md#3-folder-layout-target)
-- `.env.example` + Zod-validated env loader (test first)
-- GitHub Actions CI: install → lint → typecheck → unit → build → e2e
-- `public/_headers` with baseline security headers
+- [x] Astro (static) + TypeScript strict + Tailwind, created and managed with **Bun**
+- [x] Vitest (with coverage) and Playwright configured; tests written first
+- [x] ESLint (Astro + import boundaries between layers, tested) + Prettier
+- [x] `src/` layer folders from [ARCHITECTURE.md](ARCHITECTURE.md#3-folder-layout-target)
+- [x] `.env.example` + Zod-validated env loader (rejects secret keys)
+- [x] GitHub Actions CI: install → format → lint → typecheck → unit → build → e2e
+- [x] `public/_headers` with baseline security headers (unit + e2e tested)
+- [ ] First deployment on Cloudflare Pages (fixtures data) — needs owner to connect the repo
 
 **Done when:** `bun run dev`, `build`, `test`, `test:e2e`, `lint`, `typecheck` all work locally and in CI.
 

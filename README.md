@@ -7,7 +7,7 @@ The whole stack runs on free tiers. The site is a set of pure static pages: list
 downloaded **once, at build time**, and search filters run **locally in the visitor's browser**,
 so filtering never hits the database.
 
-> Status: **Milestone 0 — Foundation (documentation only)**. See [docs/MILESTONES.md](docs/MILESTONES.md).
+> Status: **Milestone 1 — Project scaffolding** done. See [docs/MILESTONES.md](docs/MILESTONES.md).
 
 ## Tech stack
 
@@ -55,13 +55,14 @@ Read the full picture in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Quick start
 
-> Available from Milestone 1 onwards.
+> Requires Bun ≥ 1.3 and Node.js ≥ 22.23.
 
 ```bash
 bun install
 cp .env.example .env      # fill in your Supabase project values
 bun run dev               # http://localhost:4321
 bun run test              # Vitest
+bunx playwright install   # once, browsers for e2e
 bun run test:e2e          # Playwright
 ```
 
