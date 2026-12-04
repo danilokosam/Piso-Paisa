@@ -25,6 +25,11 @@ export const es = {
     viewDetails: 'Ver detalles',
   },
   filters: {
+    price: 'Precio (COP)',
+    area: 'Área (m²)',
+    from: 'Desde',
+    to: 'Hasta',
+    atLeast: 'Mínimo',
     title: 'Filtrar',
     operation: 'Operación',
     priceMin: 'Precio mínimo (COP)',
