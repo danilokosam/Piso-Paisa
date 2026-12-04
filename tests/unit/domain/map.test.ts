@@ -59,3 +59,10 @@ describe('buildMapEmbedUrl (BR-14, ADR 0015)', () => {
     expect(() => buildMapEmbedUrl({ ...base, municipalityId: 'bogota' })).toThrow();
   });
 });
+
+describe('buildMapEmbedUrl with exact location but nothing exact stored', () => {
+  it('falls back to the approximate area', () => {
+    const url = buildMapEmbedUrl({ ...base, showExactLocation: true });
+    expect(queryOf(url)).toBe('Laureles, Medellín, Antioquia, Colombia');
+  });
+});

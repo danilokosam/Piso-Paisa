@@ -33,3 +33,9 @@ describe('slugify', () => {
     expect(slugify('¡¿!?')).toBe('');
   });
 });
+
+describe('slugify edge cases', () => {
+  it('hard-cuts a single long word that has no boundary', () => {
+    expect(slugify('a'.repeat(50), 10)).toBe('a'.repeat(10));
+  });
+});
