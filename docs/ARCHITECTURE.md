@@ -149,6 +149,7 @@ Admin form ─▶ Zod validate ─▶ ImageCompressor (WebP ≤200 KB) ─▶ Im
 
 - **Page transitions:** native cross-document View Transitions (`@view-transition { navigation: auto }` in `global.css`), only when the user does not prefer reduced motion. Browsers without support simply navigate. The catalog card photo morphs into the listing photo: `src/scripts/view-transitions.ts` names the clicked card photo on `pageswap`/`pagereveal` (CSSOM, so the strict CSP holds); `src/presentation/view-transitions.ts` maps URLs to listing slugs.
 - **Icons:** [Lucide](https://lucide.dev) via `@lucide/astro`, one import per icon, rendered to inline SVG at build time (zero JS, no `style` attributes, `aria-hidden`). Icons always accompany text, never replace it. Amenity icons live in `src/components/icons/AmenityIcon.astro`, typed `Record<Amenity, …>` so a new amenity cannot ship without one.
+- **Photo viewer:** the listing page shows the main photo with every photo as a thumbnail below it (`PhotoGallery.astro`). The main photo opens [PhotoSwipe](https://photoswipe.com) (MIT, no dependencies, CSP-safe) with pinch, wheel, double-tap and button zoom, swipe, keyboard and a thumbnail strip. Only a 3 KB script loads with the page; PhotoSwipe is imported when the viewer opens. Without JavaScript every photo is a link to the full image.
 - **Skeletons:** `.skeleton` placeholders behind photos and the map, and while the admin list, editor and photo compression load. The shimmer animates only `transform` and stops under reduced motion.
 
 ## 6. Environment variables
