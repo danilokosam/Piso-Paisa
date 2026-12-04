@@ -58,17 +58,20 @@ Global Definition of Done (applies to every milestone):
 
 **Done when:** `domain/` coverage ≥ 90% and every BR in scope has a test. _(Reached ~99% lines, 232 tests.)_
 
-## M3 — Persistence & ports ⬜
+## M3 — Persistence & ports ✅
 
 **Goal:** the data layer, swappable and secure.
 
-- Port interfaces: `ApartmentRepository`, `ImageStorage`, `SiteRebuildTrigger`, `AuthGateway`, `ImageCompressor`
-- Shared **contract test suite** for `ApartmentRepository`, run against the in-memory adapter
-- In-memory adapters + fixture dataset (`DATA_SOURCE=fixtures`)
-- SQL migrations: `apartments`, `apartment_images`, `admins`, `site_rebuilds`; CHECK constraints; RLS; storage bucket + policies
-- Supabase adapters (repository, storage, auth) passing the same contract tests against a local Supabase (`bunx supabase start`)
-- RLS tests: anon cannot write or read drafts; non-admin user cannot write; admin can
-- Composition root selecting adapters from env
+- [x] Port interfaces: `ApartmentRepository`, `ImageStorage`, `SiteRebuildTrigger`, `AuthGateway`, `ImageCompressor`
+- [x] Shared **contract test suite** for `ApartmentRepository`, run against the in-memory adapter
+- [x] In-memory adapters + fixture dataset (`DATA_SOURCE=fixtures`)
+- [x] SQL migration: `apartments` (photos/attributes as JSONB, ADR 0016), `admins`; CHECK constraints; trigger; RLS; storage bucket + policies (`site_rebuilds` moves to M7)
+- [x] Supabase adapters (repository, storage, auth) passing the same contract tests against a local Supabase (`bunx supabase start`)
+- [x] RLS tests: anon cannot write or read drafts; non-admin user cannot write; admin can
+- [x] Composition root selecting adapters from env
+- [x] CI job running the database suite against an ephemeral local Supabase
+
+**Result:** 51 database tests (RLS, constraints, storage, sign-up disabled) + contract suite on both adapters.
 
 ## M4 — Public site ⬜
 
