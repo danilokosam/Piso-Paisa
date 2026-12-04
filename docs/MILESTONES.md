@@ -96,20 +96,27 @@ appears only when `PUBLIC_CONTACT_WHATSAPP` is set. Fixture photos are placehold
 - [x] Playwright test running the compressor in Chromium and WebKit with real sample photos
 - [x] Build-time image mirroring with responsive `srcset` (ADR 0008), restricted to the Supabase photo bucket
 
-## M6 — Admin panel ⬜
-
-> Carry-over from M5: the `/admin/*` CSP must add the Supabase project to `connect-src`
-> (and `img-src` for existing photos) — generate it at build time from `PUBLIC_SUPABASE_URL`.
+## M6 — Admin panel ✅
 
 **Goal:** the owner manages everything without help.
 
-- `/admin` login (Supabase Auth, email + password), logout, session handling, `noindex`
-- Listing table with status, quick status change (BR-60…BR-63)
-- Create/edit form: all fields, Zod field-level errors, custom attributes rows (add/remove/reorder)
-- Photos: select, compress with progress, reorder, set cover, alt texts, remove
-- Delete with confirmation (BR-64); compensating cleanup on partial failure
-- Use cases `SaveApartment`, `DeleteApartment`, `ChangeStatus` tested with in-memory adapters
-- Playwright journeys with mocked backend: login, create, edit, mark sold, delete
+- [x] `/admin` login (Supabase Auth, email + password), logout, session handling, `noindex`
+- [x] Listing table with status, quick status change (BR-60…BR-63)
+- [x] Create/edit form: all fields, Zod field-level errors, custom attributes rows (add/remove/reorder)
+- [x] Photos: select, compress with progress, reorder, set cover, alt texts, remove
+- [x] Delete with confirmation (BR-64); compensating cleanup on partial failure
+- [x] Use cases (save, change status, delete, list, find) tested with in-memory adapters
+- [x] Playwright journeys: login, create, edit, mark sold, delete
+
+Notes:
+
+- The journeys run against the **local Supabase stack** instead of a mocked backend
+  (`bun run test:e2e:admin`, CI job "Database & admin panel"), so real Auth, RLS and Storage
+  are exercised.
+- The admin UI is Spanish only (single owner); texts live in `src/i18n/admin.ts`.
+- `public/_headers` is a template: the build fills the Supabase origin into the admin CSP.
+- Cross-field rules (e.g. "at least one price") are reported once every field is valid.
+- Saving uses a no-op rebuild trigger until M7.
 
 ## M7 — Publishing automation ⬜
 

@@ -59,25 +59,26 @@ src/
     search/          #   filter + sort engine, URL <-> filter state codec
     image/           #   photo rules: input check, compression ladder, responsive widths
   ports/             # Interfaces only.
-  application/       # Use cases. Tested with in-memory adapters.
+  application/       # Use cases (admin: save, status, delete). Tested with in-memory adapters.
   adapters/
     supabase/        # Repository, storage, auth
     in-memory/       # Fakes used by tests and the `fixtures` data source
     image/           # WebP compressor: ladder (pure) + browser codecs (canvas, WASM fallback)
     rebuild/         # Edge-function trigger, no-op trigger
-  infrastructure/    # env parsing (Zod), composition root
+  infrastructure/    # env parsing (Zod), build composition root, _headers rendering
+    browser/         #   admin panel composition root (public anon key only)
   i18n/              # UI dictionaries (es, en), localized routes, text helpers
   seo/               # JSON-LD, safe JSON embedding, sitemap builder
   presentation/      # Pure view helpers (price lines, contact links)
   components/        # Astro/UI components
   pages/             # Astro routes (es at /, en at /en/)
-  scripts/           # Client-side scripts (catalog filters, admin)
+  scripts/           # Client-side scripts (catalog filters, admin/ panel)
 supabase/
   migrations/        # SQL: tables, CHECK constraints, RLS, storage policies
   functions/
     trigger-rebuild/ # Edge Function (Deno)
 tests/
-  unit/  integration/  contracts/  db/  e2e/  fixtures/
+  unit/  integration/  contracts/  db/  e2e/  e2e-admin/  fixtures/
   browser/           # Test-only pages bundled by Playwright specs (never deployed)
   support/           # Shared test helpers (e.g. _headers parser)
 docs/
