@@ -4,3 +4,68 @@
 [hidden] {
   display: none !important;
 }
+
+/* ── View transitions (cross-document, no JS router) ─────────────────────────
+   Supported browsers animate page changes; others navigate normally. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 220ms;
+  }
+
+  ::view-transition-group(listing-photo) {
+    animation-duration: 320ms;
+    animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  }
+}
+
+/* The header stays put while the content changes. */
+.site-header {
+  view-transition-name: site-header;
+}
+
+/* The listing page has a single main photo: the card photo morphs into it
+   (src/scripts/view-transitions.ts names the card photo on the way out). */
+.listing-hero {
+  view-transition-name: listing-photo;
+}
+
+/* ── Skeletons ────────────────────────────────────────────────────────────────
+   Placeholder behind images/iframes until they paint over it. The shimmer only
+   animates `transform`, so it runs on the compositor and costs almost no CPU. */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--color-slate-200);
+}
+
+.skeleton::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+.skeleton > img,
+.skeleton > iframe {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes skeleton-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::before {
+    animation: none;
+  }
+}
