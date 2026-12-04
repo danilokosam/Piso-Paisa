@@ -134,3 +134,27 @@ describe('parseEnv', () => {
     });
   });
 });
+
+describe('PUBLIC_CONTACT_WHATSAPP (optional contact number)', () => {
+  const base = { DATA_SOURCE: 'fixtures', PUBLIC_SITE_URL: SITE };
+
+  it('is optional', () => {
+    expect(parseEnv(base)).not.toHaveProperty('contactWhatsapp');
+    expect(parseEnv({ ...base, PUBLIC_CONTACT_WHATSAPP: '' })).not.toHaveProperty(
+      'contactWhatsapp',
+    );
+  });
+
+  it('accepts a Colombian mobile number in international format', () => {
+    expect(parseEnv({ ...base, PUBLIC_CONTACT_WHATSAPP: '+573001234567' })).toMatchObject({
+      contactWhatsapp: '+573001234567',
+    });
+  });
+
+  it.each(['3001234567', '+57 300 123 4567', '+5730012345', '+14155550123', 'abc'])(
+    'rejects %j',
+    (value) => {
+      expect(() => parseEnv({ ...base, PUBLIC_CONTACT_WHATSAPP: value })).toThrow(EnvError);
+    },
+  );
+});

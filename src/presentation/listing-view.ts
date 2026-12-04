@@ -1,0 +1,43 @@
+import { formatCop } from '../domain/money/cop';
+import type { Locale } from '../domain/shared/locale';
+import { t } from '../i18n/translate';
+
+export interface PriceLine {
+  kind: 'sale' | 'rent';
+  label: string;
+  amount: string;
+  suffix: string;
+}
+
+/** Display lines for a listing's prices: sale first, then monthly rent (BR-01, BR-04, BR-06). */
+export function priceSummary(
+  prices: { salePrice?: number | undefined; rentPrice?: number | undefined },
+  locale: Locale,
+): PriceLine[] {
+  const dict = t(locale).listing;
+  const lines: PriceLine[] = [];
+  if (prices.salePrice !== undefined) {
+    lines.push({
+      kind: 'sale',
+      label: dict.salePrice,
+      amount: formatCop(prices.salePrice, locale),
+      suffix: '',
+    });
+  }
+  if (prices.rentPrice !== undefined) {
+    lines.push({
+      kind: 'rent',
+      label: dict.rentPrice,
+      amount: formatCop(prices.rentPrice, locale),
+      suffix: dict.perMonth,
+    });
+  }
+  return lines;
+}
+
+/** WhatsApp click-to-chat link. `phone` is already validated E.164 (env.ts). */
+export function whatsappUrl(phone: string, message: string): string {
+  const url = new URL(`https://wa.me/${phone.replace(/^\+/, '')}`);
+  url.searchParams.set('text', message);
+  return url.toString();
+}

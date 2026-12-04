@@ -81,6 +81,9 @@ export default defineConfig(
       layer('pages'),
       layer('layouts'),
       layer('scripts'),
+      layer('i18n'),
+      layer('seo'),
+      layer('presentation'),
       VENDOR_SDK,
       FRAMEWORK,
     ],
@@ -95,7 +98,24 @@ export default defineConfig(
   ),
   restrict(['src/adapters/**'], [layer('application'), layer('infrastructure')]),
   restrict(
-    ['src/pages/**', 'src/components/**', 'src/layouts/**', 'src/scripts/**'],
+    ['src/i18n/**', 'src/seo/**', 'src/presentation/**'],
+    [
+      layer('application'),
+      layer('ports'),
+      layer('adapters'),
+      layer('infrastructure'),
+      layer('components'),
+      layer('pages'),
+      layer('layouts'),
+      layer('scripts'),
+      VENDOR_SDK,
+      FRAMEWORK,
+    ],
+  ),
+  restrict(
+    ['src/pages/**', 'src/components/**', 'src/layouts/**'],
     [layer('adapters'), VENDOR_SDK],
   ),
+  // Browser code: must never pull build-time config or data sources into the bundle.
+  restrict(['src/scripts/**'], [layer('adapters'), layer('infrastructure'), VENDOR_SDK]),
 );

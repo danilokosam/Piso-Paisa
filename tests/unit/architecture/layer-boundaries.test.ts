@@ -27,12 +27,20 @@ describe('layer boundaries (ADR 0003)', () => {
     ['src/application/x.ts', "import '../infrastructure/container';"],
     ['src/pages/x.ts', "import '@supabase/supabase-js';"],
     ['src/components/x.ts', "import '../adapters/supabase/repo';"],
+    ['src/domain/x.ts', "import '../i18n/translate';"],
+    ['src/i18n/x.ts', "import '../infrastructure/env';"],
+    ['src/seo/x.ts', "import '../adapters/in-memory/fixtures';"],
+    ['src/presentation/x.ts', "import 'astro';"],
+    ['src/scripts/x.ts', "import '../infrastructure/site-data';"],
   ])('forbids in %s: %s', async (file, code) => {
     expect(await boundaryErrors(file, code)).not.toHaveLength(0);
   });
 
   it.each([
     ['src/domain/x.ts', "import { z } from 'zod';"],
+    ['src/seo/x.ts', "import '../i18n/translate';"],
+    ['src/scripts/x.ts', "import '../domain/search/search';"],
+    ['src/components/x.ts', "import '../infrastructure/site-data';"],
     ['src/application/x.ts', "import '../domain/apartment';"],
     ['src/application/x.ts', "import '../ports/apartment-repository';"],
     ['src/adapters/supabase/x.ts', "import '@supabase/supabase-js';"],

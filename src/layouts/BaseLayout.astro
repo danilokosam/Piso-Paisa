@@ -1,27 +1,88 @@
 ---
 import '../styles/global.css';
+import type { Locale } from '../domain/shared/locale';
+import { alternatePaths, catalogPath, type PageRef } from '../i18n/routes';
+import { t } from '../i18n/translate';
 
 interface Props {
+  locale: Locale;
   title: string;
   description: string;
-  lang?: 'es' | 'en';
+  /** The page in language-neutral terms; null for pages without translations (404). */
+  page: PageRef | null;
+  /** Absolute URL of the social preview image. */
+  ogImage?: string | undefined;
 }
 
-const { title, description, lang = 'es' } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site);
+const { locale, title, description, page, ogImage } = Astro.props;
+const dict = t(locale);
+const site = Astro.site ?? new URL(Astro.url.origin);
+const canonical = new URL(Astro.url.pathname, site).toString();
+const alternates = page ? alternatePaths(page) : null;
+const otherLocale: Locale = locale === 'es' ? 'en' : 'es';
+const fullTitle = title.includes(dict.site.name) ? title : `${title} | ${dict.site.name}`;
 ---
 
 <!doctype html>
-<html lang={lang}>
+<html lang={locale}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
+    <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {alternates && (
+      <>
+        <link rel="alternate" hreflang="es" href={new URL(alternates.es, site).toString()} />
+        <link rel="alternate" hreflang="en" href={new URL(alternates.en, site).toString()} />
+        <link rel="alternate" hreflang="x-default" href={new URL(alternates.es, site).toString()} />
+      </>
+    )}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={dict.site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={locale === 'es' ? 'es_CO' : 'en_US'} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap.xml" />
+    <slot name="head" />
   </head>
-  <body class="min-h-screen bg-white text-slate-900 antialiased">
-    <slot />
+  <body class="flex min-h-screen flex-col bg-slate-50 text-slate-900 antialiased">
+    <a
+      href="#content"
+      class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:bg-white focus:p-2"
+    >
+      {dict.site.skipToContent}
+    </a>
+    <header class="border-b border-slate-200 bg-white">
+      <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
+        <a href={catalogPath(locale)} class="text-xl font-bold text-teal-700">
+          {dict.site.name}
+        </a>
+        {alternates && (
+          <a
+            href={alternates[otherLocale]}
+            hreflang={otherLocale}
+            lang={otherLocale}
+            title={dict.language.switchLabel}
+            class="rounded border border-slate-300 px-3 py-1 text-sm hover:bg-slate-100"
+          >
+            {dict.language.switchTo}
+          </a>
+        )}
+      </div>
+    </header>
+    <main id="content" class="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
+      <slot />
+    </main>
+    <footer class="border-t border-slate-200 bg-white">
+      <p class="mx-auto max-w-6xl px-4 py-4 text-sm text-slate-600">
+        © {new Date().getFullYear()}
+        {dict.site.name} · {dict.site.footer}
+      </p>
+    </footer>
   </body>
 </html>
