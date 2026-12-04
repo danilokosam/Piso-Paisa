@@ -54,7 +54,8 @@ src/
   domain/            # Pure TS. No I/O. 100% unit-tested.
     apartment/       #   entity types, Zod schemas, status transitions
     location/        #   Antioquia subregions + municipalities
-    money/           #   COP formatting
+    money/           #   COP validation + formatting
+    shared/          #   locales, text normalization, slugify
     search/          #   filter + sort engine, URL <-> filter state codec
   ports/             # Interfaces only.
   application/       # Use cases. Tested with in-memory adapters.

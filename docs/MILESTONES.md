@@ -38,25 +38,25 @@ Global Definition of Done (applies to every milestone):
 - [x] `.env.example` + Zod-validated env loader (rejects secret keys)
 - [x] GitHub Actions CI: install → format → lint → typecheck → unit → build → e2e
 - [x] `public/_headers` with baseline security headers (unit + e2e tested)
-- [ ] First deployment on Cloudflare Pages (fixtures data) — needs owner to connect the repo
+- [x] First deployment on Cloudflare Pages (fixtures data): https://piso-paisa.pages.dev
 
 **Done when:** `bun run dev`, `build`, `test`, `test:e2e`, `lint`, `typecheck` all work locally and in CI.
 
-## M2 — Domain core ⬜
+## M2 — Domain core ✅
 
 **Goal:** all business rules as pure, tested TypeScript.
 
-- Antioquia subregions + 125 municipalities constant
-- Zod schemas: apartment input/output, custom attributes, images, status (BR-01…BR-65)
-- Status transition rules (BR-60…BR-63)
-- COP money formatting per locale (BR-03, BR-06)
-- Slug generation (BR-43)
-- Map query builder with privacy rule (BR-14)
-- Search engine: filter + sort + accent-insensitive text search (BR-70…BR-76)
-- URL ⇄ filter-state codec with Zod (BR-75)
-- Performance test: 500 listings filtered < 50 ms (BR-76)
+- [x] Antioquia subregions + 125 municipalities constant
+- [x] Zod schemas: apartment input/output, custom attributes, images, status (BR-01…BR-66)
+- [x] Status transition rules (BR-60…BR-63, BR-66)
+- [x] COP money formatting per locale (BR-03, BR-06)
+- [x] Slug generation (BR-43)
+- [x] Map query builder with privacy rule (BR-14)
+- [x] Search engine: filter + sort + accent-insensitive text search (BR-70…BR-76)
+- [x] URL ⇄ filter-state codec with Zod (BR-75)
+- [x] Performance test: 500 listings filtered < 50 ms (BR-76)
 
-**Done when:** `domain/` coverage ≥ 90% and every BR in scope has a test.
+**Done when:** `domain/` coverage ≥ 90% and every BR in scope has a test. _(Reached ~99% lines, 232 tests.)_
 
 ## M3 — Persistence & ports ⬜
 
