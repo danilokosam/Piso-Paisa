@@ -25,7 +25,7 @@ export default defineConfig({
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: `bun run build && bunx wrangler pages dev dist --port ${PORT} --ip localhost`,
+    command: `bun tests/e2e-admin/reset-data.ts && bun run build && bunx wrangler pages dev dist --port ${PORT} --ip localhost`,
     url: `http://localhost:${PORT}`,
     reuseExistingServer: false,
     timeout: 180_000,
