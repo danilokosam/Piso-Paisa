@@ -231,3 +231,53 @@ test.describe('status and delete', () => {
     expect(await storedFiles(listing.id)).toEqual([]);
   });
 });
+
+test.describe('loading states (skeletons)', () => {
+  test('the listing table shows a skeleton while it loads', async ({ page }) => {
+    await seedListing();
+    await signInAsAdmin(page);
+    await page.route('**/rest/v1/apartments*', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 800));
+      await route.continue();
+    });
+    await page.reload();
+    await expect(page.getByTestId('list-skeleton')).toBeVisible();
+    await expect(
+      page.getByRole('row', { name: /Apartamento de prueba en Envigado/ }),
+    ).toBeVisible();
+    await expect(page.getByTestId('list-skeleton')).toBeHidden();
+  });
+
+  test('the editor shows a skeleton until the listing is loaded', async ({ page }) => {
+    const listing = await seedListing();
+    await signInAsAdmin(page);
+    await page.route('**/rest/v1/apartments*', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 800));
+      await route.continue();
+    });
+    await page.goto(`/admin/apartamento/?id=${listing.id}`);
+    await expect(page.getByTestId('editor-skeleton')).toBeVisible();
+    await expect(page.getByLabel('Título (español)')).toHaveValue(
+      'Apartamento de prueba en Envigado',
+    );
+    await expect(page.getByTestId('editor-skeleton')).toBeHidden();
+  });
+
+  test('photos being processed show a placeholder, and buttons keep their icons', async ({
+    page,
+  }) => {
+    await signInAsAdmin(page);
+    await page.getByRole('link', { name: 'Nuevo apartamento' }).click();
+    await page.getByLabel('Agregar fotos').setInputFiles([
+      {
+        name: 'grande.jpg',
+        mimeType: 'image/jpeg',
+        buffer: await cameraPhoto('#457b9d', 6000, 4000),
+      },
+    ]);
+    await expect(page.getByTestId('photo-skeleton')).toBeVisible();
+    await expect(page.getByTestId('photo-item')).toHaveCount(1, { timeout: 30_000 });
+    await expect(page.getByTestId('photo-skeleton')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Guardar' }).locator('svg')).toHaveCount(1);
+  });
+});

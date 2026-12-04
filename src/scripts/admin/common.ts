@@ -46,12 +46,15 @@ export function warningsText(warnings: readonly string[]): string {
   return warnings.map(errorMessage).join(' ');
 }
 
+/** Swaps a button's text while busy; only the [data-label] part changes, so icons stay. */
 export function setBusy(button: HTMLButtonElement, busy: boolean): void {
-  button.dataset['idleText'] ??= button.textContent ?? '';
+  const label = button.querySelector<HTMLElement>('[data-label]') ?? button;
+  button.dataset['idleText'] ??= label.textContent ?? '';
   button.disabled = busy;
-  button.textContent = busy
+  label.textContent = busy
     ? (button.dataset['busyText'] ?? '…')
     : (button.dataset['idleText'] ?? '');
+  button.setAttribute('aria-busy', String(busy));
 }
 
 export { format };
