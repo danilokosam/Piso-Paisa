@@ -34,3 +34,12 @@ JavaScript can be read and bypassed. The real protection must live where the dat
 - Password reset goes through Supabase's email flow (free tier has low email rate limits;
   fine for one user).
 - RLS policies must be covered by tests (Milestone 3) since they are the security boundary.
+
+## Implementation notes (M6)
+
+- The panel is static (`/admin/`, `/admin/apartamento/`); its scripts talk to Supabase with the
+  public anon key and the admin's session. `src/infrastructure/browser/admin-container.ts` is
+  the only browser composition root, and lint rules keep build-time code out of it.
+- After sign-in the panel also checks `is_admin()`; non-admin users are signed out at once.
+- The `/admin/*` CSP allows only `'self'` and the configured Supabase origin, rendered into
+  `dist/_headers` at build time (`src/infrastructure/headers.ts`).

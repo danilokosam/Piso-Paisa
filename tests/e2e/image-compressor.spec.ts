@@ -4,7 +4,9 @@ import { extname, join, resolve } from 'node:path';
 import { expect, type Page, test } from '@playwright/test';
 import sharp from 'sharp';
 import { build } from 'vite';
-import { loadHeadersFile } from '../support/headers-file';
+import { readFileSync } from 'node:fs';
+import { renderHeaders } from '../../src/infrastructure/headers';
+import { parseHeadersFile } from '../support/headers-file';
 import type { HarnessResult } from '../browser/compressor-harness/main';
 
 /**
@@ -12,7 +14,11 @@ import type { HarnessResult } from '../browser/compressor-harness/main';
  * encoded photos, under the same CSP the admin area will use.
  */
 const ORIGIN = 'https://harness.test';
-const ADMIN_CSP = loadHeadersFile().get('/admin/*')?.set.get('content-security-policy') ?? '';
+// The admin CSP as a fixture build renders it (no Supabase origin).
+const ADMIN_CSP =
+  parseHeadersFile(renderHeaders(readFileSync('public/_headers', 'utf8'), undefined))
+    .get('/admin/*')
+    ?.set.get('content-security-policy') ?? '';
 const SECRET = 'SECRET-OWNER-NAME';
 
 let dist: string;

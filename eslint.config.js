@@ -48,6 +48,7 @@ export default defineConfig(
       'node_modules/',
       'coverage/',
       'playwright-report/',
+      'playwright-report-admin/',
       'test-results/',
       '.wrangler/',
     ],
@@ -94,7 +95,18 @@ export default defineConfig(
   ),
   restrict(
     ['src/application/**'],
-    [layer('adapters'), layer('infrastructure'), VENDOR_SDK, FRAMEWORK],
+    [
+      layer('adapters'),
+      layer('infrastructure'),
+      layer('i18n'),
+      layer('presentation'),
+      layer('components'),
+      layer('pages'),
+      layer('layouts'),
+      layer('scripts'),
+      VENDOR_SDK,
+      FRAMEWORK,
+    ],
   ),
   restrict(['src/adapters/**'], [layer('application'), layer('infrastructure')]),
   restrict(
@@ -117,5 +129,27 @@ export default defineConfig(
     [layer('adapters'), VENDOR_SDK],
   ),
   // Browser code: must never pull build-time config or data sources into the bundle.
-  restrict(['src/scripts/**'], [layer('adapters'), layer('infrastructure'), VENDOR_SDK]),
+  restrict(
+    ['src/scripts/**'],
+    [
+      layer('adapters'),
+      {
+        // Browser code may use the browser composition root, nothing else from infrastructure.
+        regex: '(^|/)infrastructure/(?!browser/)',
+        message: 'Browser scripts may only import infrastructure/browser/ (ADR 0003).',
+      },
+      VENDOR_SDK,
+    ],
+  ),
+  // The browser composition root must never pull build-time code (data, images, env files).
+  restrict(
+    ['src/infrastructure/browser/**'],
+    [
+      {
+        regex: '(^|/)(site-data|responsive-image|container|headers)$',
+        message: 'Build-time modules must not reach the browser bundle (ADR 0003).',
+      },
+      FRAMEWORK,
+    ],
+  ),
 );

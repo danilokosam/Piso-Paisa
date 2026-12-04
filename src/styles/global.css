@@ -1,1 +1,6 @@
 @import 'tailwindcss';
+
+/* `hidden` must win over display utilities (toggled by scripts; no inline styles under CSP). */
+[hidden] {
+  display: none !important;
+}

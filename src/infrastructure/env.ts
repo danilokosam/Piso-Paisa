@@ -143,3 +143,34 @@ export function parseEnv(raw: Record<string, string | undefined>): Env {
     supabaseAnonKey: env.PUBLIC_SUPABASE_ANON_KEY,
   };
 }
+
+const BrowserEnvSchema = z.object({
+  PUBLIC_SUPABASE_URL: secureUrl,
+  PUBLIC_SUPABASE_ANON_KEY: publicSupabaseKey,
+});
+
+export interface BrowserEnv {
+  supabaseUrl: string;
+  supabaseAnonKey: string;
+}
+
+/**
+ * Public settings the admin panel needs in the browser (inlined by Vite from `PUBLIC_*`).
+ * Returns null when the site has no database (fixture builds): the panel is then disabled.
+ */
+export function parseBrowserEnv(raw: Record<string, string | undefined>): BrowserEnv | null {
+  const blank = (v: string | undefined) => v === undefined || v.trim() === '';
+  if (blank(raw['PUBLIC_SUPABASE_URL']) && blank(raw['PUBLIC_SUPABASE_ANON_KEY'])) return null;
+
+  const result = BrowserEnvSchema.safeParse(raw);
+  if (!result.success) {
+    const names = result.error.issues.map(
+      (issue) => `  - ${issue.path.join('.')}: ${issue.message}`,
+    );
+    throw new EnvError(`Invalid admin configuration:\n${names.join('\n')}`);
+  }
+  return {
+    supabaseUrl: result.data.PUBLIC_SUPABASE_URL,
+    supabaseAnonKey: result.data.PUBLIC_SUPABASE_ANON_KEY,
+  };
+}

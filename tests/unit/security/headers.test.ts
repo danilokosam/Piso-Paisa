@@ -89,6 +89,11 @@ describe('public/_headers', () => {
       expect(csp.get('img-src')).toContain('blob:');
     });
 
+    it('talks only to itself and the Supabase project, filled in at build time', () => {
+      expect(csp.get('connect-src')).toEqual(["'self'", '{{SUPABASE_ORIGIN}}']);
+      expect(csp.get('img-src')).toContain('{{SUPABASE_ORIGIN}}');
+    });
+
     it('is never indexed nor cached (BR-80)', () => {
       expect(admin?.set.get('x-robots-tag')).toBe('noindex, nofollow');
       expect(admin?.set.get('cache-control')).toBe('no-store');

@@ -2,6 +2,7 @@ dist/
 .astro/
 coverage/
 playwright-report/
+playwright-report-admin/
 test-results/
 .wrangler/
 bun.lock

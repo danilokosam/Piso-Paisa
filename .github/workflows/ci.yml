@@ -36,9 +36,9 @@ jobs:
       - run: bun run build
 
   database:
-    name: Database (RLS & adapters)
+    name: Database & admin panel (local Supabase)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     needs: checks
     steps:
       - uses: actions/checkout@v4
@@ -52,6 +52,15 @@ jobs:
       # Only the services the tests need: Postgres, PostgREST, Auth, Storage and the gateway.
       - run: bunx supabase start -x realtime,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
       - run: bun run test:db
+      # Admin journeys (M6) against the same local stack: real Auth, RLS and Storage.
+      - run: bunx playwright install --with-deps chromium
+      - run: bun run test:e2e:admin
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report-admin
+          path: playwright-report-admin/
+          retention-days: 7
       - if: always()
         run: bunx supabase stop --no-backup
 

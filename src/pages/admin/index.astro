@@ -1,0 +1,115 @@
+---
+import { APARTMENT_STATUSES } from '../../domain/apartment/status';
+import { adminText } from '../../i18n/admin';
+import { t } from '../../i18n/translate';
+import AdminLayout from '../../layouts/AdminLayout.astro';
+
+const text = adminText;
+const statusLabels = t('es').status;
+const input = 'mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2';
+---
+
+<AdminLayout title={text.list.heading}>
+  <p id="not-configured" hidden class="rounded bg-amber-100 p-4 text-amber-900">
+    {text.notConfigured}
+  </p>
+
+  <section id="login" hidden class="mx-auto max-w-sm rounded-lg bg-white p-6 shadow-sm">
+    <h1 class="mb-4 text-xl font-bold">{text.login.heading}</h1>
+    <form id="login-form" class="space-y-4">
+      <label class="block text-sm">
+        {text.login.email}
+        <input name="email" type="email" autocomplete="username" required class={input} />
+      </label>
+      <label class="block text-sm">
+        {text.login.password}
+        <input
+          name="password"
+          type="password"
+          autocomplete="current-password"
+          required
+          class={input}
+        />
+      </label>
+      <button
+        type="submit"
+        class="w-full rounded bg-teal-700 px-4 py-2 font-semibold text-white disabled:opacity-60"
+        data-busy-text={text.login.signingIn}
+      >
+        {text.login.submit}
+      </button>
+    </form>
+  </section>
+
+  <section id="dashboard" hidden>
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <h1 class="text-2xl font-bold">{text.list.heading}</h1>
+      <a href="/admin/apartamento/" class="rounded bg-teal-700 px-4 py-2 font-semibold text-white">
+        {text.list.create}
+      </a>
+    </div>
+    <p id="list-loading" class="text-slate-600">
+      {text.list.loading}
+    </p>
+    <p id="list-empty" hidden class="rounded bg-white p-6 text-center shadow-sm">
+      {text.list.empty}
+    </p>
+    <div class="overflow-x-auto rounded-lg bg-white shadow-sm">
+      <table id="list-table" hidden class="w-full text-left text-sm">
+        <thead class="bg-slate-50 text-slate-600">
+          <tr>
+            <th class="p-3">{text.list.columns.title}</th>
+            <th class="p-3">{text.list.columns.location}</th>
+            <th class="p-3">{text.list.columns.price}</th>
+            <th class="p-3">{text.list.columns.status}</th>
+            <th class="p-3">{text.list.columns.actions}</th>
+          </tr>
+        </thead>
+        <tbody id="list-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <template id="row-template">
+    <tr class="border-t border-slate-100 align-top">
+      <td class="p-3 font-medium" data-field="title"></td>
+      <td class="p-3" data-field="location"></td>
+      <td class="p-3 whitespace-nowrap" data-field="price"></td>
+      <td class="p-3" data-field="status"></td>
+      <td class="p-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <a data-action="edit" class="text-teal-700 underline">
+            {text.list.edit}
+          </a>
+          <a data-action="view" class="text-teal-700 underline" target="_blank" rel="noopener">
+            {text.list.view}
+          </a>
+          <select data-action="status-select" class="rounded border border-slate-300 px-2 py-1">
+            {APARTMENT_STATUSES.map((s) => (
+              <option value={s}>{statusLabels[s]}</option>
+            ))}
+          </select>
+          <button
+            type="button"
+            data-action="status-apply"
+            class="rounded border border-slate-300 px-2 py-1"
+          >
+            {text.list.apply}
+          </button>
+          <button
+            type="button"
+            data-action="delete"
+            class="rounded bg-red-600 px-2 py-1 text-white"
+          >
+            {text.list.delete}
+          </button>
+        </div>
+      </td>
+    </tr>
+  </template>
+</AdminLayout>
+
+<script>
+  import { initDashboard } from '../../scripts/admin/dashboard';
+  void initDashboard();
+</script>

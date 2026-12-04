@@ -1,0 +1,233 @@
+import { expect, test } from '@playwright/test';
+import {
+  ADMIN_EMAIL,
+  cameraPhoto,
+  collectConsoleErrors,
+  ensureUser,
+  PASSWORD,
+  resetData,
+  seedListing,
+  service,
+  signIn,
+  signInAsAdmin,
+  storedFiles,
+  VISITOR_EMAIL,
+} from './support';
+
+test.beforeAll(async () => {
+  await ensureUser(ADMIN_EMAIL, { admin: true });
+  await ensureUser(VISITOR_EMAIL, { admin: false });
+});
+
+test.beforeEach(async () => {
+  await resetData();
+});
+
+test.describe('access (BR-80, BR-81)', () => {
+  test('rejects a wrong password with a generic message', async ({ page }) => {
+    await page.goto('/admin/');
+    await page.getByLabel('Correo electrónico').fill(ADMIN_EMAIL);
+    await page.getByLabel('Contraseña').fill(`${PASSWORD}-wrong`);
+    await page.getByRole('button', { name: 'Entrar' }).click();
+    await expect(page.getByRole('alert')).toHaveText('Correo o contraseña incorrectos.');
+  });
+
+  test('a signed-in user who is not an admin cannot enter', async ({ page }) => {
+    await signIn(page, VISITOR_EMAIL);
+    await expect(page.getByRole('alert')).toHaveText('Este usuario no es administrador.');
+    await expect(page.getByRole('heading', { name: 'Apartamentos' })).toBeHidden();
+  });
+
+  test('the editor sends visitors without a session back to the login', async ({ page }) => {
+    await page.goto('/admin/apartamento/');
+    await expect(page).toHaveURL(/\/admin\/$/);
+    await expect(page.getByRole('button', { name: 'Entrar' })).toBeVisible();
+  });
+
+  test('admin pages are noindex and allow only this Supabase project', async ({ request }) => {
+    const response = await request.get('/admin/');
+    expect(response.headers()['x-robots-tag']).toBe('noindex, nofollow');
+    const csp = response.headers()['content-security-policy'] ?? '';
+    expect(csp).toMatch(/connect-src 'self' http:\/\/(127\.0\.0\.1|localhost):\d+;/);
+    expect(csp).not.toContain('{{');
+  });
+
+  test('signing out returns to the login form', async ({ page }) => {
+    await signInAsAdmin(page);
+    await page.getByRole('button', { name: 'Cerrar sesión' }).click();
+    await expect(page.getByRole('button', { name: 'Entrar' })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Entrar' })).toBeVisible();
+  });
+});
+
+test.describe('create', () => {
+  test('creates a listing with compressed photos, cover and alt text', async ({ page }) => {
+    const errors = collectConsoleErrors(page);
+    await signInAsAdmin(page);
+    await expect(page.getByText('Todavía no hay apartamentos. Crea el primero.')).toBeVisible();
+    await page.getByRole('link', { name: 'Nuevo apartamento' }).click();
+    await expect(page.getByRole('heading', { name: 'Nuevo apartamento' })).toBeVisible();
+
+    await page.getByLabel('Título (español)').fill('Apartamento nuevo en Belén con vista');
+    await page
+      .getByLabel('Descripción (español)')
+      .fill('Apartamento amplio y fresco, con vista a la ciudad y cerca de todo.\nSegunda línea.');
+    await page.getByLabel('Precio de venta').fill('520.000.000');
+    await page.getByLabel('Municipio').selectOption('medellin');
+    await page.getByLabel('Barrio o vereda').fill('Belén');
+    await page.getByLabel('Estrato').selectOption('4');
+    await page.getByLabel('Área (m²)').fill('92,5');
+    await page.getByLabel('Habitaciones').fill('3');
+    await page.getByLabel('Baños').fill('2');
+    await page.getByLabel('Parqueaderos').fill('1');
+    await page.getByLabel('Ascensor').check();
+    await page.getByRole('button', { name: 'Agregar campo' }).click();
+    await page.getByLabel('Nombre', { exact: true }).fill('Vista');
+    await page.getByLabel('Valor', { exact: true }).fill('A la ciudad');
+
+    await page.getByLabel('Agregar fotos').setInputFiles([
+      { name: 'sala.jpg', mimeType: 'image/jpeg', buffer: await cameraPhoto('#e76f51') },
+      { name: 'cocina.jpg', mimeType: 'image/jpeg', buffer: await cameraPhoto('#264653') },
+    ]);
+    const photos = page.getByTestId('photo-item');
+    await expect(photos).toHaveCount(2, { timeout: 30_000 });
+    await photos.nth(1).getByLabel('Descripción de la foto (opcional)').fill('Cocina integral');
+    await photos.nth(1).getByRole('button', { name: 'Usar como portada' }).click();
+    await expect(photos.first().getByText('Portada', { exact: true })).toBeVisible();
+    await page.getByLabel('Estado').selectOption('available');
+
+    await page.getByRole('button', { name: 'Guardar' }).click();
+    await expect(page).toHaveURL(/\/admin\/$/, { timeout: 30_000 });
+    await expect(page.getByRole('status')).toContainText('Cambios guardados.');
+    const row = page.getByRole('row', { name: /Apartamento nuevo en Belén con vista/ });
+    await expect(row).toContainText('Disponible');
+    await expect(row).toContainText('$ 520.000.000 COP');
+
+    const { data } = await service.from('apartments').select('*').single();
+    expect(data).toMatchObject({
+      sale_price: 520000000,
+      municipality_id: 'medellin',
+      status: 'available',
+    });
+    expect(Number(data.area_m2)).toBe(92.5);
+    expect(data.images).toHaveLength(2);
+    expect(data.images[0].altEs).toBe('Cocina integral');
+    expect(data.custom_attributes).toEqual([{ labelEs: 'Vista', valueEs: 'A la ciudad' }]);
+    expect(await storedFiles(data.id)).toEqual(
+      data.images.map((i: { path: string }) => i.path).sort(),
+    );
+    for (const image of data.images) expect(image.width).toBeLessThanOrEqual(1600);
+    expect(errors).toEqual([]);
+  });
+
+  test('shows field errors and saves nothing when the form is invalid (BR-83)', async ({
+    page,
+  }) => {
+    await signInAsAdmin(page);
+    await page.getByRole('link', { name: 'Nuevo apartamento' }).click();
+    await page.getByLabel('Título (español)').fill('Corto');
+    await page.getByRole('button', { name: 'Guardar' }).click();
+
+    await expect(page.getByRole('alert')).toHaveText('Revisa los campos marcados.');
+    await expect(page.locator('[data-error-for="title.es"]')).toHaveText('Es demasiado corto.');
+    await expect(page.getByLabel('Título (español)')).toHaveAttribute('aria-invalid', 'true');
+
+    // Once every field is valid, the cross-field rules run (BR-02: at least one price).
+    await page.getByLabel('Título (español)').fill('Apartamento sin precio en Bello');
+    await page
+      .getByLabel('Descripción (español)')
+      .fill('Una descripción con la longitud suficiente para validar.');
+    await page.getByLabel('Municipio').selectOption('bello');
+    await page.getByLabel('Barrio o vereda').fill('Niquía');
+    await page.getByLabel('Estrato').selectOption('3');
+    await page.getByLabel('Área (m²)').fill('60');
+    await page.getByLabel('Habitaciones').fill('2');
+    await page.getByLabel('Baños').fill('1');
+    await page.getByLabel('Parqueaderos').fill('0');
+    await page.getByLabel('Estado').selectOption('draft');
+    await page.getByRole('button', { name: 'Guardar' }).click();
+    await expect(page.locator('[data-error-for="salePrice"]')).toHaveText(
+      'Indica al menos un precio de venta o de arriendo.',
+    );
+    await expect(page.getByLabel('Título (español)')).not.toHaveAttribute('aria-invalid');
+    const { count } = await service.from('apartments').select('*', { count: 'exact', head: true });
+    expect(count).toBe(0);
+  });
+});
+
+test.describe('edit', () => {
+  test('updates texts and removes a photo from storage', async ({ page }) => {
+    const listing = await seedListing();
+    await signInAsAdmin(page);
+    await page
+      .getByRole('row', { name: /Apartamento de prueba en Envigado/ })
+      .getByRole('link', { name: 'Editar' })
+      .click();
+    await expect(page.getByRole('heading', { name: 'Editar apartamento' })).toBeVisible();
+    await expect(page.getByLabel('Título (español)')).toHaveValue(
+      'Apartamento de prueba en Envigado',
+    );
+    await expect(page.getByLabel('Precio de venta')).toHaveValue('390000000');
+
+    await page.getByLabel('Título (español)').fill('Apartamento renovado en Envigado');
+    await page.getByTestId('photo-item').nth(1).getByRole('button', { name: 'Quitar' }).click();
+    await page.getByRole('button', { name: 'Guardar' }).click();
+    await expect(page).toHaveURL(/\/admin\/$/, { timeout: 30_000 });
+
+    const { data } = await service.from('apartments').select('*').eq('id', listing.id).single();
+    expect(data.title_es).toBe('Apartamento renovado en Envigado');
+    expect(data.slug).toBe(listing.slug); // BR-43
+    expect(data.images.map((i: { path: string }) => i.path)).toEqual([listing.images[0]?.path]);
+    expect(await storedFiles(listing.id)).toEqual([listing.images[0]?.path]);
+  });
+});
+
+test.describe('status and delete', () => {
+  test('marks a listing as sold, and refuses rented without a rent price (BR-62)', async ({
+    page,
+  }) => {
+    const listing = await seedListing();
+    await signInAsAdmin(page);
+    const row = page.getByRole('row', { name: /Apartamento de prueba en Envigado/ });
+
+    await row.getByRole('combobox').selectOption('rented');
+    await row.getByRole('button', { name: 'Aplicar' }).click();
+    await expect(page.getByRole('alert')).toHaveText(
+      'Solo se puede marcar como arrendado si tiene precio de arriendo.',
+    );
+
+    await row.getByRole('combobox').selectOption('sold');
+    await row.getByRole('button', { name: 'Aplicar' }).click();
+    await expect(page.getByRole('status')).toHaveText('Estado actualizado.');
+    await expect(row).toContainText('Vendido');
+    const { data } = await service
+      .from('apartments')
+      .select('status')
+      .eq('id', listing.id)
+      .single();
+    expect(data?.status).toBe('sold');
+  });
+
+  test('deletes a listing and its photos only after confirmation (BR-64)', async ({ page }) => {
+    const listing = await seedListing();
+    await signInAsAdmin(page);
+    const row = page.getByRole('row', { name: /Apartamento de prueba en Envigado/ });
+
+    page.once('dialog', (dialog) => dialog.dismiss());
+    await row.getByRole('button', { name: 'Eliminar' }).click();
+    await expect(row).toBeVisible();
+    expect(await storedFiles(listing.id)).toHaveLength(2);
+
+    page.once('dialog', (dialog) => {
+      expect(dialog.message()).toContain('Apartamento de prueba en Envigado');
+      return dialog.accept();
+    });
+    await row.getByRole('button', { name: 'Eliminar' }).click();
+    await expect(page.getByRole('status')).toHaveText('Apartamento eliminado.');
+    await expect(row).toBeHidden();
+    const { count } = await service.from('apartments').select('*', { count: 'exact', head: true });
+    expect(count).toBe(0);
+    expect(await storedFiles(listing.id)).toEqual([]);
+  });
+});

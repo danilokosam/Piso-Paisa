@@ -1,0 +1,281 @@
+---
+import AdminField from '../../../components/admin/AdminField.astro';
+import { AMENITIES } from '../../../domain/apartment/amenities';
+import { APARTMENT_STATUSES } from '../../../domain/apartment/status';
+import { MUNICIPALITIES, SUBREGIONS } from '../../../domain/location/antioquia';
+import { adminText } from '../../../i18n/admin';
+import { t } from '../../../i18n/translate';
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+
+const e = adminText.editor;
+const es = t('es');
+const municipalityOptions = [
+  { value: '', label: e.choose },
+  ...SUBREGIONS.flatMap((s) =>
+    MUNICIPALITIES.filter((m) => m.subregionId === s.id).map((m) => ({
+      value: m.id,
+      label: m.name,
+      group: es.subregions[s.id],
+    })),
+  ),
+];
+const fieldset = 'space-y-4 rounded-lg bg-white p-5 shadow-sm';
+const legend = 'px-1 text-lg font-semibold';
+const smallButton = 'rounded border border-slate-300 px-2 py-1 text-sm';
+---
+
+<AdminLayout title={e.editHeading}>
+  <a href="/admin/" class="text-sm text-teal-700 underline">
+    ← {e.back}
+  </a>
+  <h1
+    id="editor-heading"
+    class="my-4 text-2xl font-bold"
+    data-create={e.createHeading}
+    data-edit={e.editHeading}
+  >
+    {e.createHeading}
+  </h1>
+
+  <form id="editor" class="space-y-6" novalidate hidden>
+    <fieldset class={fieldset}>
+      <legend class={legend}>{e.texts}</legend>
+      <AdminField label={e.titleEs} name="title.es" attrs={{ maxlength: 120, required: true }} />
+      <AdminField label={e.titleEn} name="title.en" attrs={{ maxlength: 120 }} />
+      <AdminField
+        label={e.descriptionEs}
+        name="description.es"
+        type="textarea"
+        attrs={{ maxlength: 5000, required: true }}
+      />
+      <AdminField
+        label={e.descriptionEn}
+        name="description.en"
+        type="textarea"
+        attrs={{ maxlength: 5000 }}
+      />
+    </fieldset>
+
+    <fieldset class={fieldset}>
+      <legend class={legend}>{e.prices}</legend>
+      <p class="text-sm text-slate-600">{e.pricesHint}</p>
+      <div class="grid gap-4 sm:grid-cols-3">
+        <AdminField label={e.salePrice} name="salePrice" attrs={{ inputmode: 'numeric' }} />
+        <AdminField label={e.rentPrice} name="rentPrice" attrs={{ inputmode: 'numeric' }} />
+        <AdminField label={e.adminFee} name="adminFee" attrs={{ inputmode: 'numeric' }} />
+      </div>
+    </fieldset>
+
+    <fieldset class={fieldset}>
+      <legend class={legend}>{e.location}</legend>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <AdminField
+          label={e.municipality}
+          name="municipalityId"
+          type="select"
+          options={municipalityOptions}
+        />
+        <AdminField label={e.neighborhood} name="neighborhood" attrs={{ maxlength: 80 }} />
+      </div>
+      <AdminField
+        label={e.address}
+        name="address"
+        attrs={{ maxlength: 150, autocomplete: 'off' }}
+        hint={e.locationHint}
+      />
+      <div>
+        <label class="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            name="showExactLocation"
+            aria-describedby="f-showExactLocation-error"
+          />
+          {e.showExactLocation}
+        </label>
+        <p
+          id="f-showExactLocation-error"
+          data-error-for="showExactLocation"
+          class="mt-1 text-sm text-red-700"
+          hidden
+        ></p>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <AdminField label={e.latitude} name="latitude" attrs={{ inputmode: 'decimal' }} />
+        <AdminField label={e.longitude} name="longitude" attrs={{ inputmode: 'decimal' }} />
+      </div>
+    </fieldset>
+
+    <fieldset class={fieldset}>
+      <legend class={legend}>{e.characteristics}</legend>
+      <div class="grid gap-4 sm:grid-cols-3">
+        <AdminField
+          label={e.stratum}
+          name="stratum"
+          type="select"
+          options={[
+            { value: '', label: e.choose },
+            ...[1, 2, 3, 4, 5, 6].map((n) => ({ value: String(n), label: String(n) })),
+          ]}
+        />
+        <AdminField label={e.areaM2} name="areaM2" attrs={{ inputmode: 'decimal' }} />
+        <AdminField label={e.bedrooms} name="bedrooms" attrs={{ inputmode: 'numeric' }} />
+        <AdminField label={e.bathrooms} name="bathrooms" attrs={{ inputmode: 'decimal' }} />
+        <AdminField label={e.parkingSpots} name="parkingSpots" attrs={{ inputmode: 'numeric' }} />
+        <AdminField label={e.floor} name="floor" attrs={{ inputmode: 'numeric' }} />
+        <AdminField label={e.yearBuilt} name="yearBuilt" attrs={{ inputmode: 'numeric' }} />
+      </div>
+    </fieldset>
+
+    <fieldset class={fieldset}>
+      <legend class={legend}>{e.amenities}</legend>
+      <div class="grid gap-2 sm:grid-cols-3">
+        {AMENITIES.map((a) => (
+          <label class="flex items-center gap-2 text-sm">
+            <input type="checkbox" name="amenities" value={a} />
+            {es.amenities[a]}
+          </label>
+        ))}
+      </div>
+      <p data-error-for="amenities" class="text-sm text-red-700" hidden></p>
+    </fieldset>
+
+    <fieldset class={fieldset}>
+      <legend class={legend}>{e.customAttributes}</legend>
+      <p class="text-sm text-slate-600">{e.customAttributesHint}</p>
+      <ol id="attributes" class="space-y-3"></ol>
+      <p data-error-for="customAttributes" class="text-sm text-red-700" hidden></p>
+      <button id="add-attribute" type="button" class={smallButton}>
+        {e.addAttribute}
+      </button>
+    </fieldset>
+
+    <fieldset class={fieldset}>
+      <legend class={legend}>{e.photos}</legend>
+      <p class="text-sm text-slate-600">{e.photosHint}</p>
+      <label
+        for="photo-input"
+        class="inline-block cursor-pointer rounded bg-slate-800 px-3 py-2 text-sm text-white"
+      >
+        {e.addPhotos}
+      </label>
+      <input
+        id="photo-input"
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+        multiple
+        class="sr-only"
+      />
+      <p id="photo-progress" role="status" class="text-sm text-slate-700" hidden></p>
+      <ul id="photo-errors" class="list-disc pl-5 text-sm text-red-700"></ul>
+      <ol id="photos" class="grid gap-3 sm:grid-cols-2"></ol>
+      <p data-error-for="images" class="text-sm text-red-700" hidden></p>
+    </fieldset>
+
+    <fieldset class={fieldset}>
+      <legend class={legend}>{e.status}</legend>
+      <AdminField
+        label={e.status}
+        name="status"
+        type="select"
+        options={APARTMENT_STATUSES.map((s) => ({ value: s, label: es.status[s] }))}
+      />
+    </fieldset>
+
+    <p data-error-for="_" class="text-sm text-red-700" hidden></p>
+    <div class="flex items-center gap-4">
+      <button
+        id="save"
+        type="submit"
+        class="rounded bg-teal-700 px-6 py-2 font-semibold text-white disabled:opacity-60"
+        data-busy-text={e.saving}
+      >
+        {e.save}
+      </button>
+      <a href="/admin/" class="text-sm text-teal-700 underline">
+        {e.back}
+      </a>
+    </div>
+  </form>
+
+  <template id="attribute-template">
+    <li
+      class="grid gap-2 rounded border border-slate-200 p-3 sm:grid-cols-[1fr_1fr_1fr_1fr_auto]"
+      data-testid="attribute-row"
+    >
+      {(['labelEs', 'labelEn', 'valueEs', 'valueEn'] as const).map((key) => (
+        <label class="text-xs">
+          {e[key]}
+          <input
+            name={`customAttributes.${key}`}
+            data-key={key}
+            class="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-sm"
+            maxlength={key.startsWith('label') ? 40 : 120}
+          />
+          <span data-error-key={key} class="block text-red-700" hidden></span>
+        </label>
+      ))}
+      <div class="flex items-end gap-1">
+        <button type="button" data-action="up" class={smallButton} aria-label={e.moveUp}>
+          ↑
+        </button>
+        <button type="button" data-action="down" class={smallButton} aria-label={e.moveDown}>
+          ↓
+        </button>
+        <button type="button" data-action="remove" class={smallButton}>
+          {e.remove}
+        </button>
+      </div>
+    </li>
+  </template>
+
+  <template id="photo-template">
+    <li class="space-y-2 rounded border border-slate-200 p-3" data-testid="photo-item">
+      <div class="relative">
+        <img alt="" class="aspect-[3/2] w-full rounded object-cover" />
+        <span
+          data-role="cover"
+          class="absolute top-2 left-2 rounded bg-teal-700 px-2 py-0.5 text-xs text-white"
+          hidden
+        >
+          {e.cover}
+        </span>
+      </div>
+      <label class="block text-xs">
+        {e.altEs}
+        <input
+          data-key="altEs"
+          maxlength="150"
+          class="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-sm"
+        />
+      </label>
+      <label class="block text-xs">
+        {e.altEn}
+        <input
+          data-key="altEn"
+          maxlength="150"
+          class="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-sm"
+        />
+      </label>
+      <p data-role="error" class="text-sm text-red-700" hidden></p>
+      <div class="flex flex-wrap gap-1">
+        <button type="button" data-action="cover" class={smallButton}>
+          {e.makeCover}
+        </button>
+        <button type="button" data-action="up" class={smallButton} aria-label={e.moveUp}>
+          ↑
+        </button>
+        <button type="button" data-action="down" class={smallButton} aria-label={e.moveDown}>
+          ↓
+        </button>
+        <button type="button" data-action="remove" class={smallButton}>
+          {e.remove}
+        </button>
+      </div>
+    </li>
+  </template>
+</AdminLayout>
+
+<script>
+  import { initEditor } from '../../../scripts/admin/editor';
+  void initEditor();
+</script>
