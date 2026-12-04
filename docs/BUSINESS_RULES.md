@@ -88,8 +88,11 @@ contact channels shown on each listing (for example, WhatsApp or phone).
                          │  ▲            │
                          ▼  │            ▼
                   sold / rented ◀────────┘
+   any non-draft status ──unpublish──▶ draft
    any status ──▶ deleted (hard delete, with confirmation)
 ```
+
+Any transition not drawn above is refused (e.g. `draft → sold`, `sold → rented`).
 
 | ID    | Rule                                                                                                                       |
 | ----- | -------------------------------------------------------------------------------------------------------------------------- |
@@ -99,6 +102,7 @@ contact channels shown on each listing (for example, WhatsApp or phone).
 | BR-63 | A listing can always go back to `available` (e.g. a sale fell through, the tenant left).                                   |
 | BR-64 | Deleting a listing is permanent and also deletes its photos from storage. The admin UI must ask for explicit confirmation. |
 | BR-65 | `createdAt`, `updatedAt` and `publishedAt` (first time it became public) are set by the database, never by the client.     |
+| BR-66 | Any published or closed listing can be **unpublished** back to `draft` (hidden from the site, data kept).                  |
 
 ## 4. Public catalog and search
 
