@@ -1,0 +1,31 @@
+# Supabase pauses free projects after 7 days without activity. A tiny read through the
+# public API twice a week keeps the database awake (docs/DEPLOYMENT.md, M7).
+name: Supabase keep-alive
+
+on:
+  schedule:
+    - cron: '17 9 * * 1,4' # Mondays and Thursdays, 09:17 UTC
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    name: Ping the database
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read one public listing id
+        env:
+          # Repository *variables* (not secrets): both values are public by design (RLS).
+          SUPABASE_URL: ${{ vars.PUBLIC_SUPABASE_URL }}
+          SUPABASE_KEY: ${{ vars.PUBLIC_SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_KEY" ]; then
+            echo "::notice::PUBLIC_SUPABASE_URL / PUBLIC_SUPABASE_ANON_KEY repository variables are not set; nothing to ping."
+            exit 0
+          fi
+          curl --fail --silent --show-error --max-time 30 \
+            --header "apikey: $SUPABASE_KEY" \
+            "$SUPABASE_URL/rest/v1/apartments?select=id&limit=1" > /dev/null
+          echo "Supabase answered."
