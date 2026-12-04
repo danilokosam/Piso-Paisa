@@ -71,16 +71,27 @@ const publicSupabaseKey = z
     }
   });
 
+/** Colombian mobile number in E.164 format, e.g. +573001234567. Blank means not set. */
+const whatsappNumber = z.preprocess(
+  (v) => (typeof v === 'string' && v.trim() === '' ? undefined : v),
+  z
+    .string()
+    .regex(/^\+573\d{9}$/, { error: 'must be a Colombian mobile number like +573001234567' })
+    .optional(),
+);
+
+const common = { PUBLIC_SITE_URL: secureUrl, PUBLIC_CONTACT_WHATSAPP: whatsappNumber };
+
 const EnvSchema = z.discriminatedUnion(
   'DATA_SOURCE',
   [
     z.object({
       DATA_SOURCE: z.literal('fixtures'),
-      PUBLIC_SITE_URL: secureUrl,
+      ...common,
     }),
     z.object({
       DATA_SOURCE: z.literal('supabase'),
-      PUBLIC_SITE_URL: secureUrl,
+      ...common,
       PUBLIC_SUPABASE_URL: secureUrl,
       PUBLIC_SUPABASE_ANON_KEY: publicSupabaseKey,
     }),
@@ -88,9 +99,15 @@ const EnvSchema = z.discriminatedUnion(
   { error: 'must be "fixtures" or "supabase"' },
 );
 
+interface CommonEnv {
+  siteUrl: string;
+  /** Optional WhatsApp number shown on listing pages. */
+  contactWhatsapp?: string;
+}
+
 export type Env =
-  | { dataSource: 'fixtures'; siteUrl: string }
-  | { dataSource: 'supabase'; siteUrl: string; supabaseUrl: string; supabaseAnonKey: string };
+  | (CommonEnv & { dataSource: 'fixtures' })
+  | (CommonEnv & { dataSource: 'supabase'; supabaseUrl: string; supabaseAnonKey: string });
 
 export class EnvError extends Error {
   override readonly name = 'EnvError';
@@ -112,12 +129,16 @@ export function parseEnv(raw: Record<string, string | undefined>): Env {
   }
 
   const env = result.data;
+  const common: CommonEnv = {
+    siteUrl: env.PUBLIC_SITE_URL,
+    ...(env.PUBLIC_CONTACT_WHATSAPP ? { contactWhatsapp: env.PUBLIC_CONTACT_WHATSAPP } : {}),
+  };
   if (env.DATA_SOURCE === 'fixtures') {
-    return { dataSource: 'fixtures', siteUrl: env.PUBLIC_SITE_URL };
+    return { ...common, dataSource: 'fixtures' };
   }
   return {
+    ...common,
     dataSource: 'supabase',
-    siteUrl: env.PUBLIC_SITE_URL,
     supabaseUrl: env.PUBLIC_SUPABASE_URL,
     supabaseAnonKey: env.PUBLIC_SUPABASE_ANON_KEY,
   };
