@@ -35,6 +35,26 @@ jobs:
       - run: bun run test:coverage
       - run: bun run build
 
+  database:
+    name: Database (RLS & adapters)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: checks
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      # Only the services the tests need: Postgres, PostgREST, Auth, Storage and the gateway.
+      - run: bunx supabase start -x realtime,imgproxy,mailpit,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - run: bun run test:db
+      - if: always()
+        run: bunx supabase stop --no-backup
+
   e2e:
     name: End-to-end (Playwright)
     runs-on: ubuntu-latest

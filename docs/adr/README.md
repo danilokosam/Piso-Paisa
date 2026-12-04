@@ -29,3 +29,4 @@ We use the lightweight [Michael Nygard format](0001-record-architecture-decision
 | [0013](0013-bun-tooling-and-test-driven-development.md) | Bun tooling and test-driven development                 | Accepted |
 | [0014](0014-custom-attributes-instead-of-cms.md)        | Custom attributes instead of a CMS                      | Accepted |
 | [0015](0015-google-maps-embed-and-location-privacy.md)  | Google Maps embed and location privacy                  | Accepted |
+| [0016](0016-single-table-with-jsonb-collections.md)     | Single table with JSONB photo and attribute lists       | Accepted |

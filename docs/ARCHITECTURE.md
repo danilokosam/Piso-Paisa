@@ -74,7 +74,7 @@ supabase/
   functions/
     trigger-rebuild/ # Edge Function (Deno)
 tests/
-  unit/  integration/  e2e/  fixtures/
+  unit/  integration/  contracts/  db/  e2e/  fixtures/
 docs/
 ```
 

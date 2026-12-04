@@ -6,3 +6,4 @@ test-results/
 .wrangler/
 bun.lock
 public/_headers
+supabase/config.jsonc

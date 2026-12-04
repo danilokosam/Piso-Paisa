@@ -7,7 +7,7 @@ The whole stack runs on free tiers. The site is a set of pure static pages: list
 downloaded **once, at build time**, and search filters run **locally in the visitor's browser**,
 so filtering never hits the database.
 
-> Status: **Milestone 2 — Domain core** done. Live (sample data): https://piso-paisa.pages.dev. See [docs/MILESTONES.md](docs/MILESTONES.md).
+> Status: **Milestone 3 — Persistence & ports** done. Live (sample data): https://piso-paisa.pages.dev. See [docs/MILESTONES.md](docs/MILESTONES.md).
 
 ## Tech stack
 
