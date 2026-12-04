@@ -1,46 +1,16 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { cspDirectives as parseCsp, loadHeadersFile } from '../../support/headers-file';
 
 /**
  * Cloudflare Pages applies `public/_headers` to every response.
  * These tests guard the baseline security headers (see docs/ARCHITECTURE.md §5).
  */
-function parseHeadersFile(content: string): Map<string, Map<string, string>> {
-  const rules = new Map<string, Map<string, string>>();
-  let current: Map<string, string> | undefined;
-  for (const rawLine of content.split(/\r?\n/)) {
-    if (rawLine.trim() === '' || rawLine.trim().startsWith('#')) continue;
-    if (!/^\s/.test(rawLine)) {
-      current = new Map();
-      rules.set(rawLine.trim(), current);
-      continue;
-    }
-    const separator = rawLine.indexOf(':');
-    if (!current || separator === -1) throw new Error(`Malformed _headers line: ${rawLine}`);
-    current.set(
-      rawLine.slice(0, separator).trim().toLowerCase(),
-      rawLine.slice(separator + 1).trim(),
-    );
-  }
-  return rules;
-}
-
-const rules = parseHeadersFile(readFileSync(resolve('public/_headers'), 'utf8'));
-const global = rules.get('/*');
+const rules = loadHeadersFile();
+const global = rules.get('/*')?.set;
+const admin = rules.get('/admin/*');
 
 function cspDirectives(): Map<string, string[]> {
-  const csp = global?.get('content-security-policy') ?? '';
-  return new Map(
-    csp
-      .split(';')
-      .map((d) => d.trim())
-      .filter(Boolean)
-      .map((d) => {
-        const [name = '', ...values] = d.split(/\s+/);
-        return [name, values] as const;
-      }),
-  );
+  return parseCsp(global?.get('content-security-policy') ?? '');
 }
 
 describe('public/_headers', () => {
@@ -92,6 +62,36 @@ describe('public/_headers', () => {
 
     it('only allows Google Maps as an embedded frame (ADR 0015)', () => {
       expect(csp.get('frame-src')).toEqual(['https://www.google.com']);
+    });
+  });
+
+  describe('admin area (/admin/*)', () => {
+    const csp = parseCsp(admin?.set.get('content-security-policy') ?? '');
+
+    it('replaces the site CSP instead of adding a second policy', () => {
+      expect(admin?.detach.has('content-security-policy')).toBe(true);
+    });
+
+    it('allows WebAssembly only here, for the photo encoder fallback (ADR 0007)', () => {
+      expect(csp.get('script-src')).toEqual(["'self'", "'wasm-unsafe-eval'"]);
+      expect(cspDirectives().get('script-src')).not.toContain("'wasm-unsafe-eval'");
+    });
+
+    it('still forbids inline scripts, eval, plugins and framing', () => {
+      expect(csp.get('script-src')).not.toContain("'unsafe-inline'");
+      expect(csp.get('script-src')).not.toContain("'unsafe-eval'");
+      expect(csp.get('object-src')).toEqual(["'none'"]);
+      expect(csp.get('frame-ancestors')).toEqual(["'none'"]);
+      expect(csp.get('frame-src')).toEqual(["'none'"]);
+    });
+
+    it('lets the admin preview selected photos', () => {
+      expect(csp.get('img-src')).toContain('blob:');
+    });
+
+    it('is never indexed nor cached (BR-80)', () => {
+      expect(admin?.set.get('x-robots-tag')).toBe('noindex, nofollow');
+      expect(admin?.set.get('cache-control')).toBe('no-store');
     });
   });
 });

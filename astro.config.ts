@@ -2,10 +2,26 @@ import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
 import { loadEnv } from 'vite';
 import { parseEnv } from './src/infrastructure/env';
+import { IMAGE_BUCKET } from './src/adapters/supabase/supabase-image-storage';
 
 // Fail fast: an invalid or dangerous configuration must never produce a build.
 const mode = process.env['NODE_ENV'] === 'production' ? 'production' : 'development';
 const env = parseEnv({ ...loadEnv(mode, process.cwd(), ''), ...process.env });
+
+/**
+ * ADR 0008: the build may download listing photos ONLY from the public bucket of the
+ * configured Supabase project. Nothing else can be fetched by the image pipeline.
+ */
+const remotePatterns =
+  env.dataSource === 'supabase'
+    ? [
+        {
+          protocol: new URL(env.supabaseUrl).protocol.replace(':', ''),
+          hostname: new URL(env.supabaseUrl).hostname,
+          pathname: `/storage/v1/object/public/${IMAGE_BUCKET}/**`,
+        },
+      ]
+    : [];
 
 // https://docs.astro.build
 export default defineConfig({
@@ -19,6 +35,7 @@ export default defineConfig({
     // Keep CSS and JS as external files so the strict CSP needs no 'unsafe-inline'.
     inlineStylesheets: 'never',
   },
+  image: { remotePatterns },
   vite: {
     plugins: [tailwindcss()],
     build: { assetsInlineLimit: 0 },

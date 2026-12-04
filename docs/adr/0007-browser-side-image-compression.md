@@ -41,3 +41,16 @@ upload large or non-WebP files.
 - Privacy: location metadata never leaves the admin's device.
 - Compression runs on the admin's device; slower phones take a few seconds per photo, so the
   UI shows progress and processes photos sequentially to bound memory use.
+
+## Implementation notes (M5)
+
+- Rules are pure functions in `src/domain/image/image-rules.ts` (input check, ladder, sizes).
+- `src/adapters/image/webp-compressor.ts` runs the ladder with an injected decoder/encoder
+  (unit-tested in Node); `browser-webp-compressor.ts` wires `createImageBitmap`, canvas and
+  the lazily imported `@jsquash/webp` encoder.
+- Native support is probed once by encoding a 2×2 canvas (a canvas needs a 2D context before
+  it can be exported, otherwise Chromium throws and the probe would wrongly pick WASM).
+- WebAssembly needs `'wasm-unsafe-eval'` in `script-src`. It is granted **only** under
+  `/admin/*` (`public/_headers`), never on the public site.
+- `tests/e2e/image-compressor.spec.ts` runs the real compressor in Chromium and WebKit, with
+  both encoders, under the admin CSP, and checks size, orientation and that EXIF/GPS is gone.

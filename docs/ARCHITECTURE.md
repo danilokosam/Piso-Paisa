@@ -57,12 +57,13 @@ src/
     money/           #   COP validation + formatting
     shared/          #   locales, text normalization, slugify
     search/          #   filter + sort engine, URL <-> filter state codec
+    image/           #   photo rules: input check, compression ladder, responsive widths
   ports/             # Interfaces only.
   application/       # Use cases. Tested with in-memory adapters.
   adapters/
     supabase/        # Repository, storage, auth
     in-memory/       # Fakes used by tests and the `fixtures` data source
-    image/           # Canvas/WebP compressor (+ WASM fallback)
+    image/           # WebP compressor: ladder (pure) + browser codecs (canvas, WASM fallback)
     rebuild/         # Edge-function trigger, no-op trigger
   infrastructure/    # env parsing (Zod), composition root
   i18n/              # UI dictionaries (es, en), localized routes, text helpers
@@ -77,6 +78,8 @@ supabase/
     trigger-rebuild/ # Edge Function (Deno)
 tests/
   unit/  integration/  contracts/  db/  e2e/  fixtures/
+  browser/           # Test-only pages bundled by Playwright specs (never deployed)
+  support/           # Shared test helpers (e.g. _headers parser)
 docs/
 ```
 

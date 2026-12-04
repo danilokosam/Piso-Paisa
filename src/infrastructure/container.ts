@@ -8,7 +8,10 @@ import type { ApartmentRepository } from '../ports/apartment-repository';
 import type { ImageStorage } from '../ports/image-storage';
 import type { Env } from './env';
 
-/** Where fixture photos are served from (files live in `public/fixtures/images`). */
+/**
+ * Nominal URL prefix of fixture photos. The site build does not use it: it bundles the files
+ * from `src/assets/fixtures/images` through the image pipeline (responsive-image.ts).
+ */
 export const FIXTURE_IMAGES_BASE = '/fixtures/images';
 
 /** Dependencies the static build needs (read-only, public data). */
