@@ -65,7 +65,9 @@ src/
     image/           # Canvas/WebP compressor (+ WASM fallback)
     rebuild/         # Edge-function trigger, no-op trigger
   infrastructure/    # env parsing (Zod), composition root
-  i18n/              # UI dictionaries (es, en) + helpers
+  i18n/              # UI dictionaries (es, en), localized routes, text helpers
+  seo/               # JSON-LD, safe JSON embedding, sitemap builder
+  presentation/      # Pure view helpers (price lines, contact links)
   components/        # Astro/UI components
   pages/             # Astro routes (es at /, en at /en/)
   scripts/           # Client-side scripts (catalog filters, admin)
@@ -147,6 +149,7 @@ Admin form ─▶ Zod validate ─▶ ImageCompressor (WebP ≤200 KB) ─▶ Im
 | `PUBLIC_SUPABASE_ANON_KEY`   | site (build + browser)             | No — protected by RLS |
 | `PUBLIC_SITE_URL`            | site (canonical URLs, sitemap)     | No                    |
 | `DATA_SOURCE`                | build (`supabase` \| `fixtures`)   | No                    |
+| `PUBLIC_CONTACT_WHATSAPP`    | site (optional, `+573XXXXXXXXX`)   | No                    |
 | `CLOUDFLARE_DEPLOY_HOOK_URL` | Supabase Edge Function secret only | **Yes**               |
 
 ## 7. Free-tier budget (approximate)
