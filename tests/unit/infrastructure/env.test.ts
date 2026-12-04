@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EnvError, parseEnv } from '../../../src/infrastructure/env';
+import { EnvError, parseBrowserEnv, parseEnv } from '../../../src/infrastructure/env';
 
 const SITE = 'https://piso-paisa.pages.dev';
 
@@ -157,4 +157,29 @@ describe('PUBLIC_CONTACT_WHATSAPP (optional contact number)', () => {
       expect(() => parseEnv({ ...base, PUBLIC_CONTACT_WHATSAPP: value })).toThrow(EnvError);
     },
   );
+});
+
+describe('parseBrowserEnv (admin panel, runs in the browser)', () => {
+  it('is null when the site has no database (fixtures build)', () => {
+    expect(parseBrowserEnv({})).toBeNull();
+    expect(parseBrowserEnv({ PUBLIC_SUPABASE_URL: '', PUBLIC_SUPABASE_ANON_KEY: '' })).toBeNull();
+  });
+
+  it('returns the public Supabase settings', () => {
+    expect(
+      parseBrowserEnv({
+        PUBLIC_SUPABASE_URL: 'https://abc.supabase.co/',
+        PUBLIC_SUPABASE_ANON_KEY: 'sb_publishable_abc123',
+      }),
+    ).toEqual({ supabaseUrl: 'https://abc.supabase.co', supabaseAnonKey: 'sb_publishable_abc123' });
+  });
+
+  it('never accepts a secret key, even in the browser', () => {
+    expect(() =>
+      parseBrowserEnv({
+        PUBLIC_SUPABASE_URL: 'https://abc.supabase.co',
+        PUBLIC_SUPABASE_ANON_KEY: 'sb_secret_abc123',
+      }),
+    ).toThrow(EnvError);
+  });
 });

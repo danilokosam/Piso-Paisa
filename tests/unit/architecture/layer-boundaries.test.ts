@@ -32,6 +32,11 @@ describe('layer boundaries (ADR 0003)', () => {
     ['src/seo/x.ts', "import '../adapters/in-memory/fixtures';"],
     ['src/presentation/x.ts', "import 'astro';"],
     ['src/scripts/x.ts', "import '../infrastructure/site-data';"],
+    ['src/scripts/admin/x.ts', "import '../../infrastructure/container';"],
+    ['src/scripts/admin/x.ts', "import '@supabase/supabase-js';"],
+    ['src/infrastructure/browser/x.ts', "import '../site-data';"],
+    ['src/infrastructure/browser/x.ts', "import 'astro:assets';"],
+    ['src/application/x.ts', "import '../i18n/admin';"],
   ])('forbids in %s: %s', async (file, code) => {
     expect(await boundaryErrors(file, code)).not.toHaveLength(0);
   });
@@ -41,6 +46,9 @@ describe('layer boundaries (ADR 0003)', () => {
     ['src/seo/x.ts', "import '../i18n/translate';"],
     ['src/scripts/x.ts', "import '../domain/search/search';"],
     ['src/components/x.ts', "import '../infrastructure/site-data';"],
+    ['src/scripts/admin/x.ts', "import '../../infrastructure/browser/admin-container';"],
+    ['src/infrastructure/browser/x.ts', "import '@supabase/supabase-js';"],
+    ['src/infrastructure/browser/x.ts', "import '../env';"],
     ['src/application/x.ts', "import '../domain/apartment';"],
     ['src/application/x.ts', "import '../ports/apartment-repository';"],
     ['src/adapters/supabase/x.ts', "import '@supabase/supabase-js';"],
