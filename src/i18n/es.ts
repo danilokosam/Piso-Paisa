@@ -99,6 +99,16 @@ export const es = {
     bathrooms: '{count} baños',
     parking: '{count} parq.',
   },
+  viewer: {
+    open: 'Ampliar foto {n} de {total}',
+    show: 'Ver foto {n}',
+    all: 'Todas las fotos',
+    close: 'Cerrar',
+    zoom: 'Acercar o alejar',
+    previous: 'Foto anterior',
+    next: 'Foto siguiente',
+    error: 'No se pudo cargar la foto.',
+  },
   amenities: {
     elevator: 'Ascensor',
     pool: 'Piscina',

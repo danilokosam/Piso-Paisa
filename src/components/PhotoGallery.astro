@@ -1,0 +1,115 @@
+---
+import ZoomIn from '@lucide/astro/icons/zoom-in';
+import type { Locale } from '../domain/shared/locale';
+import { IMAGE_SIZES, type ResponsiveImage } from '../infrastructure/responsive-image';
+import { format, t } from '../i18n/translate';
+
+/**
+ * Main photo with every photo as a thumbnail below it. Thumbnails swap the main photo;
+ * the main photo opens the zoomable viewer (src/scripts/photo-gallery.ts, PhotoSwipe).
+ * Without JavaScript, every photo is a plain link to the full image.
+ */
+interface Props {
+  locale: Locale;
+  /** Used for the card → listing photo transition. */
+  transitionKey: string;
+  photos: (ResponsiveImage & { alt: string })[];
+}
+
+const { locale, transitionKey, photos } = Astro.props;
+const dict = t(locale);
+const text = dict.viewer;
+const total = photos.length;
+const first = photos[0];
+
+// Everything the viewer needs about a photo, read from the DOM by the script.
+const slideData = (photo: ResponsiveImage & { alt: string }, index: number) => ({
+  'data-index': index,
+  'data-src': photo.src,
+  'data-srcset': photo.srcset,
+  'data-width': photo.width,
+  'data-height': photo.height,
+  'data-alt': photo.alt,
+});
+---
+
+{first && (
+  <section
+    aria-label={dict.listing.photos}
+    data-photo-gallery
+    data-text-open={text.open}
+    data-text-show={text.show}
+    data-text-all={text.all}
+    data-text-close={text.close}
+    data-text-zoom={text.zoom}
+    data-text-previous={text.previous}
+    data-text-next={text.next}
+    data-text-error={text.error}
+  >
+    <a
+      href={first.src}
+      data-testid="gallery-main"
+      data-gallery-main
+      aria-label={format(text.open, { n: 1, total })}
+      class="group skeleton relative block overflow-hidden rounded-lg focus-visible:ring-4 focus-visible:ring-teal-600 focus-visible:outline-none"
+      {...slideData(first, 0)}
+    >
+      <img
+        src={first.src}
+        srcset={first.srcset}
+        sizes={IMAGE_SIZES.hero}
+        alt={first.alt}
+        width={first.width}
+        height={first.height}
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+        data-transition-key={transitionKey}
+        class="listing-hero aspect-[3/2] max-h-[65vh] w-full cursor-zoom-in object-cover transition-transform duration-300 group-hover:scale-[1.01]"
+      />
+      <span
+        aria-hidden="true"
+        class="absolute right-3 bottom-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-slate-900/75 px-3 py-1 text-sm font-medium text-white"
+      >
+        <ZoomIn class="size-4" />
+        <span data-gallery-counter>1 / {total}</span>
+      </span>
+    </a>
+
+    {total > 1 && (
+      <ul class="mt-2 flex snap-x gap-2 overflow-x-auto pb-1" role="list">
+        {photos.map((photo, index) => (
+          <li class="shrink-0 snap-start">
+            <a
+              href={photo.src}
+              data-testid="gallery-thumb"
+              data-gallery-thumb
+              aria-label={format(text.show, { n: index + 1 })}
+              aria-current={index === 0 ? 'true' : undefined}
+              class="skeleton block w-24 overflow-hidden rounded-md opacity-70 ring-teal-600 ring-offset-2 transition hover:opacity-100 focus-visible:ring-2 focus-visible:outline-none aria-[current=true]:opacity-100 aria-[current=true]:ring-2 sm:w-32"
+              {...slideData(photo, index)}
+            >
+              <img
+                src={photo.src}
+                srcset={photo.srcset}
+                sizes={IMAGE_SIZES.thumb}
+                alt=""
+                width={photo.width}
+                height={photo.height}
+                loading="lazy"
+                decoding="async"
+                class="aspect-[3/2] w-full object-cover"
+              />
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+)}
+
+<script>
+  import { initPhotoGalleries } from '../scripts/photo-gallery';
+
+  initPhotoGalleries();
+</script>
