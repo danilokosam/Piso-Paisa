@@ -29,3 +29,12 @@ static deployment and served by Cloudflare's CDN.
   where the host allows it.
 - Watch Cloudflare's 20 000 files/deployment limit: with 4 variants per photo that is roughly
   4 000+ photos — far beyond expected volume. Reduce variants if it ever becomes a problem.
+
+## Implementation notes (M5)
+
+- `src/infrastructure/responsive-image.ts` calls `getImage()` once per photo and size hint,
+  producing 400/800/1200/1600 px WebP variants (never upscaled) with `srcset`/`sizes`.
+- `astro.config.ts` lets the image pipeline download **only** from
+  `/storage/v1/object/public/apartment-images/**` on the configured Supabase host.
+- Fixture photos live in `src/assets/fixtures/images` so the sample site uses the very same
+  pipeline. Verified against a local Supabase build: no Supabase URL reaches the HTML.
