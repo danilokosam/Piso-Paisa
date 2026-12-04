@@ -1,0 +1,19 @@
+---
+import type { GetStaticPaths } from 'astro';
+import ListingPage from '../../components/ListingPage.astro';
+import type { Apartment } from '../../domain/apartment/schema';
+import { loadSiteData } from '../../infrastructure/site-data';
+
+/** One static page per PUBLIC listing (BR-61); data loaded once per build. */
+export const getStaticPaths = (async () => {
+  const { apartments } = await loadSiteData();
+  return apartments.map((apartment) => ({
+    params: { slug: apartment.slug },
+    props: { apartment },
+  }));
+}) satisfies GetStaticPaths;
+
+const { apartment } = Astro.props as { apartment: Apartment };
+---
+
+<ListingPage locale="es" apartment={apartment} />
