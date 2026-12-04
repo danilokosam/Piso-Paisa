@@ -116,17 +116,32 @@ Notes:
 - The admin UI is Spanish only (single owner); texts live in `src/i18n/admin.ts`.
 - `public/_headers` is a template: the build fills the Supabase origin into the admin CSP.
 - Cross-field rules (e.g. "at least one price") are reported once every field is valid.
-- Saving uses a no-op rebuild trigger until M7.
+- Saving used a no-op rebuild trigger until M7.
 
-## M7 — Publishing automation ⬜
+## M7 — Publishing automation ✅
 
 **Goal:** saving in the admin updates the public site automatically.
 
-- Edge Function `trigger-rebuild` (JWT + admin check + cool-down) with tests (Deno test)
-- `EdgeFunctionRebuildTrigger` adapter; one trigger per admin action (BR-84)
-- Admin "publishing…" feedback and "retry publish" action (BR-85)
-- Cloudflare Pages project + deploy hook configured (documented in `docs/DEPLOYMENT.md`)
-- GitHub Action: weekly Supabase keep-alive ping
+- [x] Edge Function `trigger-rebuild` (JWT + admin check + cool-down) with tests
+- [x] `EdgeFunctionRebuildTrigger` adapter; one trigger per admin action (BR-84)
+- [x] Admin "publishing…" feedback and "retry publish" action (BR-85)
+- [x] Cloudflare Pages project + deploy hook documented in `docs/DEPLOYMENT.md`
+- [x] GitHub Action: Supabase keep-alive ping (twice a week)
+
+Notes:
+
+- The admin check and the 30 s cool-down live in the database (`claim_site_rebuild()`,
+  `finish_site_rebuild()`, table `site_rebuilds`), called with the admin's own JWT: the
+  function needs no service key, and concurrent requests get exactly one slot.
+- Tests use Vitest instead of `deno test` (ADR 0013, one toolchain): the function logic is a
+  runtime-agnostic `handler.ts` (unit tests), and `bun run test:functions` serves the real Deno
+  function with the Supabase CLI against a fake deploy hook (integration tests, also in CI).
+- A request inside the cool-down is recorded as `throttled`; the dashboard then offers
+  **Publicar ahora** so the last change is never left out of a build.
+- Page transitions are now public-site only (`src/styles/transitions.css`): Chrome aborted
+  them on the admin's scripted navigations.
+- The deploy hook itself is created when the real Supabase project is connected (owner's
+  action, `docs/DEPLOYMENT.md` §3–4).
 
 ## M8 — Hardening & launch ⬜
 
