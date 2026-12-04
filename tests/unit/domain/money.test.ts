@@ -28,6 +28,6 @@ describe('formatCop (BR-06)', () => {
   });
 
   it('only uses regular spaces (safe for tests and copy/paste)', () => {
-    expect(formatCop(1000, 'es')).not.toMatch(/[  ]/);
+    expect(formatCop(1000, 'es')).not.toMatch(/[\u00a0\u202f]/);
   });
 });
