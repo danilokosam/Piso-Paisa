@@ -24,6 +24,11 @@ export const en: Dictionary = {
     viewDetails: 'View details',
   },
   filters: {
+    price: 'Price (COP)',
+    area: 'Area (m²)',
+    from: 'From',
+    to: 'To',
+    atLeast: 'At least',
     title: 'Filter',
     operation: 'Operation',
     priceMin: 'Minimum price (COP)',

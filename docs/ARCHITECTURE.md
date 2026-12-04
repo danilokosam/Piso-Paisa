@@ -145,6 +145,12 @@ Admin form ─▶ Zod validate ─▶ ImageCompressor (WebP ≤200 KB) ─▶ Im
 | Location privacy                                          | Exact address/coordinates hidden unless `showExactLocation`; EXIF/GPS stripped from photos.                              |
 | Secrets committed by mistake                              | `.env*` git-ignored; env is parsed and validated with Zod at startup; only `PUBLIC_*` vars reach the browser.            |
 
+## 5a. User experience (no client framework)
+
+- **Page transitions:** native cross-document View Transitions (`@view-transition { navigation: auto }` in `global.css`), only when the user does not prefer reduced motion. Browsers without support simply navigate. The catalog card photo morphs into the listing photo: `src/scripts/view-transitions.ts` names the clicked card photo on `pageswap`/`pagereveal` (CSSOM, so the strict CSP holds); `src/presentation/view-transitions.ts` maps URLs to listing slugs.
+- **Icons:** [Lucide](https://lucide.dev) via `@lucide/astro`, one import per icon, rendered to inline SVG at build time (zero JS, no `style` attributes, `aria-hidden`). Icons always accompany text, never replace it. Amenity icons live in `src/components/icons/AmenityIcon.astro`, typed `Record<Amenity, …>` so a new amenity cannot ship without one.
+- **Skeletons:** `.skeleton` placeholders behind photos and the map, and while the admin list, editor and photo compression load. The shimmer animates only `transform` and stops under reduced motion.
+
 ## 6. Environment variables
 
 | Variable                     | Where                              | Secret?               |

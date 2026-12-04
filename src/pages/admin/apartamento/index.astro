@@ -1,4 +1,12 @@
 ---
+import ArrowDown from '@lucide/astro/icons/arrow-down';
+import ArrowLeft from '@lucide/astro/icons/arrow-left';
+import ArrowUp from '@lucide/astro/icons/arrow-up';
+import ImagePlus from '@lucide/astro/icons/image-plus';
+import Plus from '@lucide/astro/icons/plus';
+import Save from '@lucide/astro/icons/save';
+import Star from '@lucide/astro/icons/star';
+import X from '@lucide/astro/icons/x';
 import AdminField from '../../../components/admin/AdminField.astro';
 import { AMENITIES } from '../../../domain/apartment/amenities';
 import { APARTMENT_STATUSES } from '../../../domain/apartment/status';
@@ -22,20 +30,46 @@ const municipalityOptions = [
 const fieldset = 'space-y-4 rounded-lg bg-white p-5 shadow-sm';
 const legend = 'px-1 text-lg font-semibold';
 const smallButton = 'rounded border border-slate-300 px-2 py-1 text-sm';
+const iconButton = `inline-flex items-center gap-1 ${smallButton}`;
 ---
 
 <AdminLayout title={e.editHeading}>
-  <a href="/admin/" class="text-sm text-teal-700 underline">
-    ← {e.back}
+  <a href="/admin/" class="inline-flex items-center gap-1 text-sm text-teal-700 underline">
+    <ArrowLeft class="size-4" />
+    {e.back}
   </a>
   <h1
     id="editor-heading"
     class="my-4 text-2xl font-bold"
+    hidden
     data-create={e.createHeading}
     data-edit={e.editHeading}
   >
     {e.createHeading}
   </h1>
+
+  <div id="editor-skeleton" data-testid="editor-skeleton" aria-busy="true" class="mt-4 space-y-6">
+    <span class="sr-only">{adminText.list.loading}</span>
+    <div class="skeleton h-8 w-64 rounded"></div>
+    <div class="space-y-4 rounded-lg bg-white p-5 shadow-sm">
+      <div class="skeleton h-5 w-40 rounded"></div>
+      <div class="skeleton h-10 rounded"></div>
+      <div class="skeleton h-10 rounded"></div>
+      <div class="skeleton h-24 rounded"></div>
+    </div>
+    <div class="space-y-4 rounded-lg bg-white p-5 shadow-sm">
+      <div class="skeleton h-5 w-40 rounded"></div>
+      <div class="skeleton h-10 rounded"></div>
+      <div class="skeleton h-10 rounded"></div>
+      <div class="skeleton h-24 rounded"></div>
+    </div>
+    <div class="space-y-4 rounded-lg bg-white p-5 shadow-sm">
+      <div class="skeleton h-5 w-40 rounded"></div>
+      <div class="skeleton h-10 rounded"></div>
+      <div class="skeleton h-10 rounded"></div>
+      <div class="skeleton h-24 rounded"></div>
+    </div>
+  </div>
 
   <form id="editor" class="space-y-6" novalidate hidden>
     <fieldset class={fieldset}>
@@ -144,7 +178,12 @@ const smallButton = 'rounded border border-slate-300 px-2 py-1 text-sm';
       <p class="text-sm text-slate-600">{e.customAttributesHint}</p>
       <ol id="attributes" class="space-y-3"></ol>
       <p data-error-for="customAttributes" class="text-sm text-red-700" hidden></p>
-      <button id="add-attribute" type="button" class={smallButton}>
+      <button
+        id="add-attribute"
+        type="button"
+        class="inline-flex items-center gap-1 rounded border border-slate-300 px-2 py-1 text-sm"
+      >
+        <Plus class="size-4" />
         {e.addAttribute}
       </button>
     </fieldset>
@@ -154,8 +193,9 @@ const smallButton = 'rounded border border-slate-300 px-2 py-1 text-sm';
       <p class="text-sm text-slate-600">{e.photosHint}</p>
       <label
         for="photo-input"
-        class="inline-block cursor-pointer rounded bg-slate-800 px-3 py-2 text-sm text-white"
+        class="inline-flex cursor-pointer items-center gap-2 rounded bg-slate-800 px-3 py-2 text-sm text-white"
       >
+        <ImagePlus class="size-4" />
         {e.addPhotos}
       </label>
       <input
@@ -168,6 +208,7 @@ const smallButton = 'rounded border border-slate-300 px-2 py-1 text-sm';
       <p id="photo-progress" role="status" class="text-sm text-slate-700" hidden></p>
       <ul id="photo-errors" class="list-disc pl-5 text-sm text-red-700"></ul>
       <ol id="photos" class="grid gap-3 sm:grid-cols-2"></ol>
+      <ol id="photo-pending" class="grid gap-3 sm:grid-cols-2" aria-hidden="true"></ol>
       <p data-error-for="images" class="text-sm text-red-700" hidden></p>
     </fieldset>
 
@@ -186,10 +227,11 @@ const smallButton = 'rounded border border-slate-300 px-2 py-1 text-sm';
       <button
         id="save"
         type="submit"
-        class="rounded bg-teal-700 px-6 py-2 font-semibold text-white disabled:opacity-60"
+        class="inline-flex items-center gap-2 rounded bg-teal-700 px-6 py-2 font-semibold text-white disabled:opacity-60"
         data-busy-text={e.saving}
       >
-        {e.save}
+        <Save class="size-4" />
+        <span data-label>{e.save}</span>
       </button>
       <a href="/admin/" class="text-sm text-teal-700 underline">
         {e.back}
@@ -216,12 +258,13 @@ const smallButton = 'rounded border border-slate-300 px-2 py-1 text-sm';
       ))}
       <div class="flex items-end gap-1">
         <button type="button" data-action="up" class={smallButton} aria-label={e.moveUp}>
-          ↑
+          <ArrowUp class="size-4" />
         </button>
         <button type="button" data-action="down" class={smallButton} aria-label={e.moveDown}>
-          ↓
+          <ArrowDown class="size-4" />
         </button>
-        <button type="button" data-action="remove" class={smallButton}>
+        <button type="button" data-action="remove" class={iconButton}>
+          <X class="size-4" />
           {e.remove}
         </button>
       </div>
@@ -230,11 +273,11 @@ const smallButton = 'rounded border border-slate-300 px-2 py-1 text-sm';
 
   <template id="photo-template">
     <li class="space-y-2 rounded border border-slate-200 p-3" data-testid="photo-item">
-      <div class="relative">
+      <div class="skeleton rounded">
         <img alt="" class="aspect-[3/2] w-full rounded object-cover" />
         <span
           data-role="cover"
-          class="absolute top-2 left-2 rounded bg-teal-700 px-2 py-0.5 text-xs text-white"
+          class="absolute top-2 left-2 z-10 rounded bg-teal-700 px-2 py-0.5 text-xs text-white"
           hidden
         >
           {e.cover}
@@ -258,16 +301,18 @@ const smallButton = 'rounded border border-slate-300 px-2 py-1 text-sm';
       </label>
       <p data-role="error" class="text-sm text-red-700" hidden></p>
       <div class="flex flex-wrap gap-1">
-        <button type="button" data-action="cover" class={smallButton}>
+        <button type="button" data-action="cover" class={iconButton}>
+          <Star class="size-4" />
           {e.makeCover}
         </button>
         <button type="button" data-action="up" class={smallButton} aria-label={e.moveUp}>
-          ↑
+          <ArrowUp class="size-4" />
         </button>
         <button type="button" data-action="down" class={smallButton} aria-label={e.moveDown}>
-          ↓
+          <ArrowDown class="size-4" />
         </button>
-        <button type="button" data-action="remove" class={smallButton}>
+        <button type="button" data-action="remove" class={iconButton}>
+          <X class="size-4" />
           {e.remove}
         </button>
       </div>

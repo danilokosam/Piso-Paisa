@@ -1,4 +1,10 @@
 ---
+import Check from '@lucide/astro/icons/check';
+import ExternalLink from '@lucide/astro/icons/external-link';
+import LogIn from '@lucide/astro/icons/log-in';
+import Pencil from '@lucide/astro/icons/pencil';
+import Plus from '@lucide/astro/icons/plus';
+import Trash from '@lucide/astro/icons/trash';
 import { APARTMENT_STATUSES } from '../../domain/apartment/status';
 import { adminText } from '../../i18n/admin';
 import { t } from '../../i18n/translate';
@@ -10,6 +16,12 @@ const input = 'mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2';
 ---
 
 <AdminLayout title={text.list.heading}>
+  <div id="page-skeleton" aria-busy="true" class="space-y-4">
+    <span class="sr-only">{text.list.loading}</span>
+    <div class="skeleton h-8 w-56 rounded"></div>
+    <div class="skeleton h-40 rounded-lg"></div>
+  </div>
+
   <p id="not-configured" hidden class="rounded bg-amber-100 p-4 text-amber-900">
     {text.notConfigured}
   </p>
@@ -33,10 +45,11 @@ const input = 'mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2';
       </label>
       <button
         type="submit"
-        class="w-full rounded bg-teal-700 px-4 py-2 font-semibold text-white disabled:opacity-60"
+        class="flex w-full items-center justify-center gap-2 rounded bg-teal-700 px-4 py-2 font-semibold text-white disabled:opacity-60"
         data-busy-text={text.login.signingIn}
       >
-        {text.login.submit}
+        <LogIn class="size-4" />
+        <span data-label>{text.login.submit}</span>
       </button>
     </form>
   </section>
@@ -44,13 +57,50 @@ const input = 'mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2';
   <section id="dashboard" hidden>
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
       <h1 class="text-2xl font-bold">{text.list.heading}</h1>
-      <a href="/admin/apartamento/" class="rounded bg-teal-700 px-4 py-2 font-semibold text-white">
+      <a
+        href="/admin/apartamento/"
+        class="flex items-center gap-2 rounded bg-teal-700 px-4 py-2 font-semibold text-white"
+      >
+        <Plus class="size-4" />
         {text.list.create}
       </a>
     </div>
-    <p id="list-loading" class="text-slate-600">
-      {text.list.loading}
-    </p>
+    <div
+      id="list-loading"
+      data-testid="list-skeleton"
+      aria-busy="true"
+      class="space-y-3 rounded-lg bg-white p-4 shadow-sm"
+    >
+      <span class="sr-only">{text.list.loading}</span>
+      <div class="flex items-center gap-4">
+        <div class="skeleton h-5 flex-[3] rounded"></div>
+        <div class="skeleton h-5 flex-[2] rounded"></div>
+        <div class="skeleton h-5 flex-[2] rounded"></div>
+        <div class="skeleton h-5 flex-1 rounded"></div>
+        <div class="skeleton h-8 flex-[3] rounded"></div>
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="skeleton h-5 flex-[3] rounded"></div>
+        <div class="skeleton h-5 flex-[2] rounded"></div>
+        <div class="skeleton h-5 flex-[2] rounded"></div>
+        <div class="skeleton h-5 flex-1 rounded"></div>
+        <div class="skeleton h-8 flex-[3] rounded"></div>
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="skeleton h-5 flex-[3] rounded"></div>
+        <div class="skeleton h-5 flex-[2] rounded"></div>
+        <div class="skeleton h-5 flex-[2] rounded"></div>
+        <div class="skeleton h-5 flex-1 rounded"></div>
+        <div class="skeleton h-8 flex-[3] rounded"></div>
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="skeleton h-5 flex-[3] rounded"></div>
+        <div class="skeleton h-5 flex-[2] rounded"></div>
+        <div class="skeleton h-5 flex-[2] rounded"></div>
+        <div class="skeleton h-5 flex-1 rounded"></div>
+        <div class="skeleton h-8 flex-[3] rounded"></div>
+      </div>
+    </div>
     <p id="list-empty" hidden class="rounded bg-white p-6 text-center shadow-sm">
       {text.list.empty}
     </p>
@@ -78,10 +128,17 @@ const input = 'mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2';
       <td class="p-3" data-field="status"></td>
       <td class="p-3">
         <div class="flex flex-wrap items-center gap-2">
-          <a data-action="edit" class="text-teal-700 underline">
+          <a data-action="edit" class="inline-flex items-center gap-1 text-teal-700 underline">
+            <Pencil class="size-4" />
             {text.list.edit}
           </a>
-          <a data-action="view" class="text-teal-700 underline" target="_blank" rel="noopener">
+          <a
+            data-action="view"
+            class="inline-flex items-center gap-1 text-teal-700 underline"
+            target="_blank"
+            rel="noopener"
+          >
+            <ExternalLink class="size-4" />
             {text.list.view}
           </a>
           <select data-action="status-select" class="rounded border border-slate-300 px-2 py-1">
@@ -92,15 +149,17 @@ const input = 'mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2';
           <button
             type="button"
             data-action="status-apply"
-            class="rounded border border-slate-300 px-2 py-1"
+            class="inline-flex items-center gap-1 rounded border border-slate-300 px-2 py-1"
           >
+            <Check class="size-4" />
             {text.list.apply}
           </button>
           <button
             type="button"
             data-action="delete"
-            class="rounded bg-red-600 px-2 py-1 text-white"
+            class="inline-flex items-center gap-1 rounded bg-red-600 px-2 py-1 text-white"
           >
+            <Trash class="size-4" />
             {text.list.delete}
           </button>
         </div>

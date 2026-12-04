@@ -1,4 +1,19 @@
 ---
+import ArrowUpDown from '@lucide/astro/icons/arrow-up-down';
+import Banknote from '@lucide/astro/icons/banknote';
+import Bath from '@lucide/astro/icons/bath';
+import BedDouble from '@lucide/astro/icons/bed-double';
+import Car from '@lucide/astro/icons/car';
+import ChevronDown from '@lucide/astro/icons/chevron-down';
+import Layers from '@lucide/astro/icons/layers';
+import MapIcon from '@lucide/astro/icons/map';
+import MapPin from '@lucide/astro/icons/map-pin';
+import Ruler from '@lucide/astro/icons/ruler';
+import Search from '@lucide/astro/icons/search';
+import SearchX from '@lucide/astro/icons/search-x';
+import SlidersHorizontal from '@lucide/astro/icons/sliders-horizontal';
+import Sparkles from '@lucide/astro/icons/sparkles';
+import Tag from '@lucide/astro/icons/tag';
 import { AMENITIES } from '../domain/apartment/amenities';
 import { MUNICIPALITIES, SUBREGIONS } from '../domain/location/antioquia';
 import { OPERATION_FILTERS, SORT_OPTIONS } from '../domain/search/search';
@@ -8,6 +23,7 @@ import { IMAGE_SIZES } from '../infrastructure/responsive-image';
 import { loadSiteData } from '../infrastructure/site-data';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { safeJson } from '../seo/structured-data';
+import AmenityIcon from './icons/AmenityIcon.astro';
 import ListingCard from './ListingCard.astro';
 
 interface Props {
@@ -30,7 +46,33 @@ const municipalityGroups = SUBREGIONS.map((s) => ({
 })).filter((g) => g.municipalities.length > 0);
 
 const minimums = [1, 2, 3, 4, 5];
-const field = 'mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1.5';
+const field = 'mt-1 w-full min-w-0 rounded border border-slate-300 bg-white px-2 py-1.5';
+const labelRow = 'mb-1 flex items-center gap-1.5 font-medium';
+const hint = 'text-xs text-slate-500';
+const iconClass = 'size-4 shrink-0 text-teal-700';
+const roomFilters = [
+  {
+    name: 'beds',
+    icon: BedDouble,
+    label: dict.listing.bedrooms,
+    accessibleName: dict.filters.bedroomsMin,
+    max: 5,
+  },
+  {
+    name: 'baths',
+    icon: Bath,
+    label: dict.listing.bathrooms,
+    accessibleName: dict.filters.bathroomsMin,
+    max: 4,
+  },
+  {
+    name: 'parking',
+    icon: Car,
+    label: dict.listing.parking,
+    accessibleName: dict.filters.parkingMin,
+    max: 3,
+  },
+];
 ---
 
 <BaseLayout
@@ -46,142 +88,217 @@ const field = 'mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1.5'
     <form
       id="filters"
       method="get"
-      class="space-y-3 rounded-lg bg-white p-4 shadow-sm"
+      class="@container rounded-lg bg-white p-4 shadow-sm lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:self-start lg:overflow-y-auto"
       role="search"
     >
-      <h2 class="font-semibold">{dict.filters.title}</h2>
+      <h2 class="mb-3 flex items-center gap-2 font-semibold">
+        <SlidersHorizontal class="size-4 text-teal-700" />
+        {dict.filters.title}
+      </h2>
 
-      <label class="block text-sm">
-        {dict.filters.operation}
-        <select name="op" class={field}>
-          {OPERATION_FILTERS.map((o) => (
-            <option value={o}>{dict.operations[o]}</option>
-          ))}
-        </select>
-      </label>
-
-      <label class="block text-sm">
-        {dict.filters.query}
-        <input
-          name="q"
-          type="search"
-          maxlength="80"
-          placeholder={dict.filters.queryPlaceholder}
-          class={field}
-        />
-      </label>
-
-      <div class="grid grid-cols-2 gap-2">
-        <label class="block text-sm">
-          {dict.filters.priceMin}
-          <input name="pmin" type="number" min="0" step="1" inputmode="numeric" class={field} />
+      <!-- One column in the sidebar and on phones; more when the panel is wide (tablets). -->
+      <div class="grid gap-4 text-sm @xl:grid-cols-2 @4xl:grid-cols-3">
+        <label class="block">
+          <span class={labelRow}>
+            <Search class={iconClass} />
+            {dict.filters.query}
+          </span>
+          <input
+            name="q"
+            type="search"
+            maxlength="80"
+            placeholder={dict.filters.queryPlaceholder}
+            class={field}
+          />
         </label>
-        <label class="block text-sm">
-          {dict.filters.priceMax}
-          <input name="pmax" type="number" min="0" step="1" inputmode="numeric" class={field} />
-        </label>
-      </div>
 
-      <label class="block text-sm">
-        {dict.filters.subregion}
-        <select name="region" class={field}>
-          <option value="">{dict.filters.any}</option>
-          {SUBREGIONS.map((s) => (
-            <option value={s.id}>{dict.subregions[s.id]}</option>
-          ))}
-        </select>
-      </label>
-
-      <label class="block text-sm">
-        {dict.filters.municipality}
-        <select name="city" class={field}>
-          <option value="">{dict.filters.any}</option>
-          {municipalityGroups.map((g) => (
-            <optgroup label={dict.subregions[g.id]}>
-              {g.municipalities.map((m) => (
-                <option value={m.id}>{m.name}</option>
-              ))}
-            </optgroup>
-          ))}
-        </select>
-      </label>
-
-      <div class="grid grid-cols-3 gap-2">
-        <label class="block text-sm">
-          {dict.filters.bedroomsMin}
-          <select name="beds" class={field}>
-            <option value="">—</option>
-            {minimums.map((n) => (
-              <option value={n}>{n}+</option>
+        <label class="block">
+          <span class={labelRow}>
+            <Tag class={iconClass} />
+            {dict.filters.operation}
+          </span>
+          <select name="op" class={field}>
+            {OPERATION_FILTERS.map((o) => (
+              <option value={o}>{dict.operations[o]}</option>
             ))}
           </select>
         </label>
-        <label class="block text-sm">
-          {dict.filters.bathroomsMin}
-          <select name="baths" class={field}>
-            <option value="">—</option>
-            {minimums.slice(0, 4).map((n) => (
-              <option value={n}>{n}+</option>
-            ))}
-          </select>
-        </label>
-        <label class="block text-sm">
-          {dict.filters.parkingMin}
-          <select name="parking" class={field}>
-            <option value="">—</option>
-            {minimums.slice(0, 3).map((n) => (
-              <option value={n}>{n}+</option>
-            ))}
-          </select>
-        </label>
-      </div>
 
-      <fieldset class="text-sm">
-        <legend>{dict.filters.stratum}</legend>
-        <div class="mt-1 flex flex-wrap gap-2">
-          {[1, 2, 3, 4, 5, 6].map((s) => (
-            <label class="flex items-center gap-1">
-              <input type="checkbox" name="strata" value={s} />
-              {s}
+        <fieldset>
+          <legend class={labelRow}>
+            <Banknote class={iconClass} />
+            {dict.filters.price}
+          </legend>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="block">
+              <span class={hint}>{dict.filters.from}</span>
+              <input
+                name="pmin"
+                type="number"
+                min="0"
+                step="1"
+                inputmode="numeric"
+                aria-label={dict.filters.priceMin}
+                class={field}
+              />
+            </label>
+            <label class="block">
+              <span class={hint}>{dict.filters.to}</span>
+              <input
+                name="pmax"
+                type="number"
+                min="0"
+                step="1"
+                inputmode="numeric"
+                aria-label={dict.filters.priceMax}
+                class={field}
+              />
+            </label>
+          </div>
+        </fieldset>
+
+        <label class="block">
+          <span class={labelRow}>
+            <MapIcon class={iconClass} />
+            {dict.filters.subregion}
+          </span>
+          <select name="region" class={field}>
+            <option value="">{dict.filters.any}</option>
+            {SUBREGIONS.map((s) => (
+              <option value={s.id}>{dict.subregions[s.id]}</option>
+            ))}
+          </select>
+        </label>
+
+        <label class="block">
+          <span class={labelRow}>
+            <MapPin class={iconClass} />
+            {dict.filters.municipality}
+          </span>
+          <select name="city" class={field}>
+            <option value="">{dict.filters.any}</option>
+            {municipalityGroups.map((g) => (
+              <optgroup label={dict.subregions[g.id]}>
+                {g.municipalities.map((m) => (
+                  <option value={m.id}>{m.name}</option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+
+        <!-- Rooms: one compact row each (label left, minimum right), so long words never squeeze. -->
+        <fieldset class="space-y-2">
+          <legend class="mb-1 text-xs font-medium tracking-wide text-slate-500 uppercase">
+            {dict.filters.atLeast}
+          </legend>
+          {roomFilters.map(({ name, icon: Icon, label, accessibleName, max }) => (
+            <label class="flex items-center justify-between gap-3">
+              <span class="flex min-w-0 items-center gap-1.5">
+                <Icon class={iconClass} />
+                <span class="truncate">{label}</span>
+              </span>
+              <select
+                name={name}
+                aria-label={accessibleName}
+                class="w-20 shrink-0 rounded border border-slate-300 bg-white px-2 py-1.5"
+              >
+                <option value="">—</option>
+                {minimums.slice(0, max).map((n) => (
+                  <option value={n}>{n}+</option>
+                ))}
+              </select>
             </label>
           ))}
-        </div>
-      </fieldset>
+        </fieldset>
 
-      <div class="grid grid-cols-2 gap-2">
-        <label class="block text-sm">
-          {dict.filters.areaMin}
-          <input name="amin" type="number" min="0" step="1" inputmode="numeric" class={field} />
-        </label>
-        <label class="block text-sm">
-          {dict.filters.areaMax}
-          <input name="amax" type="number" min="0" step="1" inputmode="numeric" class={field} />
-        </label>
-      </div>
-
-      <details class="text-sm">
-        <summary class="cursor-pointer">{dict.filters.amenities}</summary>
-        <div class="mt-2 grid gap-1">
-          {AMENITIES.map((a) => (
-            <label class="flex items-center gap-2">
-              <input type="checkbox" name="amenities" value={a} />
-              {dict.amenities[a]}
+        <fieldset>
+          <legend class={labelRow}>
+            <Ruler class={iconClass} />
+            {dict.filters.area}
+          </legend>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="block">
+              <span class={hint}>{dict.filters.from}</span>
+              <input
+                name="amin"
+                type="number"
+                min="0"
+                step="1"
+                inputmode="numeric"
+                aria-label={dict.filters.areaMin}
+                class={field}
+              />
             </label>
-          ))}
-        </div>
-      </details>
+            <label class="block">
+              <span class={hint}>{dict.filters.to}</span>
+              <input
+                name="amax"
+                type="number"
+                min="0"
+                step="1"
+                inputmode="numeric"
+                aria-label={dict.filters.areaMax}
+                class={field}
+              />
+            </label>
+          </div>
+        </fieldset>
 
-      <label class="block text-sm">
-        {dict.filters.sort}
-        <select name="sort" class={field}>
-          {SORT_OPTIONS.map((s) => (
-            <option value={s}>{dict.sort[s]}</option>
-          ))}
-        </select>
-      </label>
+        <fieldset>
+          <legend class={labelRow}>
+            <Layers class={iconClass} />
+            {dict.filters.stratum}
+          </legend>
+          <div class="grid grid-cols-6 gap-1">
+            {[1, 2, 3, 4, 5, 6].map((s) => (
+              <label class="flex cursor-pointer items-center justify-center gap-1 rounded border border-slate-300 py-1.5 has-checked:border-teal-600 has-checked:bg-teal-50 has-checked:text-teal-900 has-focus-visible:ring-2 has-focus-visible:ring-teal-600">
+                <input type="checkbox" name="strata" value={s} class="accent-teal-700" />
+                {s}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <label class="block">
+          <span class={labelRow}>
+            <ArrowUpDown class={iconClass} />
+            {dict.filters.sort}
+          </span>
+          <select name="sort" class={field}>
+            {SORT_OPTIONS.map((s) => (
+              <option value={s}>{dict.sort[s]}</option>
+            ))}
+          </select>
+        </label>
+
+        <details class="group @xl:col-span-full">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-2 rounded py-1 font-medium [&::-webkit-details-marker]:hidden">
+            <span class="flex items-center gap-1.5">
+              <Sparkles class={iconClass} />
+              {dict.filters.amenities}
+            </span>
+            <ChevronDown class="size-4 text-slate-500 transition-transform group-open:rotate-180" />
+          </summary>
+          <div class="mt-2 grid gap-1.5 @md:grid-cols-2 @3xl:grid-cols-3">
+            {AMENITIES.map((a) => (
+              <label class="flex min-w-0 items-center gap-2">
+                <input
+                  type="checkbox"
+                  name="amenities"
+                  value={a}
+                  class="shrink-0 accent-teal-700"
+                />
+                <AmenityIcon amenity={a} />
+                <span class="min-w-0">{dict.amenities[a]}</span>
+              </label>
+            ))}
+          </div>
+        </details>
+      </div>
 
       <noscript>
-        <button type="submit" class="w-full rounded bg-teal-700 px-3 py-2 text-white">
+        <button type="submit" class="mt-4 w-full rounded bg-teal-700 px-3 py-2 text-white">
           {dict.filters.apply}
         </button>
       </noscript>
@@ -205,6 +322,7 @@ const field = 'mt-1 w-full rounded border border-slate-300 bg-white px-2 py-1.5'
       </ul>
 
       <div id="empty-state" hidden class="rounded-lg bg-white p-8 text-center shadow-sm">
+        <SearchX class="mx-auto mb-2 size-10 text-slate-400" />
         <p>{dict.catalog.empty}</p>
         <button
           id="clear-filters"

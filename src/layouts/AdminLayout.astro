@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css';
+import Building from '@lucide/astro/icons/building';
+import LogOut from '@lucide/astro/icons/log-out';
 import { adminText } from '../i18n/admin';
 
 interface Props {
@@ -19,14 +21,20 @@ const { title } = Astro.props;
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body class="min-h-screen bg-slate-100 text-slate-900 antialiased">
-    <header class="border-b border-slate-200 bg-white">
+    <header class="site-header border-b border-slate-200 bg-white">
       <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-        <a href="/admin/" class="font-bold text-teal-700">
+        <a href="/admin/" class="flex items-center gap-2 font-bold text-teal-700">
+          <Building class="size-5" />
           Piso-Paisa · {adminText.title}
         </a>
         <div id="session" hidden class="flex items-center gap-3 text-sm">
           <span id="session-email"></span>
-          <button id="sign-out" type="button" class="rounded border border-slate-300 px-3 py-1">
+          <button
+            id="sign-out"
+            type="button"
+            class="flex items-center gap-1.5 rounded border border-slate-300 px-3 py-1"
+          >
+            <LogOut class="size-4" />
             {adminText.login.signOut}
           </button>
         </div>

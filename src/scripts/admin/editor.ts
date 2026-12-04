@@ -35,6 +35,14 @@ interface PhotoItem extends ApartmentImage {
 }
 
 export async function initEditor(): Promise<void> {
+  try {
+    await start();
+  } finally {
+    byId('editor-skeleton').hidden = true;
+  }
+}
+
+async function start(): Promise<void> {
   const container = getAdminContainer();
   // No database or no admin session: the login lives on the list page.
   if (!container || !(await adminSession(container))) return location.replace('/admin/');
@@ -72,6 +80,7 @@ class Editor {
 
   mount(): void {
     const heading = byId('editor-heading');
+    heading.hidden = false;
     heading.textContent =
       (this.#mode === 'create' ? heading.dataset['create'] : heading.dataset['edit']) ?? '';
     document.title = `${heading.textContent} · ${adminText.title} · Piso-Paisa`;
@@ -145,6 +154,10 @@ class Editor {
     for (const [index, file] of accepted.entries()) {
       progress.hidden = false;
       progress.textContent = format(e.compressing, { done: index, total: accepted.length });
+      const placeholder = document.createElement('li');
+      placeholder.dataset['testid'] = 'photo-skeleton';
+      placeholder.className = 'skeleton aspect-[3/2] rounded';
+      byId('photo-pending').append(placeholder);
       try {
         const result = await this.container.compressor.compress(file);
         this.#photos.push({
@@ -161,6 +174,8 @@ class Editor {
           errors,
           format(e.photoFailed, { name: file.name, reason: errorMessage(reason) }),
         );
+      } finally {
+        placeholder.remove();
       }
     }
     progress.hidden = true;

@@ -27,6 +27,14 @@ import {
 const statusLabels = t('es').status;
 
 export async function initDashboard(): Promise<void> {
+  try {
+    await start();
+  } finally {
+    byId('page-skeleton').hidden = true;
+  }
+}
+
+async function start(): Promise<void> {
   const container = getAdminContainer();
   if (!container) {
     byId('not-configured').hidden = false;
