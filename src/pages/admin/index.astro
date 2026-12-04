@@ -1,5 +1,6 @@
 ---
 import Check from '@lucide/astro/icons/check';
+import CloudUpload from '@lucide/astro/icons/cloud-upload';
 import ExternalLink from '@lucide/astro/icons/external-link';
 import LogIn from '@lucide/astro/icons/log-in';
 import Pencil from '@lucide/astro/icons/pencil';
@@ -64,6 +65,26 @@ const input = 'mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2';
         <Plus class="size-4" />
         {text.list.create}
       </a>
+    </div>
+    <!-- BR-85: tells the owner whether the public site already shows their changes. -->
+    <div
+      id="publish-status"
+      data-testid="publish-status"
+      role="status"
+      hidden
+      class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3 text-sm data-[tone=info]:border-sky-200 data-[tone=info]:bg-sky-50 data-[tone=info]:text-sky-900 data-[tone=success]:border-green-200 data-[tone=success]:bg-green-50 data-[tone=success]:text-green-900 data-[tone=warning]:border-amber-300 data-[tone=warning]:bg-amber-50 data-[tone=warning]:text-amber-950"
+    >
+      <p id="publish-text"></p>
+      <button
+        id="publish-now"
+        type="button"
+        hidden
+        data-busy-text={text.publish.publishingNow}
+        class="inline-flex items-center gap-2 rounded bg-amber-600 px-3 py-1.5 font-semibold text-white disabled:opacity-60"
+      >
+        <CloudUpload class="size-4" />
+        <span data-label>{text.publish.publishNow}</span>
+      </button>
     </div>
     <div
       id="list-loading"

@@ -51,6 +51,8 @@ export default defineConfig(
       'playwright-report-admin/',
       'test-results/',
       '.wrangler/',
+      // Deno entry points (Deno globals, npm: specifiers); their logic lives in handler.ts.
+      'supabase/functions/*/index.ts',
     ],
   },
   js.configs.recommended,

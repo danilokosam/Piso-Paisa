@@ -1,7 +1,14 @@
 {
   "extends": "astro/tsconfigs/strictest",
   "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist", "node_modules", "coverage", "playwright-report", "test-results"],
+  "exclude": [
+    "dist",
+    "node_modules",
+    "coverage",
+    "playwright-report",
+    "test-results",
+    "supabase/functions/*/index.ts"
+  ],
   "compilerOptions": {
     "types": ["node"]
   }

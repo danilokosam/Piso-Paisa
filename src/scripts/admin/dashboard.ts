@@ -10,6 +10,8 @@ import { listingPath } from '../../i18n/routes';
 import { t } from '../../i18n/translate';
 import type { AdminContainer } from '../../infrastructure/browser/admin-container';
 import { priceSummary } from '../../presentation/listing-view';
+import { publishBanner } from '../../presentation/publish-banner';
+import { PUBLISH_WINDOW_MS } from '../../domain/publishing/publish-state';
 import {
   adminSession,
   byId,
@@ -81,7 +83,46 @@ async function openDashboard(container: AdminContainer, email: string): Promise<
   byId('login').hidden = true;
   byId('dashboard').hidden = false;
   showSession(container, email);
-  await renderList(container);
+  byId<HTMLButtonElement>('publish-now').onclick = () => publishNow(container);
+  await Promise.all([renderList(container), renderPublishStatus(container)]);
+}
+
+let publishRefresh: ReturnType<typeof setTimeout> | undefined;
+
+/** BR-85: "publishing…", "published at …" or "unpublished changes" with a retry button. */
+async function renderPublishStatus(container: AdminContainer): Promise<void> {
+  clearTimeout(publishRefresh);
+  const state = await container.admin.publishState();
+  const banner = publishBanner(state);
+  const box = byId('publish-status');
+  box.hidden = banner === null;
+  if (!banner) return;
+  box.dataset['tone'] = banner.tone;
+  byId('publish-text').textContent = banner.text;
+  byId('publish-now').hidden = !banner.canPublish;
+  if (state.kind === 'publishing') {
+    // Switch to "published" once the usual build time has passed.
+    const remaining = state.since.getTime() + PUBLISH_WINDOW_MS - Date.now();
+    publishRefresh = setTimeout(() => void renderPublishStatus(container), remaining + 1000);
+  }
+}
+
+async function publishNow(container: AdminContainer): Promise<void> {
+  const button = byId<HTMLButtonElement>('publish-now');
+  showError(null);
+  setBusy(button, true);
+  try {
+    const result = await container.admin.publish();
+    if (!result.ok) return showError(result.error);
+    showFlash(
+      result.value.outcome === 'triggered'
+        ? adminText.publish.started
+        : format(adminText.publish.wait, { seconds: result.value.retryAfter }),
+    );
+  } finally {
+    setBusy(button, false);
+    await renderPublishStatus(container);
+  }
 }
 
 async function renderList(container: AdminContainer): Promise<void> {
@@ -144,6 +185,7 @@ function rowFor(container: AdminContainer, apartment: Apartment): HTMLTableRowEl
     remove.disabled = false;
     if (!result.ok) return showError(result.error);
     showFlash([adminText.list.deleted, warningsText(result.warnings)].join(' ').trim());
+    void renderPublishStatus(container);
     await renderList(container);
   };
   return row;
@@ -162,5 +204,6 @@ async function changeStatus(
   button.disabled = false;
   if (!result.ok) return showError(result.error);
   showFlash([adminText.list.statusChanged, warningsText(result.warnings)].join(' ').trim());
+  void renderPublishStatus(container);
   await renderList(container);
 }

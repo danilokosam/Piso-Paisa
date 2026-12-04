@@ -153,14 +153,15 @@ Admin form ─▶ Zod validate ─▶ ImageCompressor (WebP ≤200 KB) ─▶ Im
 
 ## 6. Environment variables
 
-| Variable                     | Where                              | Secret?               |
-| ---------------------------- | ---------------------------------- | --------------------- |
-| `PUBLIC_SUPABASE_URL`        | site (build + browser)             | No                    |
-| `PUBLIC_SUPABASE_ANON_KEY`   | site (build + browser)             | No — protected by RLS |
-| `PUBLIC_SITE_URL`            | site (canonical URLs, sitemap)     | No                    |
-| `DATA_SOURCE`                | build (`supabase` \| `fixtures`)   | No                    |
-| `PUBLIC_CONTACT_WHATSAPP`    | site (optional, `+573XXXXXXXXX`)   | No                    |
-| `CLOUDFLARE_DEPLOY_HOOK_URL` | Supabase Edge Function secret only | **Yes**               |
+| Variable                     | Where                                | Secret?               |
+| ---------------------------- | ------------------------------------ | --------------------- |
+| `PUBLIC_SUPABASE_URL`        | site (build + browser)               | No                    |
+| `PUBLIC_SUPABASE_ANON_KEY`   | site (build + browser)               | No — protected by RLS |
+| `PUBLIC_SITE_URL`            | site (canonical URLs, sitemap)       | No                    |
+| `DATA_SOURCE`                | build (`supabase` \| `fixtures`)     | No                    |
+| `PUBLIC_CONTACT_WHATSAPP`    | site (optional, `+573XXXXXXXXX`)     | No                    |
+| `CLOUDFLARE_DEPLOY_HOOK_URL` | Supabase Edge Function secret only   | **Yes**               |
+| `ALLOWED_ORIGINS`            | Supabase Edge Function secret (CORS) | No                    |
 
 ## 7. Free-tier budget (approximate)
 

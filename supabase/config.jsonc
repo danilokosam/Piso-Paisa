@@ -450,6 +450,12 @@
     }
   },
 
+  // trigger-rebuild checks the caller itself: bearer token + is_admin() inside claim_site_rebuild
+  // (ADR 0010). The gateway check is off so the CORS preflight (no token) reaches the function.
+  "functions": {
+    "trigger-rebuild": { "verify_jwt": false }
+  },
+
   "edge_runtime": {
     "enabled": true,
     // Supported request policies: `oneshot`, `per_worker`.

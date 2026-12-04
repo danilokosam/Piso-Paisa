@@ -8,7 +8,7 @@ export default defineConfig({
     testTimeout: 20_000,
     coverage: {
       provider: 'v8',
-      include: ['src/**/*.ts'],
+      include: ['src/**/*.ts', 'supabase/functions/**/handler.ts'],
       exclude: ['src/**/*.d.ts', 'src/env.d.ts'],
       reporter: ['text', 'html', 'lcov'],
       thresholds: {

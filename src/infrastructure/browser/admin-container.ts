@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { createBrowserWebpCompressor } from '../../adapters/image/browser-webp-compressor';
-import { NoopSiteRebuildTrigger } from '../../adapters/rebuild/noop-site-rebuild-trigger';
+import { EdgeFunctionRebuildTrigger } from '../../adapters/supabase/edge-function-rebuild-trigger';
 import { SupabaseApartmentRepository } from '../../adapters/supabase/supabase-apartment-repository';
 import { SupabaseAuthGateway } from '../../adapters/supabase/supabase-auth-gateway';
 import { SupabaseImageStorage } from '../../adapters/supabase/supabase-image-storage';
@@ -52,7 +52,7 @@ export function getAdminContainer(): AdminContainer | null {
     admin: createAdminUseCases({
       apartments: new SupabaseApartmentRepository(client),
       images,
-      rebuild: new NoopSiteRebuildTrigger(),
+      rebuild: new EdgeFunctionRebuildTrigger(client),
       randomSuffix,
     }),
     compressor: createBrowserWebpCompressor(),

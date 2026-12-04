@@ -35,3 +35,15 @@ roll back the data change; the admin UI shows a "retry publish" action.
 - Exactly one build per admin action, protected against abuse.
 - One small piece of Deno code to maintain and test.
 - Swapping hosting (e.g. back to Vercel/Netlify) only means changing the secret URL.
+
+## Implementation notes (M7)
+
+- The cool-down and the admin check are SQL functions (`claim_site_rebuild`,
+  `finish_site_rebuild`) over the `site_rebuilds` table, called with the caller's JWT. An
+  advisory lock makes concurrent claims hand out a single slot. Admins can read the table;
+  nobody writes it directly.
+- Calls inside the 30 s cool-down are answered `throttled` (with `retryAfter`) instead of
+  being silently dropped; the panel shows "unpublished changes" and a **Publicar ahora** button.
+- `verify_jwt` is off for the function so the CORS preflight reaches it; the function rejects
+  requests without a bearer token and the database rejects non-admins (`42501` → 403).
+- Setup steps: [docs/DEPLOYMENT.md](../DEPLOYMENT.md).

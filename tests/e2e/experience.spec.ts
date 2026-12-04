@@ -29,8 +29,11 @@ test.describe('icons (Lucide, inline SVG)', () => {
 test.describe('view transitions', () => {
   test('pages opt in to cross-document view transitions', async ({ page, request }) => {
     await page.goto('/');
-    const href = await page.locator('link[rel="stylesheet"]').first().getAttribute('href');
-    const css = await (await request.get(href ?? '')).text();
+    const hrefs = await page
+      .locator('link[rel="stylesheet"]')
+      .evaluateAll((links) => links.map((l) => (l as HTMLLinkElement).href));
+    let css = '';
+    for (const href of hrefs) css += await (await request.get(href)).text();
     expect(css).toMatch(/@view-transition\s*\{\s*navigation:\s*auto/);
     expect(css).toContain('prefers-reduced-motion');
   });
