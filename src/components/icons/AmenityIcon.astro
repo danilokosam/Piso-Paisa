@@ -1,0 +1,53 @@
+---
+import AirVent from '@lucide/astro/icons/air-vent';
+import ArrowUpDown from '@lucide/astro/icons/arrow-up-down';
+import CarFront from '@lucide/astro/icons/car-front';
+import Dumbbell from '@lucide/astro/icons/dumbbell';
+import Fence from '@lucide/astro/icons/fence';
+import Flame from '@lucide/astro/icons/flame';
+import Lock from '@lucide/astro/icons/lock';
+import Package from '@lucide/astro/icons/package';
+import PartyPopper from '@lucide/astro/icons/party-popper';
+import PawPrint from '@lucide/astro/icons/paw-print';
+import ShieldCheck from '@lucide/astro/icons/shield-check';
+import Sofa from '@lucide/astro/icons/sofa';
+import Sun from '@lucide/astro/icons/sun';
+import ToyBrick from '@lucide/astro/icons/toy-brick';
+import Trees from '@lucide/astro/icons/trees';
+import Utensils from '@lucide/astro/icons/utensils';
+import WashingMachine from '@lucide/astro/icons/washing-machine';
+import WavesLadder from '@lucide/astro/icons/waves-ladder';
+import type { Amenity } from '../../domain/apartment/amenities';
+
+/** Decorative icon for an amenity (aria-hidden); the amenity name stays as visible text. */
+interface Props {
+  amenity: Amenity;
+  class?: string;
+}
+
+const ICONS: Record<Amenity, typeof Sun> = {
+  elevator: ArrowUpDown,
+  pool: WavesLadder,
+  gym: Dumbbell,
+  doorman_24h: ShieldCheck,
+  balcony: Fence,
+  terrace: Sun,
+  furnished: Sofa,
+  pets_allowed: PawPrint,
+  bbq_area: Utensils,
+  playground: ToyBrick,
+  green_areas: Trees,
+  gated_community: Lock,
+  social_room: PartyPopper,
+  visitor_parking: CarFront,
+  storage_room: Package,
+  laundry_area: WashingMachine,
+  natural_gas: Flame,
+  air_conditioning: AirVent,
+};
+
+const { amenity, class: className = 'size-4 shrink-0 text-teal-700' } = Astro.props;
+const Icon = ICONS[amenity];
+---
+
+<Icon class={className} />
