@@ -5,6 +5,7 @@ import { filtersFromQuery, filtersToQuery } from '../domain/search/url-codec';
 import { digitsOnly } from '../presentation/filter-ui';
 import { onFavoritesChange, readFavorites, writeFavorites } from './favorites';
 import { initFilterPanel } from './filter-panel';
+import { initFilterSheet } from './filter-sheet';
 
 /**
  * Client-side catalog filtering (ADR 0006, BR-70…BR-76).
@@ -37,6 +38,10 @@ function queryToForm(form: HTMLFormElement, params: URLSearchParams): void {
     if (element instanceof HTMLInputElement && element.type === 'checkbox') {
       const values = (params.get(element.name) ?? '').split(',');
       element.checked = values.includes(element.value);
+    } else if (element instanceof HTMLInputElement && element.type === 'radio') {
+      // Pills (operation, rooms): the one matching the URL, else the default ("Todas").
+      const value = params.get(element.name);
+      element.checked = value === null ? element.defaultChecked : element.value === value;
     } else if (element instanceof HTMLInputElement || element instanceof HTMLSelectElement) {
       const value = params.get(element.name);
       if (element instanceof HTMLSelectElement) {
@@ -146,6 +151,10 @@ export function initCatalog(): void {
 
   // Chips and "clear all" re-render from the form, back on page 1.
   const panel = initFilterPanel(form, items, () => render(formToQuery(form), 1));
+  const sheet = initFilterSheet(form, () => {
+    form.reset();
+    render(new URLSearchParams(), 1);
+  });
 
   const urlFor = (query: string, page: number) => {
     const params = new URLSearchParams(query);
@@ -178,7 +187,8 @@ export function initCatalog(): void {
         : defaultEmpty;
     }
 
-    panel.update(filters);
+    const active = panel.update(filters);
+    sheet?.update(results.length, active);
     const query = filtersToQuery(filters);
     if (pager) renderPager(pager, page, pageCount, (p) => urlFor(query, p));
 
@@ -196,6 +206,11 @@ export function initCatalog(): void {
   // Any filter change starts again from page 1.
   form.addEventListener('input', () => render(formToQuery(form), 1));
   form.addEventListener('change', () => render(formToQuery(form), 1));
+  // Fields outside the form element (the sort, next to the results) via the form attribute.
+  for (const element of Array.from(form.elements)) {
+    if (!form.contains(element))
+      element.addEventListener('change', () => render(formToQuery(form), 1));
+  }
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     render(formToQuery(form), 1);

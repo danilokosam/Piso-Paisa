@@ -271,3 +271,31 @@
     animation: heart-sparks 0.6s ease-out forwards;
   }
 }
+
+/* ── Filters sheet (phones and tablets, scripts/filter-sheet.ts) ─────────────── */
+/* The page behind does not scroll while the sheet is open. */
+html:has(.filter-sheet[open]) {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .filter-sheet[open] {
+    animation: filter-sheet-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .filter-sheet[open]::backdrop {
+    animation: filter-sheet-fade 0.28s ease-out;
+  }
+}
+
+@keyframes filter-sheet-in {
+  from {
+    translate: 100% 0;
+  }
+}
+
+@keyframes filter-sheet-fade {
+  from {
+    opacity: 0;
+  }
+}

@@ -6,7 +6,6 @@ import BedDouble from '@lucide/astro/icons/bed-double';
 import Car from '@lucide/astro/icons/car';
 import Heart from '@lucide/astro/icons/heart';
 import Check from '@lucide/astro/icons/check';
-import ChevronDown from '@lucide/astro/icons/chevron-down';
 import ChevronLeft from '@lucide/astro/icons/chevron-left';
 import ChevronRight from '@lucide/astro/icons/chevron-right';
 import Layers from '@lucide/astro/icons/layers';
@@ -17,7 +16,7 @@ import Search from '@lucide/astro/icons/search';
 import SearchX from '@lucide/astro/icons/search-x';
 import SlidersHorizontal from '@lucide/astro/icons/sliders-horizontal';
 import Sparkles from '@lucide/astro/icons/sparkles';
-import Tag from '@lucide/astro/icons/tag';
+import X from '@lucide/astro/icons/x';
 import { AMENITIES } from '../domain/apartment/amenities';
 import { MUNICIPALITIES, SUBREGIONS } from '../domain/location/antioquia';
 import { OPERATION_FILTERS, SORT_OPTIONS } from '../domain/search/search';
@@ -29,6 +28,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { safeJson } from '../seo/structured-data';
 import AmenityIcon from './icons/AmenityIcon.astro';
 import ListingCard from './ListingCard.astro';
+import FilterSection from './FilterSection.astro';
 import RangeFilter from './RangeFilter.astro';
 
 interface Props {
@@ -68,12 +68,16 @@ const filterText = {
     MUNICIPALITIES.filter((m) => usedMunicipalities.has(m.id)).map((m) => [m.id, m.name]),
   ),
   amenities: dict.amenities,
+  selected: dict.filters.selected,
 };
 
 const minimums = [1, 2, 3, 4, 5];
 const field = 'mt-1 w-full min-w-0 rounded-lg border border-line bg-surface px-2.5 py-2';
 const labelRow = 'mb-1 flex items-center gap-1.5 font-medium';
 const iconClass = 'size-4 shrink-0 text-accent';
+/** Toggle pill for radio and checkbox choices (rooms, strata). */
+const pill =
+  'flex min-h-10 min-w-11 cursor-pointer items-center justify-center rounded-full border border-line px-3 font-medium text-ink-soft transition-colors hover:border-line-strong has-checked:border-brand-600 has-checked:bg-brand-600 has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-brand-500 has-focus-visible:ring-offset-2';
 const roomFilters = [
   {
     name: 'beds',
@@ -109,53 +113,30 @@ const roomFilters = [
   <h1 class="mb-4 text-2xl font-bold">{dict.catalog.heading}</h1>
 
   <div class="grid gap-6 lg:grid-cols-[18rem_1fr] xl:gap-8 2xl:grid-cols-[20rem_1fr]">
-    <!-- GET form: also works without JavaScript; names match the URL codec (BR-75). -->
-    <form
-      id="filters"
-      method="get"
-      class="@container min-w-0 rounded-2xl border border-line-soft bg-surface p-5 shadow-sm lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:self-start lg:overflow-y-auto"
-      role="search"
+    <!--
+      Filters. Wide screens: a sidebar. Phones and tablets (with JavaScript): hidden here and
+      opened as a full-screen sheet from the "Filtros" button (scripts/filter-sheet.ts moves
+      the form into the dialog and back). Without JavaScript the form stays here and works.
+    -->
+    <aside
+      data-filter-home
+      class="min-w-0 max-lg:[@media(scripting:enabled)]:hidden lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:self-start lg:overflow-y-auto lg:pb-2 lg:[scrollbar-gutter:stable]"
     >
-      <h2 class="flex items-center gap-2 text-lg font-semibold">
-        <SlidersHorizontal class="size-5 text-accent" />
-        {dict.filters.title}
-      </h2>
-
-      <!-- Active filters as removable chips (filled in by the catalog script). -->
-      <section
-        id="active-filters"
-        hidden
-        aria-labelledby="active-filters-title"
-        class="mt-4 border-t border-line-soft pt-4"
+      <!-- GET form: also works without JavaScript; names match the URL codec (BR-75). -->
+      <form
+        id="filters"
+        method="get"
+        role="search"
+        aria-label={dict.filters.title}
+        class="space-y-3"
       >
-        <div class="flex items-center justify-between gap-2">
-          <h3 id="active-filters-title" class="text-sm font-semibold">
-            {dict.filters.active}
-          </h3>
-          <button
-            id="clear-all"
-            type="button"
-            class="rounded text-sm text-muted underline underline-offset-4 hover:text-accent"
-          >
-            {dict.filters.clearAll}
-          </button>
-        </div>
-        <ul
-          data-chip-list
-          class="mt-3 flex flex-wrap gap-2"
-          data-remove-label={dict.filters.remove}
-        ></ul>
-      </section>
-
-      <!-- One column in the sidebar and on phones; more when the panel is wide (tablets). -->
-      <div class="mt-4 grid gap-x-6 border-t border-line-soft text-sm [&_fieldset>legend]:float-left [&_fieldset>legend]:w-full [&_fieldset>legend+*]:clear-both @xl:grid-cols-2 @4xl:grid-cols-3 [&>*]:border-b [&>*]:border-line-soft [&>*]:py-4 [&>*:last-child]:border-b-0 [&>*:last-child]:pb-0">
         <!-- Favourites view (BR-78): a form field, so it lives in the URL like any filter. -->
         <label
-          class="flex cursor-pointer items-center justify-between gap-3 font-medium"
+          class="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-line-soft bg-surface px-4 py-3 text-sm font-semibold shadow-sm"
           hidden
           data-favorites-filter
         >
-          <span class="flex items-center gap-1.5">
+          <span class="flex items-center gap-2">
             <Heart class={iconClass} />
             {dict.favorites.only}
           </span>
@@ -171,190 +152,253 @@ const roomFilters = [
           </span>
         </label>
 
-        <label class="block">
-          <span class={labelRow}>
-            <Search class={iconClass} />
-            {dict.filters.query}
-          </span>
-          <input
-            name="q"
-            type="search"
-            maxlength="80"
-            placeholder={dict.filters.queryPlaceholder}
-            class={field}
-          />
-        </label>
-
-        <label class="block">
-          <span class={labelRow}>
-            <Tag class={iconClass} />
-            {dict.filters.operation}
-          </span>
-          <select name="op" class={field}>
-            {OPERATION_FILTERS.map((o) => (
-              <option value={o}>{dict.operations[o]}</option>
-            ))}
-          </select>
-        </label>
-
-        <RangeFilter
-          locale={locale}
-          kind="price"
-          legend={dict.filters.price}
-          minName="pmin"
-          maxName="pmax"
-          minLabel={dict.filters.priceMin}
-          maxLabel={dict.filters.priceMax}
-        >
-          <Banknote slot="icon" class={iconClass} />
-        </RangeFilter>
-
-        <label class="block">
-          <span class={labelRow}>
-            <MapIcon class={iconClass} />
-            {dict.filters.subregion}
-          </span>
-          <select name="region" class={field}>
-            <option value="">{dict.filters.any}</option>
-            {SUBREGIONS.map((s) => (
-              <option value={s.id}>{dict.subregions[s.id]}</option>
-            ))}
-          </select>
-        </label>
-
-        <label class="block">
-          <span class={labelRow}>
-            <MapPin class={iconClass} />
-            {dict.filters.municipality}
-          </span>
-          <select name="city" class={field}>
-            <option value="">{dict.filters.any}</option>
-            {municipalityGroups.map((g) => (
-              <optgroup label={dict.subregions[g.id]}>
-                {g.municipalities.map((m) => (
-                  <option value={m.id}>{m.name}</option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
-        </label>
-
-        <!-- Rooms: one compact row each (label left, minimum right), so long words never squeeze. -->
-        <fieldset class="space-y-2">
-          <legend class="mb-1 text-xs font-medium tracking-wide text-muted uppercase">
-            {dict.filters.atLeast}
-          </legend>
-          {roomFilters.map(({ name, icon: Icon, label, accessibleName, max }) => (
-            <label class="flex items-center justify-between gap-3">
-              <span class="flex min-w-0 items-center gap-1.5">
-                <Icon class={iconClass} />
-                <span class="truncate">{label}</span>
-              </span>
-              <select
-                name={name}
-                aria-label={accessibleName}
-                class="w-20 shrink-0 rounded-lg border border-line bg-surface px-2 py-1.5"
-              >
-                <option value="">—</option>
-                {minimums.slice(0, max).map((n) => (
-                  <option value={n}>{n}+</option>
-                ))}
-              </select>
-            </label>
-          ))}
-        </fieldset>
-
-        <RangeFilter
-          locale={locale}
-          kind="area"
-          legend={dict.filters.area}
-          minName="amin"
-          maxName="amax"
-          minLabel={dict.filters.areaMin}
-          maxLabel={dict.filters.areaMax}
-        >
-          <Ruler slot="icon" class={iconClass} />
-        </RangeFilter>
-
-        <!-- Strata as toggle chips; the checkbox stays in the form, visually hidden. -->
-        <fieldset>
-          <legend class={labelRow}>
-            <Layers class={iconClass} />
-            {dict.filters.stratum}
-          </legend>
-          <div class="mt-1 grid grid-cols-6 gap-1.5">
-            {[1, 2, 3, 4, 5, 6].map((s) => (
-              <label class="flex min-h-9 cursor-pointer items-center justify-center rounded-lg border border-line font-medium text-ink-soft transition-colors hover:border-line-strong has-checked:border-brand-600 has-checked:bg-brand-600 has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-brand-500 has-focus-visible:ring-offset-2">
-                <input type="checkbox" name="strata" value={s} class="sr-only" />
-                {s}
+        <!-- The main choice, always visible: what kind of deal. -->
+        <fieldset class="rounded-2xl border border-line-soft bg-surface p-1.5 shadow-sm">
+          <legend class="sr-only">{dict.filters.operation}</legend>
+          <div class="grid grid-cols-3 gap-1">
+            {OPERATION_FILTERS.map((o, index) => (
+              <label class="flex min-h-10 cursor-pointer items-center justify-center rounded-xl px-2 text-center text-sm font-semibold text-ink-soft transition-colors hover:bg-subtle has-checked:bg-brand-600 has-checked:text-white has-focus-visible:ring-2 has-focus-visible:ring-brand-500 has-focus-visible:ring-offset-2">
+                <input type="radio" name="op" value={o} checked={index === 0} class="sr-only" />
+                {o === 'any' ? dict.filters.any : dict.operations[o]}
               </label>
             ))}
           </div>
         </fieldset>
 
-        <label class="block">
-          <span class={labelRow}>
-            <ArrowUpDown class={iconClass} />
-            {dict.filters.sort}
-          </span>
-          <select name="sort" class={field}>
+        <FilterSection
+          id="where"
+          title={dict.filters.sections.where}
+          anyText={dict.filters.anyValue.where}
+          open
+        >
+          <MapPin slot="icon" class={iconClass} />
+          <label class="block">
+            <span class={labelRow}>
+              <Search class={iconClass} />
+              {dict.filters.query}
+            </span>
+            <input
+              name="q"
+              type="search"
+              maxlength="80"
+              placeholder={dict.filters.queryPlaceholder}
+              class={field}
+            />
+          </label>
+          <label class="block">
+            <span class={labelRow}>
+              <MapIcon class={iconClass} />
+              {dict.filters.subregion}
+            </span>
+            <select name="region" class={field}>
+              <option value="">{dict.filters.any}</option>
+              {SUBREGIONS.map((s) => (
+                <option value={s.id}>{dict.subregions[s.id]}</option>
+              ))}
+            </select>
+          </label>
+          <label class="block">
+            <span class={labelRow}>
+              <MapPin class={iconClass} />
+              {dict.filters.municipality}
+            </span>
+            <select name="city" class={field}>
+              <option value="">{dict.filters.any}</option>
+              {municipalityGroups.map((g) => (
+                <optgroup label={dict.subregions[g.id]}>
+                  {g.municipalities.map((m) => (
+                    <option value={m.id}>{m.name}</option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+          </label>
+        </FilterSection>
+
+        <FilterSection
+          id="price"
+          title={dict.filters.sections.price}
+          anyText={dict.filters.anyValue.price}
+        >
+          <Banknote slot="icon" class={iconClass} />
+          <RangeFilter
+            locale={locale}
+            kind="price"
+            legend={dict.filters.price}
+            minName="pmin"
+            maxName="pmax"
+            minLabel={dict.filters.priceMin}
+            maxLabel={dict.filters.priceMax}
+            hideLegend
+          />
+        </FilterSection>
+
+        <FilterSection
+          id="space"
+          title={dict.filters.sections.space}
+          anyText={dict.filters.anyValue.space}
+        >
+          <BedDouble slot="icon" class={iconClass} />
+          <!-- Minimum rooms as pills: "Todas", 1+, 2+… -->
+          {roomFilters.map(({ name, icon: Icon, label, accessibleName, max }) => (
+            <fieldset aria-label={accessibleName}>
+              <legend class={labelRow}>
+                <Icon class={iconClass} />
+                {label}
+              </legend>
+              <div class="mt-1.5 flex flex-wrap gap-1.5">
+                {['', ...minimums.slice(0, max).map(String)].map((value) => (
+                  <label class={pill}>
+                    <input
+                      type="radio"
+                      name={name}
+                      value={value}
+                      checked={value === ''}
+                      class="sr-only"
+                    />
+                    {value === '' ? dict.filters.anyRooms : `${value}+`}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          ))}
+          <RangeFilter
+            locale={locale}
+            kind="area"
+            legend={dict.filters.area}
+            minName="amin"
+            maxName="amax"
+            minLabel={dict.filters.areaMin}
+            maxLabel={dict.filters.areaMax}
+          >
+            <Ruler slot="icon" class={iconClass} />
+          </RangeFilter>
+        </FilterSection>
+
+        <FilterSection
+          id="strata"
+          title={dict.filters.sections.strata}
+          anyText={dict.filters.anyValue.strata}
+        >
+          <Layers slot="icon" class={iconClass} />
+          <!-- Strata as toggle chips; the checkbox stays in the form, visually hidden. -->
+          <fieldset>
+            <legend class="sr-only">{dict.filters.stratum}</legend>
+            <div class="grid grid-cols-6 gap-1.5">
+              {[1, 2, 3, 4, 5, 6].map((s) => (
+                <label class:list={[pill, 'justify-center']}>
+                  <input type="checkbox" name="strata" value={s} class="sr-only" />
+                  {s}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </FilterSection>
+
+        <FilterSection
+          id="amenities"
+          title={dict.filters.sections.amenities}
+          anyText={dict.filters.anyValue.amenities}
+        >
+          <Sparkles slot="icon" class={iconClass} />
+          <fieldset>
+            <legend class="sr-only">{dict.filters.amenities}</legend>
+            <!-- Custom checkboxes: the native box is restyled, a check icon shows when checked. -->
+            <div class="grid gap-0.5 sm:grid-cols-2 lg:grid-cols-1">
+              {AMENITIES.map((a) => (
+                <label class="flex min-w-0 cursor-pointer items-center gap-2.5 rounded-md px-1 py-1.5 hover:bg-subtle">
+                  <span class="relative flex size-[1.125rem] shrink-0">
+                    <input
+                      type="checkbox"
+                      name="amenities"
+                      value={a}
+                      class="peer size-full cursor-pointer appearance-none rounded border-[1.5px] border-line-strong bg-surface transition-colors checked:border-brand-600 checked:bg-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+                    />
+                    <Check
+                      class="pointer-events-none absolute inset-0 m-auto size-3.5 text-white opacity-0 peer-checked:opacity-100"
+                      stroke-width={3}
+                    />
+                  </span>
+                  <AmenityIcon amenity={a} />
+                  <span class="min-w-0">{dict.amenities[a]}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </FilterSection>
+
+        <noscript>
+          <button type="submit" class="w-full rounded-lg bg-brand-600 px-3 py-2 text-white">
+            {dict.filters.apply}
+          </button>
+        </noscript>
+      </form>
+    </aside>
+
+    <section class="min-w-0">
+      <!-- Results bar: the filters button (phones and tablets), the count and the order. -->
+      <div class="mb-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <button
+          id="open-filters"
+          type="button"
+          aria-haspopup="dialog"
+          class="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm font-semibold shadow-sm hover:bg-subtle lg:hidden [@media(scripting:none)]:hidden"
+        >
+          <SlidersHorizontal class="size-4 text-accent" />
+          {dict.filters.open}
+          <span
+            data-filter-count
+            aria-hidden="true"
+            hidden
+            class="inline-flex min-w-5 items-center justify-center rounded-full bg-brand-600 px-1.5 text-xs text-white"
+          ></span>
+          <span data-filter-count-text data-label={dict.filters.activeCount} class="sr-only"></span>
+        </button>
+        <p
+          id="result-count"
+          data-testid="result-count"
+          aria-live="polite"
+          tabindex="-1"
+          class="scroll-mt-4 text-sm text-muted focus:outline-none max-lg:order-last max-lg:w-full"
+          data-template={dict.catalog.results}
+          data-template-one={dict.catalog.resultsOne}
+        >
+          {format(dict.catalog.results, { count: catalog.length })}
+        </p>
+        <label class="ml-auto flex items-center gap-2 text-sm lg:order-last">
+          <ArrowUpDown class={iconClass} />
+          <span class="max-sm:sr-only">{dict.filters.sort}</span>
+          <!-- Part of the filters form (form attribute), so it is in the URL like a filter. -->
+          <select
+            name="sort"
+            form="filters"
+            class="rounded-lg border border-line bg-surface px-2.5 py-2"
+          >
             {SORT_OPTIONS.map((s) => (
               <option value={s}>{dict.sort[s]}</option>
             ))}
           </select>
         </label>
-
-        <details class="group @xl:col-span-full">
-          <summary class="flex cursor-pointer list-none items-center justify-between gap-2 rounded py-1 font-medium [&::-webkit-details-marker]:hidden">
-            <span class="flex items-center gap-1.5">
-              <Sparkles class={iconClass} />
-              {dict.filters.amenities}
-            </span>
-            <ChevronDown class="size-4 text-muted transition-transform group-open:rotate-180" />
-          </summary>
-          <!-- Custom checkboxes: the native box is restyled, a check icon shows when checked. -->
-          <div class="mt-2 grid max-h-64 gap-0.5 overflow-y-auto pr-1 @md:grid-cols-2 @3xl:grid-cols-3 @xl:max-h-none">
-            {AMENITIES.map((a) => (
-              <label class="flex min-w-0 cursor-pointer items-center gap-2.5 rounded-md px-1 py-1.5 hover:bg-subtle">
-                <span class="relative flex size-[1.125rem] shrink-0">
-                  <input
-                    type="checkbox"
-                    name="amenities"
-                    value={a}
-                    class="peer size-full cursor-pointer appearance-none rounded border-[1.5px] border-line-strong bg-surface transition-colors checked:border-brand-600 checked:bg-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
-                  />
-                  <Check
-                    class="pointer-events-none absolute inset-0 m-auto size-3.5 text-white opacity-0 peer-checked:opacity-100"
-                    stroke-width={3}
-                  />
-                </span>
-                <AmenityIcon amenity={a} />
-                <span class="min-w-0">{dict.amenities[a]}</span>
-              </label>
-            ))}
-          </div>
-        </details>
       </div>
 
-      <noscript>
-        <button type="submit" class="mt-4 w-full rounded-lg bg-brand-600 px-3 py-2 text-white">
-          {dict.filters.apply}
+      <!-- Active filters as removable chips (filled in by the catalog script). -->
+      <section id="active-filters" hidden aria-labelledby="active-filters-title" class="mb-4">
+        <h2 id="active-filters-title" class="sr-only">
+          {dict.filters.active}
+        </h2>
+        <ul
+          data-chip-list
+          class="flex flex-wrap items-center gap-2"
+          data-remove-label={dict.filters.remove}
+        ></ul>
+        <button
+          id="clear-all"
+          type="button"
+          class="mt-2 rounded text-sm font-medium text-muted underline underline-offset-4 hover:text-accent"
+        >
+          {dict.filters.clearAll}
         </button>
-      </noscript>
-    </form>
-
-    <section>
-      <p
-        id="result-count"
-        data-testid="result-count"
-        aria-live="polite"
-        tabindex="-1"
-        class="mb-3 scroll-mt-4 text-sm text-muted focus:outline-none"
-        data-template={dict.catalog.results}
-        data-template-one={dict.catalog.resultsOne}
-      >
-        {format(dict.catalog.results, { count: catalog.length })}
-      </p>
+      </section>
 
       <!-- As many columns as fit with cards at least 20rem wide: wide cards on any window. -->
       <ul
@@ -411,6 +455,51 @@ const roomFilters = [
       </div>
     </section>
   </div>
+
+  <!-- Filters sheet for phones and tablets: the form is moved in while it is open. -->
+  <dialog
+    id="filter-sheet"
+    aria-labelledby="filter-sheet-title"
+    class="filter-sheet m-0 ml-auto h-dvh max-h-none w-full max-w-md bg-page p-0 text-ink backdrop:bg-slate-950/50 open:flex open:flex-col sm:rounded-l-3xl"
+  >
+    <header class="flex items-center justify-between gap-3 border-b border-line-soft bg-surface px-4 py-3">
+      <h2 id="filter-sheet-title" class="flex items-center gap-2 text-lg font-bold">
+        <SlidersHorizontal class="size-5 text-accent" />
+        {dict.filters.title}
+      </h2>
+      <button
+        type="button"
+        data-sheet-close
+        aria-label={dict.filters.close}
+        class="inline-flex size-11 items-center justify-center rounded-full hover:bg-subtle"
+      >
+        <X class="size-5" />
+      </button>
+    </header>
+    <div
+      data-sheet-body
+      class="flex-1 overflow-y-auto overscroll-contain p-4 [scrollbar-gutter:stable]"
+    ></div>
+    <div class="flex items-center justify-between gap-3 border-t border-line-soft bg-surface px-4 py-3">
+      <button
+        type="button"
+        data-sheet-reset
+        class="min-h-11 rounded-lg px-2 font-semibold underline underline-offset-4 hover:text-accent"
+      >
+        {dict.filters.reset}
+      </button>
+      <button
+        type="button"
+        data-sheet-done
+        data-template={dict.filters.show}
+        data-template-one={dict.filters.showOne}
+        class="inline-flex min-h-12 items-center gap-2 rounded-xl bg-brand-600 px-5 font-semibold text-white hover:bg-brand-700"
+      >
+        <Search class="size-4" />
+        <span data-label>{format(dict.filters.show, { count: catalog.length })}</span>
+      </button>
+    </div>
+  </dialog>
 
   <!-- Build-time dataset (ADR 0006). Data only: never executed, escaped by safeJson. -->
   <script is:inline type="application/json" id="catalog-data" set:html={safeJson(catalog)} />

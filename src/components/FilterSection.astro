@@ -1,0 +1,46 @@
+---
+import ChevronDown from '@lucide/astro/icons/chevron-down';
+import type { FilterSection } from '../presentation/filter-ui';
+
+/**
+ * One collapsible part of the filter panel (Airbnb-like): the title on the left, what is
+ * chosen on the right ("Medellín", "2+ habitaciones"), the controls inside. Native
+ * `<details>` sharing one `name`, so opening a section closes the others (no script needed;
+ * browsers without exclusive accordions simply allow several open). The summary text is
+ * filled in by scripts/filter-panel.ts.
+ */
+interface Props {
+  id: FilterSection;
+  title: string;
+  /** Shown when nothing is chosen in this section. */
+  anyText: string;
+  open?: boolean;
+}
+
+const { id, title, anyText, open = false } = Astro.props;
+---
+
+<details
+  name="filter-sections"
+  data-section={id}
+  open={open}
+  class="group/section rounded-2xl border border-line-soft bg-surface shadow-sm transition-shadow open:shadow-md"
+>
+  <summary class="flex min-h-14 cursor-pointer list-none items-center gap-3 rounded-2xl px-4 py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 [&::-webkit-details-marker]:hidden">
+    <span class="flex shrink-0 items-center gap-2 font-semibold text-ink">
+      <slot name="icon" />
+      {title}
+    </span>
+    <span
+      data-summary
+      data-any={anyText}
+      class="ml-auto min-w-0 truncate text-right text-sm text-muted data-active:font-semibold data-active:text-accent"
+    >
+      {anyText}
+    </span>
+    <ChevronDown class="size-4 shrink-0 text-muted transition-transform group-open/section:rotate-180 motion-reduce:transition-none" />
+  </summary>
+  <div class="space-y-5 border-t border-line-soft px-4 pt-4 pb-5 text-sm">
+    <slot />
+  </div>
+</details>

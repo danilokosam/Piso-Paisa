@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { chooseOperation, closeFilters, openFilters } from '../support/filters';
 
 /** Favourites in the visitor's browser (BR-78). */
 const LAURELES = '/apartamentos/apartamento-con-balcon-en-laureles-medellin-a1b2/';
@@ -61,7 +62,7 @@ test.describe('favourites view', () => {
     await headerLink(page).click();
     await expect(page).toHaveURL(/\?fav=1$/);
     await expect(count(page)).toHaveText('2 apartamentos');
-    await expect(page.getByRole('switch', { name: 'Solo mis favoritos' })).toBeChecked();
+    await expect(page.locator('input[name="fav"]')).toBeChecked();
     await expect(
       page.getByRole('region', { name: 'Filtros activos' }).getByRole('button', {
         name: 'Quitar filtro: Favoritos',
@@ -83,10 +84,11 @@ test.describe('favourites view', () => {
 
   test('the switch combines with the other filters', async ({ page }) => {
     await page.goto('/apartamentos/?op=rent');
+    await openFilters(page);
     await page.getByRole('switch', { name: 'Solo mis favoritos' }).check();
     await expect(page).toHaveURL(/op=rent&fav=1/);
     await expect(count(page)).toHaveText('2 apartamentos'); // both saved ones are for rent
-    await page.getByLabel('Operación').selectOption('sale');
+    await chooseOperation(page, 'Venta');
     await expect(count(page)).toHaveText('1 apartamento');
   });
 });
@@ -134,8 +136,10 @@ test('saving and filtering favourites never touch the network', async ({ page })
   const requests: string[] = [];
   page.on('request', (r) => requests.push(r.url()));
   await saveButton(page, 'Apartamento con balcón en Laureles').click();
+  await openFilters(page);
   await page.getByRole('switch', { name: 'Solo mis favoritos' }).check();
   await expect(count(page)).toHaveText('1 apartamento');
+  await closeFilters(page);
   await saveButton(page, 'Apartamento con balcón en Laureles').click();
   await expect(count(page)).toHaveText('0 apartamentos');
   // Lazy-loaded photos of our own site may arrive; nothing else is requested.

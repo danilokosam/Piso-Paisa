@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { chooseOperation, filterSection } from '../support/filters';
 
 /** Filter panel redesign: active-filter chips, range sliders synced with typed boxes. */
 const active = (page: Page) => page.getByRole('region', { name: 'Filtros activos' });
@@ -23,7 +24,7 @@ test.describe('active filters', () => {
     await page.goto('/apartamentos/?op=rent&beds=3');
     await expect(count(page)).toHaveText('8 apartamentos');
     await chip(page, 'Arriendo').click();
-    await expect(page.getByLabel('Operación')).toHaveValue('any');
+    await expect(page.locator('input[name="op"][value="any"]')).toBeChecked();
     await expect(page).not.toHaveURL(/op=/);
     await expect(page).toHaveURL(/beds=3/);
     await expect(count(page)).toHaveText('18 apartamentos');
@@ -44,7 +45,8 @@ test.describe('active filters', () => {
     await expect(active(page)).toBeHidden();
     await expect(count(page)).toHaveText('30 apartamentos');
     await expect(page).toHaveURL(/\/$/);
-    await expect(page.getByLabel('Buscar por barrio, municipio o título')).toBeFocused();
+    // The search box, or the filters button when the panel is folded away (phones).
+    await expect(page.locator('input[name="q"]:focus, #open-filters:focus')).toHaveCount(1);
   });
 
   test('chips are in English on the English site', async ({ page }) => {
@@ -65,9 +67,12 @@ test.describe('price and area sliders', () => {
 
   test('typing still works, with thousands separators', async ({ page }) => {
     await page.goto('/apartamentos/?op=sale');
+    await filterSection(page, 'price');
     await priceMin(page).fill('500.000.000');
     await expect(page).toHaveURL(/pmin=500000000/);
-    await expect(chip(page, 'Precio: desde $ 500 M')).toBeVisible();
+    await expect(page.locator('details[data-section="price"] [data-summary]')).toHaveText(
+      'desde $ 500 M',
+    );
     // The slider follows the typed value.
     expect(Number(await thumb(page, 'mínimo').inputValue())).toBeGreaterThan(0);
     // Leaving the box shows the value grouped.
@@ -78,6 +83,7 @@ test.describe('price and area sliders', () => {
   test('moving a thumb with the keyboard fills the box and filters', async ({ page }) => {
     await page.goto('/apartamentos/?op=rent');
     await expect(count(page)).toHaveText('16 apartamentos');
+    await filterSection(page, 'price');
     const max = thumb(page, 'máximo');
     await max.focus();
     for (let i = 0; i < 30; i++) await page.keyboard.press('ArrowLeft');
@@ -90,6 +96,7 @@ test.describe('price and area sliders', () => {
 
   test('thumbs never cross', async ({ page }) => {
     await page.goto('/apartamentos/');
+    await filterSection(page, 'space');
     const min = thumb(page, 'mínimo', 'Área');
     const max = thumb(page, 'máximo', 'Área');
     await max.fill('20');
@@ -99,8 +106,9 @@ test.describe('price and area sliders', () => {
 
   test('the price slider adapts to the operation (rents vs sales)', async ({ page }) => {
     await page.goto('/apartamentos/?op=rent&pmax=3000000');
+    await filterSection(page, 'price');
     const rentPosition = Number(await thumb(page, 'máximo').inputValue());
-    await page.getByLabel('Operación').selectOption('sale');
+    await chooseOperation(page, 'Venta');
     // 3 M is below every sale price: the same value sits at the very start of the sale range.
     await expect(thumb(page, 'máximo')).toHaveValue('0');
     expect(rentPosition).toBeGreaterThan(0);
@@ -112,6 +120,8 @@ test.describe('price and area sliders', () => {
     const page = await context.newPage();
     await page.goto('/apartamentos/');
     await expect(page.getByRole('slider')).toHaveCount(0);
+    // No script: the panel stays on the page (no sheet), sections open natively.
+    await page.locator('details[data-section="price"] summary').click();
     await expect(priceMin(page)).toBeVisible();
     await context.close();
   });
@@ -120,7 +130,7 @@ test.describe('price and area sliders', () => {
 test('custom checkboxes still toggle with the keyboard', async ({ page, browserName }) => {
   test.skip(browserName === 'webkit', 'Safari does not Tab to checkboxes by default');
   await page.goto('/apartamentos/');
-  await page.locator('#filters summary').click();
+  await filterSection(page, 'amenities');
   const pool = page.getByRole('checkbox', { name: 'Piscina' });
   await pool.focus();
   await page.keyboard.press('Space');

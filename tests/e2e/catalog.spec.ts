@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { chooseMinimum, chooseOperation, closeFilters, searchBox } from '../support/filters';
 
 /**
  * Public catalog journeys on the fixtures build (30 public listings: 16 for rent, 21 for sale,
@@ -31,7 +32,7 @@ test.describe('catalog (es)', () => {
 
   test('filters by operation and reflects it in the URL (BR-71, BR-75)', async ({ page }) => {
     await page.goto('/apartamentos/');
-    await page.getByLabel('Operación').selectOption('rent');
+    await chooseOperation(page, 'Arriendo');
     await expectResults(page, 16);
     await expect(page).toHaveURL(/[?&]op=rent/);
   });
@@ -39,20 +40,21 @@ test.describe('catalog (es)', () => {
   test('restores filters from a shared URL', async ({ page }) => {
     await page.goto('/apartamentos/?op=sale&city=medellin');
     await expectResults(page, 3);
-    await expect(page.getByLabel('Operación')).toHaveValue('sale');
+    await expect(page.locator('input[name="op"][value="sale"]')).toBeChecked();
     await expect(page.locator('select[name="city"]')).toHaveValue('medellin');
   });
 
   test('searches text ignoring accents and case (BR-73)', async ({ page }) => {
     await page.goto('/apartamentos/');
-    await page.getByLabel('Buscar por barrio, municipio o título').fill('ZUNIGA');
+    await (await searchBox(page)).fill('ZUNIGA');
     await expectResults(page, 1);
+    await closeFilters(page);
     await expect(cards(page).first()).toContainText('Zúñiga');
   });
 
   test('filters by minimum bedrooms', async ({ page }) => {
     await page.goto('/apartamentos/');
-    await page.getByLabel('Habitaciones (mín.)').selectOption('3');
+    await chooseMinimum(page, 'Habitaciones (mín.)', '3+');
     await expectResults(page, 18);
   });
 
@@ -83,9 +85,9 @@ test.describe('catalog (es)', () => {
     const requests: string[] = [];
     page.on('request', (r) => requests.push(r.url()));
 
-    await page.getByLabel('Operación').selectOption('sale');
-    await page.getByLabel('Buscar por barrio, municipio o título').fill('laureles');
-    await page.getByLabel('Habitaciones (mín.)').selectOption('2');
+    await chooseOperation(page, 'Venta');
+    await (await searchBox(page)).fill('laureles');
+    await chooseMinimum(page, 'Habitaciones (mín.)', '2+');
     await expectResults(page, 1);
 
     expect(requests.filter((u) => !u.includes('/_astro/'))).toEqual([]);
@@ -106,7 +108,7 @@ test.describe('catalog (en)', () => {
     await page.goto('/en/apartments/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expectResults(page, 30, 'en');
-    await page.getByLabel('Operation').selectOption('rent');
+    await chooseOperation(page, 'For rent');
     await expectResults(page, 16, 'en');
   });
 });

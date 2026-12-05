@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import { chooseOperation } from '../support/filters';
 
 /** Catalog pagination (BR-77) on the fixtures build: 30 public listings, 12 per page. */
 const cards = (page: Page) => page.getByTestId('listing-card').filter({ visible: true });
@@ -51,7 +52,7 @@ test('a shared page URL opens on that page; out-of-range pages are clamped', asy
 
 test('changing a filter goes back to page 1', async ({ page }) => {
   await page.goto('/apartamentos/?page=2');
-  await page.getByLabel('Operación').selectOption('sale');
+  await chooseOperation(page, 'Venta');
   await expect(page).not.toHaveURL(/page=/);
   await expect(cards(page)).toHaveCount(12);
 });
