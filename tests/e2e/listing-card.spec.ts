@@ -80,6 +80,7 @@ test.describe('price and call to action at the bottom of the card', () => {
     test(`fit inside the card at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto('/');
+      await page.evaluate(() => document.fonts.ready); // measure with the real typeface
       const rows = await page.locator('[data-testid="listing-card"]:visible').evaluateAll((cards) =>
         cards.map((card) => {
           const cta = card.querySelector('[data-card-cta]')?.getBoundingClientRect();
@@ -112,6 +113,7 @@ test.describe('price and call to action at the bottom of the card', () => {
 test('each price stays on one line', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 });
   await page.goto('/?op=rent');
+  await page.evaluate(() => document.fonts.ready);
   const heights = await page
     .locator('[data-testid="listing-card"]:visible [data-card-price] li')
     .evaluateAll((items) =>
