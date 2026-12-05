@@ -263,3 +263,69 @@
 [data-theme='dark'] .home-eyebrow {
   color: var(--color-brand-300);
 }
+
+/* ── FAQ (FaqSection.astro) ─────────────────────────────────────────────────── */
+/* Plus drawn with two bars; the vertical one folds away when the answer is open. */
+.faq-icon::before,
+.faq-icon::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.875rem;
+  height: 2px;
+  margin: -1px 0 0 -0.4375rem;
+  border-radius: 9999px;
+  background: currentColor;
+  color: var(--color-ink-soft);
+  transition:
+    rotate 0.3s cubic-bezier(0.3, 0.7, 0.4, 1),
+    color 0.2s;
+}
+
+.faq-icon::after {
+  rotate: 90deg;
+}
+
+.faq-item[open] .faq-icon::before,
+.faq-item[open] .faq-icon::after {
+  color: var(--color-accent);
+}
+
+.faq-item[open] .faq-icon::before {
+  rotate: 180deg;
+}
+
+.faq-item[open] .faq-icon::after {
+  rotate: 180deg;
+}
+
+/* Answers slide open and closed where the browser can animate the details content
+   (Chromium 131+); elsewhere they open at once. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports selector(::details-content) {
+    .faq {
+      interpolate-size: allow-keywords;
+    }
+
+    .faq-item::details-content {
+      block-size: 0;
+      overflow: clip;
+      opacity: 0;
+      transition:
+        block-size 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+        opacity 0.3s ease,
+        content-visibility 0.35s allow-discrete;
+    }
+
+    .faq-item[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
+  }
+
+  .faq-icon::before,
+  .faq-icon::after {
+    will-change: rotate;
+  }
+}
