@@ -1,4 +1,7 @@
 @import 'tailwindcss';
+/* Owner's reference typeface: Plus Jakarta Sans (variable, self-hosted so font-src 'self' holds;
+   unicode-range means browsers download only the latin subsets they need). */
+@import '@fontsource-variable/plus-jakarta-sans';
 
 /* ── Theme ─────────────────────────────────────────────────────────────────────
    Palette chosen by the owner: lavender #9FA0FF (brand), mint #D5E8E6, cream #FFF3E3 and
@@ -10,6 +13,8 @@
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 @theme {
+  --font-sans:
+    'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --color-brand-50: oklch(0.975 0.014 282);
   --color-brand-100: oklch(0.945 0.032 282);
   --color-brand-200: oklch(0.895 0.062 282);
@@ -94,15 +99,6 @@
   animation: skeleton-shimmer 1.4s ease-in-out infinite;
 }
 
-/* Card photos sit on the card colour: a zoomed photo never reveals a light placeholder edge. */
-.card-media.skeleton {
-  background-color: var(--color-brand-950);
-}
-
-.card-media.skeleton::before {
-  opacity: 0.25;
-}
-
 .skeleton > img,
 .skeleton > iframe {
   position: relative;
@@ -125,6 +121,30 @@
  * Two-thumb range slider (catalog price / area filters). Both native range inputs overlap the
  * same track; only their thumbs take pointer events, so either thumb can be dragged.
  */
+/* With scripting on, the scripts will show the price slider (filter-panel.ts), the favourites
+   switch (catalog.ts) and the header favourites link (favorites.ts): keep their room from the first paint so the panel does not jump (CLS).
+   Without scripting they stay fully hidden.
+   Important declarations in a layer outrank unlayered ones, so this must live in the same layer
+   as the preflight [hidden] rule (base), where its higher specificity wins. */
+@layer base {
+  @media (scripting: enabled) {
+    .range-slider[hidden] {
+      display: block !important;
+      visibility: hidden;
+    }
+
+    [data-favorites-filter][hidden] {
+      display: flex !important;
+      visibility: hidden;
+    }
+
+    #favorites-link[hidden] {
+      display: inline-flex !important;
+      visibility: hidden;
+    }
+  }
+}
+
 .range-slider input[type='range'] {
   position: absolute;
   inset: 0 -0.6875rem;

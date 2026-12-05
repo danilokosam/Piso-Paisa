@@ -71,12 +71,16 @@ for (const [name, path] of [
   });
 }
 
-test('card photos sit on the card colour (no light edge when zoomed)', async ({ page }) => {
+test('card photos cover their rounded frame (no light edge, even when zoomed)', async ({
+  page,
+}) => {
   await page.goto('/');
-  const card = page.getByTestId('listing-card').first();
-  const [media, article] = await Promise.all([
-    card.locator('.card-media').evaluate((el) => getComputedStyle(el).backgroundColor),
-    card.locator('article').evaluate((el) => getComputedStyle(el).backgroundColor),
-  ]);
-  expect(media).toBe(article);
+  const media = page.getByTestId('listing-card').first().locator('.card-media');
+  const frame = await media.evaluate((el) => getComputedStyle(el).overflow);
+  expect(frame).toBe('hidden');
+  // Always slightly enlarged, so sub-pixel edges stay outside the clip during the hover zoom.
+  const scale = await media
+    .locator('img')
+    .evaluate((img) => parseFloat(getComputedStyle(img).scale)); // Tailwind v4 uses `scale`
+  expect(scale).toBeGreaterThan(1);
 });

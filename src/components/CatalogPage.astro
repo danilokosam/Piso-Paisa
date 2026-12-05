@@ -22,9 +22,8 @@ import { AMENITIES } from '../domain/apartment/amenities';
 import { MUNICIPALITIES, SUBREGIONS } from '../domain/location/antioquia';
 import { OPERATION_FILTERS, SORT_OPTIONS } from '../domain/search/search';
 import type { Locale } from '../domain/shared/locale';
-import { format, localizedText, t } from '../i18n/translate';
+import { format, t } from '../i18n/translate';
 import { IMAGE_SIZES } from '../infrastructure/responsive-image';
-import { excerpt } from '../presentation/listing-view';
 import { loadSiteData } from '../infrastructure/site-data';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { safeJson } from '../seo/structured-data';
@@ -38,11 +37,7 @@ interface Props {
 
 const { locale } = Astro.props;
 const dict = t(locale);
-const { catalog, apartments, image } = await loadSiteData();
-// Card teasers come from the full listings (same order as the catalog) and stay in the HTML:
-// the embedded catalog JSON keeps no descriptions (ADR 0006). The card shows two lines
-// (line-clamp); the 180-character cut only bounds the HTML.
-const teasers = apartments.map((a) => excerpt(localizedText(a.description, locale), 180));
+const { catalog, image } = await loadSiteData();
 const covers = await Promise.all(
   catalog.map((item) => item.coverImage && image(item.coverImage, IMAGE_SIZES.card)),
 );
@@ -118,7 +113,7 @@ const roomFilters = [
     <form
       id="filters"
       method="get"
-      class="@container rounded-2xl border border-line-soft bg-surface p-5 shadow-sm lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:self-start lg:overflow-y-auto"
+      class="@container min-w-0 rounded-2xl border border-line-soft bg-surface p-5 shadow-sm lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:self-start lg:overflow-y-auto"
       role="search"
     >
       <h2 class="flex items-center gap-2 text-lg font-semibold">
@@ -367,13 +362,7 @@ const roomFilters = [
         class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,20rem),1fr))] gap-5 xl:gap-6"
       >
         {catalog.map((item, index) => (
-          <ListingCard
-            item={item}
-            locale={locale}
-            image={covers[index]}
-            excerpt={teasers[index] ?? ''}
-            eager={index < 3}
-          />
+          <ListingCard item={item} locale={locale} image={covers[index]} eager={index < 3} />
         ))}
       </ul>
 

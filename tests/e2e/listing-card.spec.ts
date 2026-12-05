@@ -1,15 +1,16 @@
 import { expect, type Page, test } from '@playwright/test';
 
-/** Catalog card design: tall photo card, one link per card, teaser, chips and CTA. */
+/** Catalog card design: light card, rounded photo, one link per card, features, price and CTA. */
 const card = (page: Page, text: string) =>
   page.getByTestId('listing-card').filter({ hasText: text }).first();
 
-test('a card shows operation, prices, teaser, features and a call to action', async ({ page }) => {
+test('a card shows operation, prices, features and a call to action', async ({ page }) => {
   await page.goto('/?q=laureles');
   const laureles = card(page, 'Apartamento con balcón en Laureles');
   await expect(laureles.getByText('Venta y arriendo')).toBeVisible();
   await expect(laureles.getByText('$ 480.000.000 COP')).toBeVisible();
-  await expect(laureles.getByText(/Apartamento iluminado a dos cuadras/)).toBeVisible();
+  // The description lives on the listing page only.
+  await expect(laureles.getByText(/Apartamento iluminado a dos cuadras/)).toHaveCount(0);
   for (const feature of ['92 m²', '3 hab.', '2 baños', 'Estrato 5']) {
     await expect(laureles.getByText(feature, { exact: true })).toBeVisible();
   }
@@ -72,4 +73,54 @@ test.describe('the catalog uses the whole window', () => {
       expect(card?.width ?? 0).toBeGreaterThanOrEqual(320);
     });
   }
+});
+
+test.describe('price and call to action at the bottom of the card', () => {
+  for (const width of [320, 375, 768, 1280, 1440, 1920]) {
+    test(`fit inside the card at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/');
+      await page.evaluate(() => document.fonts.ready); // measure with the real typeface
+      const rows = await page.locator('[data-testid="listing-card"]:visible').evaluateAll((cards) =>
+        cards.map((card) => {
+          const cta = card.querySelector('[data-card-cta]')?.getBoundingClientRect();
+          const price = card.querySelector('[data-card-price]')?.getBoundingClientRect();
+          const box = card.querySelector('article')?.getBoundingClientRect();
+          if (!cta || !price || !box)
+            return { inside: false, overlap: true, sameRow: false, single: false };
+          const sameRow = cta.top < price.bottom && cta.bottom > price.top;
+          return {
+            inside: cta.right <= box.right + 0.5 && price.left >= box.left - 0.5,
+            // On the same row they must not touch; otherwise the button sits below the price.
+            overlap: sameRow ? cta.left < price.right : cta.top < price.bottom,
+            sameRow,
+            single: card.querySelectorAll('[data-card-price] li').length === 1,
+          };
+        }),
+      );
+      expect(rows.length).toBeGreaterThan(0);
+      for (const row of rows) expect(row).toMatchObject({ inside: true, overlap: false });
+      // On desktop a single price sits next to the button, as in the reference; sale + rent
+      // cards may drop the button below the two prices.
+      if (width >= 1280) expect(rows.filter((r) => r.single).every((r) => r.sameRow)).toBe(true);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+        true,
+      );
+    });
+  }
+});
+
+test('each price stays on one line', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto('/?op=rent');
+  await page.evaluate(() => document.fonts.ready);
+  const heights = await page
+    .locator('[data-testid="listing-card"]:visible [data-card-price] li')
+    .evaluateAll((items) =>
+      items.map(
+        (li) => li.getBoundingClientRect().height / parseFloat(getComputedStyle(li).lineHeight),
+      ),
+    );
+  expect(heights.length).toBeGreaterThan(0);
+  for (const lines of heights) expect(lines).toBeLessThan(1.5);
 });

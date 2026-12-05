@@ -42,19 +42,6 @@ export function whatsappUrl(phone: string, message: string): string {
   return url.toString();
 }
 
-/**
- * Short teaser for catalog cards: the first paragraph, cut at a word boundary so the result
- * (ellipsis included) fits in `max` characters.
- */
-export function excerpt(text: string, max: number): string {
-  const first = (text.split(/\n+/)[0] ?? '').trim();
-  if (first.length <= max) return first;
-  const cut = first.slice(0, max - 1);
-  const space = cut.lastIndexOf(' ');
-  const base = space > 0 ? cut.slice(0, space) : cut;
-  return `${base.replace(/[\s,;:.–-]+$/, '')}…`;
-}
-
 /** What a listing is offered for: sale, rent or both (`any`, same id as the filter). */
 export function operationOf(item: {
   salePrice?: number | undefined;
