@@ -7,7 +7,7 @@ The whole stack runs on free tiers. The site is a set of pure static pages: list
 downloaded **once, at build time**, and search filters run **locally in the visitor's browser**,
 so filtering never hits the database.
 
-> Status: **Milestone 7 — Publishing automation** done. Live (sample data): https://piso-paisa.pages.dev. See [docs/MILESTONES.md](docs/MILESTONES.md).
+> Status: **Milestone 8 — Hardening & launch** done. Live (sample data): https://piso-paisa.pages.dev. See [docs/MILESTONES.md](docs/MILESTONES.md).
 
 ## Tech stack
 
@@ -50,6 +50,7 @@ Read the full picture in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | [docs/BUSINESS_RULES.md](docs/BUSINESS_RULES.md) | What a listing is, its lifecycle, which rules the code must enforce  |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)     | Layers, ports & adapters, data flow, folder layout, security model   |
 | [docs/MILESTONES.md](docs/MILESTONES.md)         | Roadmap, scope and acceptance criteria of every milestone            |
+| [docs/ADMIN_GUIDE.md](docs/ADMIN_GUIDE.md)       | Owner's guide to the admin panel (Spanish)                           |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)         | Production setup: Supabase, admin user, Cloudflare, deploy hook      |
 | [docs/adr/](docs/adr/README.md)                  | Architecture Decision Records: why each important decision was made  |
 | [CONTRIBUTING.md](CONTRIBUTING.md)               | Setup, TDD workflow, commit and branch conventions, review checklist |

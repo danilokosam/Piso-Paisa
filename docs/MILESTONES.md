@@ -143,20 +143,32 @@ Notes:
 - The deploy hook itself is created when the real Supabase project is connected (owner's
   action, `docs/DEPLOYMENT.md` §3–4).
 
-## M8 — Hardening & launch ⬜
+## M8 — Hardening & launch ✅
 
 **Goal:** production ready.
 
-- Strict CSP and security headers verified by an automated test
-- Accessibility pass (axe in Playwright), keyboard navigation
-- Lighthouse CI budgets: Performance ≥ 95, SEO = 100, Accessibility ≥ 95 on mobile
-- Shrink the catalog filter script (≈27 KB gzip today, mostly Zod): evaluate `zod/mini` for the search codec
-- Scheduled database export / backup procedure
-- `docs/DEPLOYMENT.md` and `docs/ADMIN_GUIDE.md` (step-by-step for the owner, in Spanish)
-- Custom domain + Cloudflare settings
-- **Before going live with real data: remove the demo photos** (Unsplash, added 2026-12-05 to show
-  the owner the site): `bun scripts/generate-fixture-images.ts` restores the placeholders. See
-  `src/assets/fixtures/images/DEMO_PHOTOS.md`.
+- [x] Strict CSP and security headers verified by an automated test (every sitemap page + admin,
+      plus a browse-through that fails on any `securitypolicyviolation`)
+- [x] Accessibility pass (axe in Playwright, WCAG 2.1 AA) on public pages, the open viewer and the
+      admin; keyboard navigation and visible focus
+- [x] Lighthouse CI budgets (mobile): Performance ≥ 95, SEO = 100, Accessibility ≥ 95, Best
+      Practices ≥ 95 (job "Lighthouse budgets", `bun run lighthouse`)
+- [x] Catalog filter script: client-side schemas moved to `zod/mini` (≈29 → ≈19 KB gzip)
+- [x] Scheduled, encrypted database export + restore procedure (`backup.yml`, DEPLOYMENT §7)
+- [x] `docs/DEPLOYMENT.md` and `docs/ADMIN_GUIDE.md` (owner's guide, in Spanish)
+- [x] Custom domain + Cloudflare settings documented (DEPLOYMENT §8); applied once there is a domain
+- [ ] **Before going live with real data: remove the demo photos** (Unsplash, added 2026-12-05 to
+      show the owner the site): `bun scripts/generate-fixture-images.ts`. See
+      `src/assets/fixtures/images/DEMO_PHOTOS.md` and the launch checklist in DEPLOYMENT.md.
+
+Notes:
+
+- axe found and we fixed: the gallery's main photo label did not include its visible text, and
+  the "Publicar ahora" button lacked contrast.
+- Lighthouse found a caught CSP violation: Zod probes `new Function` for its JIT. Page scripts
+  import `src/scripts/zod-csp.ts` first (`jitless`), and a test now fails on any violation.
+- Measured locally (mobile, simulated throttling): Performance 99–100, Accessibility 100,
+  Best Practices 100, SEO 100.
 
 ---
 

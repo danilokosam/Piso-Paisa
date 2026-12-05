@@ -121,6 +121,57 @@ Actions tab if that happens.
 4. After 1–3 minutes the public page shows the change; the dashboard then shows
    **"Sitio publicado: …"**.
 
+## 7. Backups
+
+**Database.** `.github/workflows/backup.yml` exports the listings every Sunday (and on demand:
+**Actions → Database backup → Run workflow**). The repository is public, so the dump is
+encrypted with [age](https://age-encryption.org) before it is stored as a workflow artifact
+(kept 90 days). One-time setup on your computer:
+
+```sh
+age-keygen -o piso-paisa-backup.key   # keep this file in a password manager, NOT in the repo
+# prints: Public key: age1…
+gh variable set BACKUP_AGE_RECIPIENT --body "age1…"
+gh secret set SUPABASE_DB_URL      # paste the Session pooler connection string, with password
+```
+
+The connection string is in Supabase → **Connect → Session pooler**.
+
+**Restore** (into the same or a new project whose schema was created with `db push`):
+
+```sh
+gh run download --name database-backup          # latest successful run
+age --decrypt -i piso-paisa-backup.key -o data.sql piso-paisa-YYYY-MM-DD.sql.age
+psql "<connection string>" -v ON_ERROR_STOP=1 -f data.sql
+```
+
+The dump contains `apartments`, `site_rebuilds` and `admins`. Admin rows point to Auth users,
+which are not exported: on a **new** project create the admin user again (§2) and re-run the
+`insert into public.admins …`.
+
+**Photos.** Every Cloudflare deployment contains a copy of every published photo (mirrored at
+build time, ADR 0008), so recent deployments double as a photo backup. To keep the originals,
+download the `apartment-images` bucket from Supabase → **Storage** from time to time.
+
+## 8. Custom domain (when there is one)
+
+1. Cloudflare → `piso-paisa` → **Custom domains → Set up a domain** (e.g. `pisopaisa.com` and
+   `www`). With the domain's DNS on Cloudflare this is automatic; otherwise add the CNAME shown.
+2. Update the places that name the site's address:
+   - Cloudflare variable `PUBLIC_SITE_URL` → `https://pisopaisa.com` (canonical URLs, sitemap);
+   - Edge Function secret `ALLOWED_ORIGINS` → add `https://pisopaisa.com` (§4);
+   - Supabase → Authentication → URL Configuration → Site URL.
+3. Redeploy (Cloudflare → Deployments → Retry) and check `https://pisopaisa.com/sitemap.xml`.
+4. Optional: redirect `piso-paisa.pages.dev` to the domain with a Cloudflare Bulk Redirect.
+
+## Before going live with real data
+
+- [ ] Remove the demo photos: `bun scripts/generate-fixture-images.ts` (see
+      `src/assets/fixtures/images/DEMO_PHOTOS.md`).
+- [ ] Real WhatsApp number in `PUBLIC_CONTACT_WHATSAPP` (currently a placeholder).
+- [ ] `DATA_SOURCE=supabase` in Cloudflare Production, steps 1–6 done.
+- [ ] Backups configured (§7) and one manual run succeeded.
+
 ## Troubleshooting
 
 | Symptom in the panel                                 | Likely cause                                                                                         |

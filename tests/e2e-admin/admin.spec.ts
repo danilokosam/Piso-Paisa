@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { accessibilityViolations } from '../support/axe';
 import {
   ADMIN_EMAIL,
   cameraPhoto,
@@ -355,4 +356,26 @@ test('the admin panel does not opt in to page transitions', async ({ page, reque
     .evaluateAll((links) => links.map((l) => (l as HTMLLinkElement).href))) {
     expect(await (await request.get(href)).text()).not.toContain('@view-transition');
   }
+});
+
+test.describe('accessibility (WCAG 2.1 AA, axe)', () => {
+  test('login, dashboard and editor have no violations', async ({ page }) => {
+    await page.goto('/admin/');
+    await expect(page.getByLabel('Correo electrónico')).toBeVisible();
+    expect(await accessibilityViolations(page)).toEqual([]);
+
+    await recordRebuild('failed');
+    const listing = await seedListing();
+    await signInAsAdmin(page);
+    await expect(page.getByRole('row', { name: /Apartamento de prueba/ })).toBeVisible();
+    await expect(page.getByTestId('publish-status')).toBeVisible();
+    expect(await accessibilityViolations(page)).toEqual([]);
+
+    await page.goto(`/admin/apartamento/?id=${listing.id}`);
+    await expect(page.getByLabel('Título (español)')).toHaveValue(/Apartamento de prueba/);
+    await page.getByLabel('Título (español)').fill('');
+    await page.getByRole('button', { name: 'Guardar' }).click();
+    await expect(page.locator('[data-error-for="title.es"]')).toBeVisible();
+    expect(await accessibilityViolations(page)).toEqual([]);
+  });
 });

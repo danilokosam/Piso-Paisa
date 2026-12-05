@@ -80,7 +80,7 @@ const input = 'mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2';
         type="button"
         hidden
         data-busy-text={text.publish.publishingNow}
-        class="inline-flex items-center gap-2 rounded bg-amber-600 px-3 py-1.5 font-semibold text-white disabled:opacity-60"
+        class="inline-flex items-center gap-2 rounded bg-amber-700 px-3 py-1.5 font-semibold text-white hover:bg-amber-800 disabled:opacity-60"
       >
         <CloudUpload class="size-4" />
         <span data-label>{text.publish.publishNow}</span>
@@ -190,6 +190,7 @@ const input = 'mt-1 w-full rounded border border-slate-300 bg-white px-3 py-2';
 </AdminLayout>
 
 <script>
+  import '../../scripts/zod-csp';
   import { initDashboard } from '../../scripts/admin/dashboard';
   void initDashboard();
 </script>

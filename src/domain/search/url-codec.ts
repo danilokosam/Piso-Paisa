@@ -1,4 +1,4 @@
-import type { z } from 'zod';
+import type * as z from 'zod/mini';
 import { DEFAULT_FILTERS, type SearchFilters, SearchFiltersSchema } from './search';
 
 /**
@@ -40,7 +40,7 @@ function decode(raw: string, kind: 'text' | 'number'): unknown {
   return DECIMAL.test(raw) ? Number(raw) : undefined;
 }
 
-function validate(schema: z.ZodType, value: unknown): unknown {
+function validate(schema: z.ZodMiniType, value: unknown): unknown {
   if (value === undefined) return undefined;
   const result = schema.safeParse(value);
   return result.success ? result.data : undefined;
@@ -59,7 +59,7 @@ export function filtersFromQuery(params: URLSearchParams): SearchFilters {
   for (const [key, param, kind] of LIST_PARAMS) {
     const raw = params.get(param);
     if (raw === null) continue;
-    const element = shape[key].element as z.ZodType;
+    const element = shape[key].def.element as z.ZodMiniType;
     const values = raw
       .split(',')
       .map((part) => validate(element, decode(part, kind)))

@@ -1,4 +1,6 @@
-import { z } from 'zod';
+// zod/mini: the search runs in the visitor's browser; the full Zod build would triple the
+// catalog script (M8). Same validation rules, function-style API.
+import * as z from 'zod/mini';
 import { AmenitySchema } from '../apartment/amenities';
 import { MunicipalityIdSchema, SubregionIdSchema } from '../location/antioquia';
 import { normalizeText } from '../shared/text';
@@ -14,17 +16,17 @@ export const SORT_OPTIONS = ['newest', 'price_asc', 'price_desc', 'area_desc'] a
 
 export const SearchFiltersSchema = z.object({
   operation: z.enum(OPERATION_FILTERS),
-  priceMin: z.int().min(0).optional(),
-  priceMax: z.int().min(0).optional(),
-  subregionId: SubregionIdSchema.optional(),
-  municipalityId: MunicipalityIdSchema.optional(),
-  query: z.string().max(80).optional(),
-  bedroomsMin: z.int().min(0).max(20).optional(),
-  bathroomsMin: z.number().min(0).max(20).optional(),
-  strata: z.array(z.int().min(1).max(6)),
-  areaMin: z.number().min(0).max(10_000).optional(),
-  areaMax: z.number().min(0).max(10_000).optional(),
-  parkingMin: z.int().min(0).max(10).optional(),
+  priceMin: z.optional(z.int().check(z.minimum(0))),
+  priceMax: z.optional(z.int().check(z.minimum(0))),
+  subregionId: z.optional(SubregionIdSchema),
+  municipalityId: z.optional(MunicipalityIdSchema),
+  query: z.optional(z.string().check(z.maxLength(80))),
+  bedroomsMin: z.optional(z.int().check(z.minimum(0), z.maximum(20))),
+  bathroomsMin: z.optional(z.number().check(z.minimum(0), z.maximum(20))),
+  strata: z.array(z.int().check(z.minimum(1), z.maximum(6))),
+  areaMin: z.optional(z.number().check(z.minimum(0), z.maximum(10_000))),
+  areaMax: z.optional(z.number().check(z.minimum(0), z.maximum(10_000))),
+  parkingMin: z.optional(z.int().check(z.minimum(0), z.maximum(10))),
   amenities: z.array(AmenitySchema),
   sort: z.enum(SORT_OPTIONS),
 });

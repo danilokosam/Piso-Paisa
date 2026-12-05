@@ -24,6 +24,7 @@ interface Gallery {
   main: HTMLAnchorElement;
   mainImage: HTMLImageElement;
   counter: HTMLElement | null;
+  label: HTMLElement | null;
   thumbs: HTMLAnchorElement[];
   slides: Slide[];
   text: ViewerText;
@@ -43,7 +44,9 @@ function select(gallery: Gallery, index: number): void {
   mainImage.width = slide.width;
   mainImage.height = slide.height;
   main.href = slide.src;
-  main.setAttribute('aria-label', format(text.open, { n: index + 1, total: slides.length }));
+  if (gallery.label) {
+    gallery.label.textContent = format(text.open, { n: index + 1, total: slides.length });
+  }
   if (gallery.counter) gallery.counter.textContent = `${index + 1} / ${slides.length}`;
   gallery.thumbs.forEach((thumb, i) => {
     if (i === index) thumb.setAttribute('aria-current', 'true');
@@ -153,6 +156,7 @@ function initGallery(root: HTMLElement): void {
     main,
     mainImage,
     counter: root.querySelector('[data-gallery-counter]'),
+    label: root.querySelector('[data-gallery-label]'),
     thumbs,
     slides,
     text: viewerTextFromData({ ...root.dataset }),
