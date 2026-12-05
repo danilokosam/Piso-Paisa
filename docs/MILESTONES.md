@@ -154,6 +154,9 @@ Notes:
 - Scheduled database export / backup procedure
 - `docs/DEPLOYMENT.md` and `docs/ADMIN_GUIDE.md` (step-by-step for the owner, in Spanish)
 - Custom domain + Cloudflare settings
+- **Before going live with real data: remove the demo photos** (Unsplash, added 2026-12-05 to show
+  the owner the site): `bun scripts/generate-fixture-images.ts` restores the placeholders. See
+  `src/assets/fixtures/images/DEMO_PHOTOS.md`.
 
 ---
 
