@@ -5,16 +5,19 @@ Everything runs on free tiers. Architecture and reasons: [ARCHITECTURE.md](ARCHI
 [ADR 0005](adr/0005-cloudflare-pages-for-hosting.md) and
 [ADR 0010](adr/0010-site-rebuild-via-edge-function.md).
 
-```
- Admin (browser) ──save──▶ Supabase (Postgres + Storage, RLS)
-        │
-        └──POST /functions/v1/trigger-rebuild (admin's JWT)
-                 │  claim_site_rebuild(): admin? cool-down 30 s?
-                 ▼
-          Cloudflare Pages deploy hook (secret) ──▶ build: bun run build
-                                                      │ reads Supabase, mirrors photos
-                                                      ▼
-                                             https://piso-paisa.pages.dev
+```mermaid
+sequenceDiagram
+  autonumber
+  actor Admin as Admin (browser)
+  participant DB as Supabase<br/>(Postgres + Storage, RLS)
+  participant Fn as Edge Function<br/>trigger-rebuild
+  participant CF as Cloudflare Pages
+  Admin->>DB: save listing and photos
+  Admin->>Fn: POST /functions/v1/trigger-rebuild (admin's JWT)
+  Fn->>DB: claim_site_rebuild(): admin? 30 s cool-down passed?
+  Fn->>CF: deploy hook (secret URL)
+  CF->>DB: bun run build reads listings, mirrors photos
+  CF-->>Admin: https://piso-paisa.pages.dev updated
 ```
 
 > **Secrets.** The only secret in production is the Cloudflare **deploy hook URL**. It lives as a

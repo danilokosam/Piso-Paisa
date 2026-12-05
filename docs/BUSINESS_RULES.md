@@ -83,16 +83,16 @@ contact channels shown on each listing (for example, WhatsApp or phone).
 
 ## 3. Lifecycle (status)
 
-```
-   draft ──publish──▶ available ◀──▶ reserved
-                         │  ▲            │
-                         ▼  │            ▼
-                  sold / rented ◀────────┘
-   any non-draft status ──unpublish──▶ draft
-   any status ──▶ deleted (hard delete, with confirmation)
+```mermaid
+flowchart LR
+  draft([draft]) -- publish --> available([available])
+  available <--> reserved([reserved])
+  available & reserved --> sold([sold]) & rented([rented])
+  sold & rented -- "back on the market" --> available
 ```
 
-Any transition not drawn above is refused (e.g. `draft → sold`, `sold → rented`).
+Also: any status except `draft` can be **unpublished** (back to `draft`), and any status can be
+**deleted** (hard delete, with confirmation). Any other transition is refused (e.g. `draft → sold`, `sold → rented`).
 
 | ID    | Rule                                                                                                                       |
 | ----- | -------------------------------------------------------------------------------------------------------------------------- |
