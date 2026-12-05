@@ -115,6 +115,7 @@ Any transition not drawn above is refused (e.g. `draft → sold`, `sold → rent
 | BR-74 | Sort options: newest (default), price ascending, price descending, area descending. With operation `any`, price sorting uses the lowest available price.                                                                                                                                                          |
 | BR-75 | The active filters are reflected in the URL query string, so a filtered search can be shared and survives a page reload. Unknown or invalid query values are ignored (validated with Zod), never trusted.                                                                                                         |
 | BR-76 | Filtering must feel instant: under 50 ms for 500 listings on a mid-range phone.                                                                                                                                                                                                                                   |
+| BR-77 | The catalog shows **12 listings per page**. The page is part of the URL (`?page=2`), any filter change goes back to page 1, and an invalid or out-of-range page shows the nearest valid one. Without JavaScript all listings are listed.                                                                          |
 
 ## 5. Administration
 
