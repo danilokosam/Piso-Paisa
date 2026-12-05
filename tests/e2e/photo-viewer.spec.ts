@@ -25,7 +25,7 @@ test.describe('photo gallery on the listing page', () => {
     const main = await mainPhoto(page).boundingBox();
     const thumb = await thumbs(page).first().boundingBox();
     expect(thumb?.y).toBeGreaterThan((main?.y ?? 0) + (main?.height ?? 0) - 1);
-    await expect(mainPhoto(page)).toHaveAccessibleName(`Ampliar foto 1 de ${count}`);
+    await expect(mainPhoto(page)).toHaveAccessibleName(new RegExp(`Ampliar foto 1 de ${count}$`));
   });
 
   test('a thumbnail swaps the main photo without opening the viewer', async ({ page }) => {
@@ -35,7 +35,7 @@ test.describe('photo gallery on the listing page', () => {
     await expect(mainPhoto(page).locator('img')).not.toHaveAttribute('src', before ?? '');
     await expect(thumbs(page).nth(1)).toHaveAttribute('aria-current', 'true');
     await expect(thumbs(page).first()).not.toHaveAttribute('aria-current');
-    await expect(mainPhoto(page)).toHaveAccessibleName(/^Ampliar foto 2 de/);
+    await expect(mainPhoto(page)).toHaveAccessibleName(/Ampliar foto 2 de \d+$/);
     await expect(viewer(page)).toHaveCount(0);
   });
 

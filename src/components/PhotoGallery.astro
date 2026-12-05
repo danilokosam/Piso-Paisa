@@ -50,7 +50,6 @@ const slideData = (photo: ResponsiveImage & { alt: string }, index: number) => (
       href={first.src}
       data-testid="gallery-main"
       data-gallery-main
-      aria-label={format(text.open, { n: 1, total })}
       class="group skeleton relative block overflow-hidden rounded-lg focus-visible:ring-4 focus-visible:ring-teal-600 focus-visible:outline-none"
       {...slideData(first, 0)}
     >
@@ -67,6 +66,9 @@ const slideData = (photo: ResponsiveImage & { alt: string }, index: number) => (
         data-transition-key={transitionKey}
         class="listing-hero aspect-[3/2] max-h-[65vh] w-full cursor-zoom-in object-cover transition-transform duration-300 group-hover:scale-[1.01]"
       />
+      <span class="sr-only" data-gallery-label>
+        {format(text.open, { n: 1, total })}
+      </span>
       <span
         aria-hidden="true"
         class="absolute right-3 bottom-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-slate-900/75 px-3 py-1 text-sm font-medium text-white"
