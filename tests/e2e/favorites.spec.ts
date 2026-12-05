@@ -151,3 +151,31 @@ test('without JavaScript there are no save buttons nor favourites link', async (
   await expect(page.getByRole('switch')).toHaveCount(0);
   await context.close();
 });
+
+test('the heart pops on every click and bursts only when saving', async ({ page }) => {
+  await page.goto('/apartamentos/?q=laureles');
+  const save = saveButton(page, 'Apartamento con balcón en Laureles');
+  await save.click();
+  await expect(save).toHaveAttribute('data-pop', 'add');
+  const animated = await save.evaluate((b) =>
+    b.getAnimations({ subtree: true }).map((a) => (a as CSSAnimation).animationName),
+  );
+  expect(animated).toEqual(expect.arrayContaining(['heart-pop', 'heart-ring', 'heart-sparks']));
+  await expect(save).not.toHaveAttribute('data-pop'); // cleaned up afterwards
+  await save.click();
+  await expect(save).toHaveAttribute('data-pop', 'remove');
+  await expect(save).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('with reduced motion the heart does not animate', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/apartamentos/?q=laureles');
+  const save = saveButton(page, 'Apartamento con balcón en Laureles');
+  await save.click();
+  await expect(save).toHaveAttribute('aria-pressed', 'true');
+  // Colour transitions may run; keyframe animations must not.
+  const keyframes = await save.evaluate(
+    (b) => b.getAnimations({ subtree: true }).filter((a) => a instanceof CSSAnimation).length,
+  );
+  expect(keyframes).toBe(0);
+});

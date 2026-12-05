@@ -3,7 +3,7 @@ import ArrowLeft from '@lucide/astro/icons/arrow-left';
 import Banknote from '@lucide/astro/icons/banknote';
 import Bath from '@lucide/astro/icons/bath';
 import BedDouble from '@lucide/astro/icons/bed-double';
-import Bookmark from '@lucide/astro/icons/bookmark';
+import Heart from '@lucide/astro/icons/heart';
 import Building from '@lucide/astro/icons/building';
 import Calendar from '@lucide/astro/icons/calendar';
 import Car from '@lucide/astro/icons/car';
@@ -134,9 +134,9 @@ const cover = photos[0];
           data-label-saved={dict.favorites.saved}
           aria-pressed="false"
           title={dict.favorites.note}
-          class="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-4 text-sm sm:min-h-8 sm:py-1 font-medium hover:bg-subtle aria-pressed:border-brand-600 aria-pressed:bg-brand-600 aria-pressed:text-white [&[aria-pressed=true]_svg]:fill-current"
+          class="relative inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-4 text-sm font-medium hover:bg-subtle aria-pressed:border-coral-300 aria-pressed:bg-coral-100 aria-pressed:text-coral-950 sm:min-h-8 sm:py-1 [&[aria-pressed=true]_svg]:fill-coral-600 [&[aria-pressed=true]_svg]:text-coral-600"
         >
-          <Bookmark class="size-4" />
+          <Heart class="size-4" />
           <span data-favorite-text>{dict.favorites.saveShort}</span>
         </button>
       </div>
