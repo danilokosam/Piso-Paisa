@@ -1,0 +1,62 @@
+# Weekly encrypted export of the listings (docs/DEPLOYMENT.md §7, M8).
+# The repository is public, so the dump is encrypted with `age` BEFORE it is uploaded:
+# only the owner's private key can read it. Skips until the secrets/variables exist.
+name: Database backup
+
+on:
+  schedule:
+    - cron: '43 6 * * 0' # Sundays, 06:43 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    name: Encrypted database export
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Session pooler connection string with the database password (secret).
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      # age public key (`age1…`); public by design.
+      BACKUP_AGE_RECIPIENT: ${{ vars.BACKUP_AGE_RECIPIENT }}
+    steps:
+      - name: Check configuration
+        id: config
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_AGE_RECIPIENT" ]; then
+            echo "::notice::SUPABASE_DB_URL secret / BACKUP_AGE_RECIPIENT variable not set; skipping backup."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.config.outputs.enabled == 'true'
+      - uses: oven-sh/setup-bun@v2
+        if: steps.config.outputs.enabled == 'true'
+        with:
+          bun-version-file: package.json
+      - if: steps.config.outputs.enabled == 'true'
+        run: bun install --frozen-lockfile
+      - if: steps.config.outputs.enabled == 'true'
+        run: sudo apt-get install -y age
+      - name: Dump and encrypt
+        if: steps.config.outputs.enabled == 'true'
+        run: |
+          set -euo pipefail
+          umask 077
+          stamp="$(date -u +%Y-%m-%d)"
+          mkdir -p backup
+          bunx supabase db dump --db-url "$SUPABASE_DB_URL" --data-only --schema public -f plain.sql
+          test -s plain.sql
+          age --recipient "$BACKUP_AGE_RECIPIENT" --output "backup/piso-paisa-$stamp.sql.age" plain.sql
+          shred -u plain.sql
+          ls -l backup
+      - uses: actions/upload-artifact@v4
+        if: steps.config.outputs.enabled == 'true'
+        with:
+          name: database-backup
+          path: backup/
+          retention-days: 90
+          if-no-files-found: error
