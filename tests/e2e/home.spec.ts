@@ -252,3 +252,25 @@ test.describe('home page motion', () => {
     await expect(reviews.getByRole('img', { name: '5 de 5 estrellas' }).first()).toBeAttached();
   });
 });
+
+test('marquees loop seamlessly even on a very wide screen (no gap before the restart)', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 2560, height: 1200 });
+  await page.goto('/');
+  const rows = await page.locator('[data-marquee]').evaluateAll((marquees) =>
+    marquees.map((m) => {
+      const groups = [...m.querySelectorAll('.marquee-group')].map(
+        (g) => g.getBoundingClientRect().width,
+      );
+      const track = m.querySelector('.marquee-track')?.getBoundingClientRect().width ?? 0;
+      return {
+        sameWidths: groups.every((w) => Math.abs(w - (groups[0] ?? 0)) < 1),
+        // After moving one group, what is left must still fill the row.
+        coversEnd: track - (groups[0] ?? 0) >= m.getBoundingClientRect().width,
+      };
+    }),
+  );
+  expect(rows.length).toBe(3);
+  for (const row of rows) expect(row).toEqual({ sameWidths: true, coversEnd: true });
+});

@@ -1,22 +1,46 @@
 ---
 /**
- * Endless horizontal row (home page). The items are rendered twice; the copy is `inert` and
- * hidden from assistive technology, so keyboard and screen-reader users meet each item once.
+ * Endless horizontal row (home page). The items are rendered in one real group plus enough
+ * visual copies that, after the row moves by one group, the rest still covers even very wide
+ * screens: the loop restarts on an identical frame, never on an empty gap. The copies are
+ * `inert` and hidden from assistive technology, so each item is met once.
  * Motion and pausing live in styles/home.css (static, scrollable row with reduced motion).
  */
 interface Props {
+  /** Number of items and the width of one item plus the gap, in px: sizes the copies. */
+  count: number;
+  itemWidth: number;
   /** Tailwind arbitrary-property classes, e.g. `[--marquee-duration:70s]`. */
   class?: string;
   reverse?: boolean;
 }
 
-const { class: extra, reverse = false } = Astro.props;
+/** Widest screen the loop must cover without a gap. */
+const MAX_SCREEN = 2600;
+/** Static class names (Tailwind only generates classes it can see in the source). */
+const GROUP_CLASSES: Record<number, string> = {
+  2: '[--marquee-groups:2]',
+  3: '[--marquee-groups:3]',
+  4: '[--marquee-groups:4]',
+  5: '[--marquee-groups:5]',
+  6: '[--marquee-groups:6]',
+};
+
+const { count, itemWidth, class: extra, reverse = false } = Astro.props;
+const groupWidth = Math.max(count * itemWidth, 1);
+const groups = Math.min(6, Math.max(2, 1 + Math.ceil(MAX_SCREEN / groupWidth)));
 const items = await Astro.slots.render('default');
 ---
 
-<div class:list={['marquee', reverse && 'marquee-reverse', extra]} data-marquee>
+<div
+  class:list={['marquee', reverse && 'marquee-reverse', GROUP_CLASSES[groups], extra]}
+  data-marquee
+  data-groups={groups}
+>
   <div class="marquee-track">
     <ul class="marquee-group" set:html={items} />
-    <ul class="marquee-group marquee-copy" aria-hidden="true" inert set:html={items} />
+    {Array.from({ length: groups - 1 }, () => (
+      <ul class="marquee-group marquee-copy" aria-hidden="true" inert set:html={items} />
+    ))}
   </div>
 </div>

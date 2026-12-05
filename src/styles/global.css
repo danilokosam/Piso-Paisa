@@ -192,3 +192,82 @@
   outline: 2px solid var(--color-brand-500);
   outline-offset: 2px;
 }
+
+/* ── Favourite heart (BR-78): a pop on every click, a burst when saving ─────── */
+@keyframes heart-pop {
+  0% {
+    scale: 1;
+  }
+  25% {
+    scale: 0.75;
+  }
+  60% {
+    scale: 1.35;
+  }
+  100% {
+    scale: 1;
+  }
+}
+
+@keyframes heart-ring {
+  from {
+    scale: 0.5;
+    opacity: 0.9;
+  }
+  to {
+    scale: 1.7;
+    opacity: 0;
+  }
+}
+
+@keyframes heart-sparks {
+  from {
+    scale: 0.3;
+    opacity: 1;
+  }
+  to {
+    scale: 1;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  button[data-favorite-id][data-pop] svg {
+    animation: heart-pop 0.5s cubic-bezier(0.3, 0.7, 0.4, 1.4);
+  }
+
+  button[data-favorite-id][data-pop='add']::before,
+  button[data-favorite-id][data-pop='add']::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+  }
+
+  /* Expanding ring around the button. */
+  button[data-favorite-id][data-pop='add']::after {
+    inset: 0;
+    border: 2px solid var(--color-coral-400);
+    border-radius: 9999px;
+    animation: heart-ring 0.6s ease-out forwards;
+  }
+
+  /* Eight sparks drawn as shadows of one dot in the centre. */
+  button[data-favorite-id][data-pop='add']::before {
+    top: 50%;
+    left: 50%;
+    width: 0.3rem;
+    height: 0.3rem;
+    margin: -0.15rem 0 0 -0.15rem;
+    border-radius: 9999px;
+    box-shadow:
+      0 -1.6rem 0 var(--color-coral-400),
+      1.13rem -1.13rem 0 var(--color-brand-400),
+      1.6rem 0 0 var(--color-coral-400),
+      1.13rem 1.13rem 0 var(--color-brand-400),
+      0 1.6rem 0 var(--color-coral-400),
+      -1.13rem 1.13rem 0 var(--color-brand-400),
+      -1.6rem 0 0 var(--color-coral-400),
+      -1.13rem -1.13rem 0 var(--color-brand-400);
+    animation: heart-sparks 0.6s ease-out forwards;
+  }
+}

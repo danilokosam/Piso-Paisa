@@ -32,7 +32,8 @@ const dict = t(locale);
     </div>
   </div>
 
-  <Marquee class="mt-10 [--marquee-duration:70s]">
+  <!-- Cards: w-64 (256px) + 16px gap. -->
+  <Marquee count={photos.length} itemWidth={272} class="mt-10 [--marquee-duration:70s]">
     {photos.map(({ item, photo }) => (
       <li class="w-56 shrink-0 sm:w-64">
         <a

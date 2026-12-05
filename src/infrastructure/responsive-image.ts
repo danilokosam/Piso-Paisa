@@ -27,8 +27,8 @@ const FIXTURE_PHOTOS = import.meta.glob<ImageMetadata>('../assets/fixtures/image
 /** Default `src` width for browsers without `srcset` support and for social previews. */
 const FALLBACK_WIDTH = 1200;
 
-export function createImageResolver(env: Env, publicUrl: (path: string) => string) {
-  const sourceOf = (image: ApartmentImage): ImageMetadata | string => {
+function photoSource(env: Env, publicUrl: (path: string) => string) {
+  return (image: ApartmentImage): ImageMetadata | string => {
     if (env.dataSource === 'fixtures') {
       const file = FIXTURE_PHOTO_ALIASES.get(image.path) ?? image.path;
       const local = FIXTURE_PHOTOS[`../assets/fixtures/images/${file}`];
@@ -37,6 +37,32 @@ export function createImageResolver(env: Env, publicUrl: (path: string) => strin
     }
     return publicUrl(image.path);
   };
+}
+
+/** Size of link previews (Open Graph / X): what WhatsApp, Facebook and X show large. */
+export const SHARE_IMAGE = Object.freeze({ width: 1200, height: 630 });
+
+/**
+ * A listing photo as a link preview: cropped to 1200×630 and saved as JPEG, the format every
+ * app shows (some WhatsApp versions skip WebP previews), well under WhatsApp's ~300 KB limit.
+ */
+export function createShareImageResolver(env: Env, publicUrl: (path: string) => string) {
+  const sourceOf = photoSource(env, publicUrl);
+  return async (image: ApartmentImage): Promise<string> =>
+    (
+      await getImage({
+        src: sourceOf(image),
+        ...SHARE_IMAGE,
+        fit: 'cover',
+        position: 'center',
+        format: 'jpeg',
+        quality: 80,
+      })
+    ).src;
+}
+
+export function createImageResolver(env: Env, publicUrl: (path: string) => string) {
+  const sourceOf = photoSource(env, publicUrl);
 
   const cache = new Map<string, Promise<ResponsiveImage>>();
 

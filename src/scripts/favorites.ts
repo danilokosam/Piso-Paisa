@@ -78,6 +78,22 @@ export function initFavorites(): void {
     const id = button?.dataset['favoriteId'];
     if (!button || !id) return;
     event.preventDefault(); // the card behind is a link
-    writeFavorites(toggleFavorite(readFavorites(), id));
+    const next = toggleFavorite(readFavorites(), id);
+    writeFavorites(next);
+    pop(button, next.includes(id) ? 'add' : 'remove');
   });
+}
+
+/** Restarts the heart animation (styles/global.css); a burst only when saving. */
+function pop(button: HTMLButtonElement, kind: 'add' | 'remove'): void {
+  delete button.dataset['pop'];
+  void button.offsetWidth; // restart even on quick repeated clicks
+  button.dataset['pop'] = kind;
+  window.clearTimeout(Number(button.dataset['popTimer']));
+  button.dataset['popTimer'] = String(
+    window.setTimeout(() => {
+      delete button.dataset['pop'];
+      delete button.dataset['popTimer'];
+    }, 700),
+  );
 }

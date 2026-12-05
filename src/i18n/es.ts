@@ -10,6 +10,14 @@ export const es = {
       'Catálogo de apartamentos en venta y arriendo en Medellín y todo Antioquia, Colombia. Precios en pesos colombianos.',
     skipToContent: 'Saltar al contenido',
     footer: 'Apartamentos en venta y arriendo en Antioquia, Colombia.',
+    /** Social preview card (scripts/generate-og-images.ts bakes these into public/og/). */
+    shareHighlights: [
+      'Venta y arriendo',
+      'Medellín y todo Antioquia',
+      'Atención directa por WhatsApp',
+    ],
+    shareImageAlt:
+      'Piso-Paisa: encuentra tu próximo hogar en Antioquia. Apartamentos en venta y arriendo.',
   },
   nav: {
     label: 'Principal',

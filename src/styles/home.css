@@ -23,9 +23,11 @@
   }
 }
 
+/* Moves by exactly one group (of --marquee-groups identical groups): the end frame equals the
+   start frame, so the loop is seamless. */
 @keyframes home-marquee {
   to {
-    translate: -50% 0;
+    translate: calc(-100% / var(--marquee-groups, 2)) 0;
   }
 }
 
