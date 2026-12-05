@@ -171,6 +171,9 @@ download the `apartment-images` bucket from Supabase → **Storage** from time t
 - [ ] Real WhatsApp number in `PUBLIC_CONTACT_WHATSAPP` (currently a placeholder).
 - [ ] `DATA_SOURCE=supabase` in Cloudflare Production, steps 1–6 done.
 - [ ] Backups configured (§7) and one manual run succeeded.
+- [ ] Home page reviews: the sample ones in `src/content/testimonials.ts` are invented and only
+      appear in demo builds. Add real reviews (with the customers' permission, `demo: false`)
+      or the section stays hidden.
 
 ## Troubleshooting
 
