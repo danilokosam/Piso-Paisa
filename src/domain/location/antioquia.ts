@@ -1,4 +1,5 @@
-import { z } from 'zod';
+// zod/mini: this module ships to the browser with the catalog filters (M8 bundle budget).
+import * as z from 'zod/mini';
 import { slugify } from '../shared/text';
 
 /**
@@ -181,4 +182,4 @@ export const SubregionIdSchema = z.enum(
 
 export const MunicipalityIdSchema = z
   .string()
-  .refine((id) => BY_ID.has(id), { error: 'location.unknownMunicipality' });
+  .check(z.refine((id) => BY_ID.has(id), { error: 'location.unknownMunicipality' }));

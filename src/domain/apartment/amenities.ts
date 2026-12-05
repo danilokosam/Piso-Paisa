@@ -1,4 +1,5 @@
-import { z } from 'zod';
+// zod/mini: this module ships to the browser with the catalog filters (M8 bundle budget).
+import * as z from 'zod/mini';
 
 /**
  * Fixed, translatable amenities catalog (BR-27). Ids are stored in the database:
