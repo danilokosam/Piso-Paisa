@@ -38,6 +38,8 @@ const avatarColours = [
   <div class="mt-10 space-y-4">
     {rows.map((row, rowIndex) => (
       <Marquee
+        count={row.length}
+        itemWidth={336}
         reverse={rowIndex === 1}
         class={rowIndex === 1 ? '[--marquee-duration:85s]' : '[--marquee-duration:75s]'}
       >
