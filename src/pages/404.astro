@@ -13,14 +13,14 @@ const en = t('en').notFound;
       {es.title} · <span lang="en">{en.title}</span>
     </h1>
     <p>{es.message}</p>
-    <p lang="en" class="text-slate-600">
+    <p lang="en" class="text-muted">
       {en.message}
     </p>
     <p class="flex justify-center gap-4">
-      <a href={catalogPath('es')} class="text-teal-700 underline">
+      <a href={catalogPath('es')} class="text-accent underline">
         {es.back}
       </a>
-      <a href={catalogPath('en')} lang="en" class="text-teal-700 underline">
+      <a href={catalogPath('en')} lang="en" class="text-accent underline">
         {en.back}
       </a>
     </p>

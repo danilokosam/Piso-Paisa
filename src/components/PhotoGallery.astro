@@ -50,7 +50,7 @@ const slideData = (photo: ResponsiveImage & { alt: string }, index: number) => (
       href={first.src}
       data-testid="gallery-main"
       data-gallery-main
-      class="group skeleton relative block overflow-hidden rounded-lg focus-visible:ring-4 focus-visible:ring-teal-600 focus-visible:outline-none"
+      class="group skeleton relative block overflow-hidden rounded-lg focus-visible:ring-4 focus-visible:ring-brand-500 focus-visible:outline-none"
       {...slideData(first, 0)}
     >
       <img
@@ -88,7 +88,7 @@ const slideData = (photo: ResponsiveImage & { alt: string }, index: number) => (
               data-gallery-thumb
               aria-label={format(text.show, { n: index + 1 })}
               aria-current={index === 0 ? 'true' : undefined}
-              class="skeleton block w-24 overflow-hidden rounded-md opacity-70 ring-teal-600 ring-offset-2 transition hover:opacity-100 focus-visible:ring-2 focus-visible:outline-none aria-[current=true]:opacity-100 aria-[current=true]:ring-2 sm:w-32"
+              class="skeleton block w-24 overflow-hidden rounded-md opacity-70 ring-brand-500 ring-offset-2 transition hover:opacity-100 focus-visible:ring-2 focus-visible:outline-none aria-[current=true]:opacity-100 aria-[current=true]:ring-2 sm:w-32"
               {...slideData(photo, index)}
             >
               <img

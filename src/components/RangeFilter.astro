@@ -20,9 +20,9 @@ interface Props {
 const { locale, kind, legend, minName, maxName, minLabel, maxLabel } = Astro.props;
 const dict = t(locale);
 const box =
-  'block min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-1.5 focus-within:border-teal-600 focus-within:ring-2 focus-within:ring-teal-600/30';
+  'block min-w-0 rounded-lg border border-line bg-surface px-3 py-1.5 focus-within:border-brand-600 focus-within:ring-2 focus-within:ring-brand-500/30';
 const input =
-  'w-full min-w-0 border-0 bg-transparent p-0 font-medium text-slate-900 tabular-nums placeholder:text-slate-400 focus:outline-none';
+  'w-full min-w-0 border-0 bg-transparent p-0 font-medium text-ink tabular-nums placeholder:text-faint focus:outline-none';
 // Price boxes are text so they can show thousands separators; the script reads digits only.
 const numberAttributes =
   kind === 'price'
@@ -38,7 +38,7 @@ const name = kind === 'price' ? dict.filters.chipPrice : dict.filters.chipArea;
   </legend>
   <div class="grid grid-cols-2 gap-2">
     <label class={box} data-focus-ring>
-      <span class="block text-xs text-slate-500">{dict.filters.min}</span>
+      <span class="block text-xs text-muted">{dict.filters.min}</span>
       <input
         name={minName}
         {...numberAttributes}
@@ -48,7 +48,7 @@ const name = kind === 'price' ? dict.filters.chipPrice : dict.filters.chipArea;
       />
     </label>
     <label class={box} data-focus-ring>
-      <span class="block text-xs text-slate-500">{dict.filters.max}</span>
+      <span class="block text-xs text-muted">{dict.filters.max}</span>
       <input
         name={maxName}
         {...numberAttributes}
@@ -59,10 +59,10 @@ const name = kind === 'price' ? dict.filters.chipPrice : dict.filters.chipArea;
     </label>
   </div>
   <div data-range-slider hidden class="range-slider relative mx-2.5 mt-4 mb-1 h-6">
-    <div class="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-slate-200"></div>
+    <div class="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-subtle-strong"></div>
     <div
       data-range-fill
-      class="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-teal-700"
+      class="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-brand-600"
     ></div>
     <input
       type="range"

@@ -11,6 +11,9 @@ export const es = {
     skipToContent: 'Saltar al contenido',
     footer: 'Apartamentos en venta y arriendo en Antioquia, Colombia.',
   },
+  theme: {
+    dark: 'Modo oscuro',
+  },
   language: {
     switchTo: 'English',
     switchLabel: 'Ver esta página en inglés',

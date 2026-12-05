@@ -206,13 +206,13 @@ export function initFilterPanel(
         button.dataset['chip'] = chip.id;
         button.setAttribute('aria-label', template.replace('{label}', chip.label));
         button.className =
-          'inline-flex max-w-full min-h-8 items-center gap-1.5 rounded-full bg-slate-100 py-1 pr-2 pl-3 text-sm text-slate-800 hover:bg-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600';
+          'inline-flex max-w-full min-h-8 items-center gap-1.5 rounded-full bg-mint-200 py-1 pr-2 pl-3 text-sm text-mint-900 hover:bg-mint-300 dark:bg-subtle-strong dark:text-ink dark:hover:bg-line focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500';
         const label = document.createElement('span');
         label.className = 'truncate';
         label.textContent = chip.label;
         const x = document.createElement('span');
         x.setAttribute('aria-hidden', 'true');
-        x.className = 'text-base leading-none text-slate-500';
+        x.className = 'text-base leading-none opacity-70';
         x.textContent = '×';
         button.append(label, x);
         li.append(button);

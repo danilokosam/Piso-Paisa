@@ -27,14 +27,14 @@ const municipalityOptions = [
     })),
   ),
 ];
-const fieldset = 'space-y-4 rounded-lg bg-white p-5 shadow-sm';
+const fieldset = 'space-y-4 rounded-lg bg-surface p-5 shadow-sm';
 const legend = 'px-1 text-lg font-semibold';
-const smallButton = 'rounded border border-slate-300 px-2 py-1 text-sm';
+const smallButton = 'rounded border border-line px-2 py-1 text-sm';
 const iconButton = `inline-flex items-center gap-1 ${smallButton}`;
 ---
 
 <AdminLayout title={e.editHeading}>
-  <a href="/admin/" class="inline-flex items-center gap-1 text-sm text-teal-700 underline">
+  <a href="/admin/" class="inline-flex items-center gap-1 text-sm text-accent underline">
     <ArrowLeft class="size-4" />
     {e.back}
   </a>
@@ -51,19 +51,19 @@ const iconButton = `inline-flex items-center gap-1 ${smallButton}`;
   <div id="editor-skeleton" data-testid="editor-skeleton" aria-busy="true" class="mt-4 space-y-6">
     <span class="sr-only">{adminText.list.loading}</span>
     <div class="skeleton h-8 w-64 rounded"></div>
-    <div class="space-y-4 rounded-lg bg-white p-5 shadow-sm">
+    <div class="space-y-4 rounded-lg bg-surface p-5 shadow-sm">
       <div class="skeleton h-5 w-40 rounded"></div>
       <div class="skeleton h-10 rounded"></div>
       <div class="skeleton h-10 rounded"></div>
       <div class="skeleton h-24 rounded"></div>
     </div>
-    <div class="space-y-4 rounded-lg bg-white p-5 shadow-sm">
+    <div class="space-y-4 rounded-lg bg-surface p-5 shadow-sm">
       <div class="skeleton h-5 w-40 rounded"></div>
       <div class="skeleton h-10 rounded"></div>
       <div class="skeleton h-10 rounded"></div>
       <div class="skeleton h-24 rounded"></div>
     </div>
-    <div class="space-y-4 rounded-lg bg-white p-5 shadow-sm">
+    <div class="space-y-4 rounded-lg bg-surface p-5 shadow-sm">
       <div class="skeleton h-5 w-40 rounded"></div>
       <div class="skeleton h-10 rounded"></div>
       <div class="skeleton h-10 rounded"></div>
@@ -92,7 +92,7 @@ const iconButton = `inline-flex items-center gap-1 ${smallButton}`;
 
     <fieldset class={fieldset}>
       <legend class={legend}>{e.prices}</legend>
-      <p class="text-sm text-slate-600">{e.pricesHint}</p>
+      <p class="text-sm text-muted">{e.pricesHint}</p>
       <div class="grid gap-4 sm:grid-cols-3">
         <AdminField label={e.salePrice} name="salePrice" attrs={{ inputmode: 'numeric' }} />
         <AdminField label={e.rentPrice} name="rentPrice" attrs={{ inputmode: 'numeric' }} />
@@ -175,13 +175,13 @@ const iconButton = `inline-flex items-center gap-1 ${smallButton}`;
 
     <fieldset class={fieldset}>
       <legend class={legend}>{e.customAttributes}</legend>
-      <p class="text-sm text-slate-600">{e.customAttributesHint}</p>
+      <p class="text-sm text-muted">{e.customAttributesHint}</p>
       <ol id="attributes" class="space-y-3"></ol>
       <p data-error-for="customAttributes" class="text-sm text-red-700" hidden></p>
       <button
         id="add-attribute"
         type="button"
-        class="inline-flex items-center gap-1 rounded border border-slate-300 px-2 py-1 text-sm"
+        class="inline-flex items-center gap-1 rounded border border-line px-2 py-1 text-sm"
       >
         <Plus class="size-4" />
         {e.addAttribute}
@@ -190,7 +190,7 @@ const iconButton = `inline-flex items-center gap-1 ${smallButton}`;
 
     <fieldset class={fieldset}>
       <legend class={legend}>{e.photos}</legend>
-      <p class="text-sm text-slate-600">{e.photosHint}</p>
+      <p class="text-sm text-muted">{e.photosHint}</p>
       <label
         for="photo-input"
         class="inline-flex cursor-pointer items-center gap-2 rounded bg-slate-800 px-3 py-2 text-sm text-white"
@@ -205,7 +205,7 @@ const iconButton = `inline-flex items-center gap-1 ${smallButton}`;
         multiple
         class="sr-only"
       />
-      <p id="photo-progress" role="status" class="text-sm text-slate-700" hidden></p>
+      <p id="photo-progress" role="status" class="text-sm text-ink-soft" hidden></p>
       <ul id="photo-errors" class="list-disc pl-5 text-sm text-red-700"></ul>
       <ol id="photos" class="grid gap-3 sm:grid-cols-2"></ol>
       <ol id="photo-pending" class="grid gap-3 sm:grid-cols-2" aria-hidden="true"></ol>
@@ -227,13 +227,13 @@ const iconButton = `inline-flex items-center gap-1 ${smallButton}`;
       <button
         id="save"
         type="submit"
-        class="inline-flex items-center gap-2 rounded bg-teal-700 px-6 py-2 font-semibold text-white disabled:opacity-60"
+        class="inline-flex items-center gap-2 rounded bg-brand-600 px-6 py-2 font-semibold text-white disabled:opacity-60"
         data-busy-text={e.saving}
       >
         <Save class="size-4" />
         <span data-label>{e.save}</span>
       </button>
-      <a href="/admin/" class="text-sm text-teal-700 underline">
+      <a href="/admin/" class="text-sm text-accent underline">
         {e.back}
       </a>
     </div>
@@ -241,7 +241,7 @@ const iconButton = `inline-flex items-center gap-1 ${smallButton}`;
 
   <template id="attribute-template">
     <li
-      class="grid gap-2 rounded border border-slate-200 p-3 sm:grid-cols-[1fr_1fr_1fr_1fr_auto]"
+      class="grid gap-2 rounded border border-line-soft p-3 sm:grid-cols-[1fr_1fr_1fr_1fr_auto]"
       data-testid="attribute-row"
     >
       {(['labelEs', 'labelEn', 'valueEs', 'valueEn'] as const).map((key) => (
@@ -250,7 +250,7 @@ const iconButton = `inline-flex items-center gap-1 ${smallButton}`;
           <input
             name={`customAttributes.${key}`}
             data-key={key}
-            class="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-sm"
+            class="mt-1 w-full rounded border border-line px-2 py-1 text-sm"
             maxlength={key.startsWith('label') ? 40 : 120}
           />
           <span data-error-key={key} class="block text-red-700" hidden></span>
@@ -272,12 +272,12 @@ const iconButton = `inline-flex items-center gap-1 ${smallButton}`;
   </template>
 
   <template id="photo-template">
-    <li class="space-y-2 rounded border border-slate-200 p-3" data-testid="photo-item">
+    <li class="space-y-2 rounded border border-line-soft p-3" data-testid="photo-item">
       <div class="skeleton rounded">
         <img alt="" class="aspect-[3/2] w-full rounded object-cover" />
         <span
           data-role="cover"
-          class="absolute top-2 left-2 z-10 rounded bg-teal-700 px-2 py-0.5 text-xs text-white"
+          class="absolute top-2 left-2 z-10 rounded bg-brand-600 px-2 py-0.5 text-xs text-white"
           hidden
         >
           {e.cover}
@@ -288,7 +288,7 @@ const iconButton = `inline-flex items-center gap-1 ${smallButton}`;
         <input
           data-key="altEs"
           maxlength="150"
-          class="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-sm"
+          class="mt-1 w-full rounded border border-line px-2 py-1 text-sm"
         />
       </label>
       <label class="block text-xs">
@@ -296,7 +296,7 @@ const iconButton = `inline-flex items-center gap-1 ${smallButton}`;
         <input
           data-key="altEn"
           maxlength="150"
-          class="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-sm"
+          class="mt-1 w-full rounded border border-line px-2 py-1 text-sm"
         />
       </label>
       <p data-role="error" class="text-sm text-red-700" hidden></p>

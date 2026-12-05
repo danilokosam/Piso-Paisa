@@ -10,6 +10,9 @@ export const en: Dictionary = {
     skipToContent: 'Skip to content',
     footer: 'Apartments for sale and rent in Antioquia, Colombia.',
   },
+  theme: {
+    dark: 'Dark mode',
+  },
   language: {
     switchTo: 'Español',
     switchLabel: 'View this page in Spanish',

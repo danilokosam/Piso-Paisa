@@ -1,5 +1,76 @@
 @import 'tailwindcss';
 
+/* ── Theme ─────────────────────────────────────────────────────────────────────
+   Palette chosen by the owner: lavender #9FA0FF (brand), mint #D5E8E6, cream #FFF3E3 and
+   coral #FF7171. Each becomes a full OKLCH scale (base swatch = exact hex) so text and buttons
+   can use darker steps with enough contrast. Components use the SEMANTIC tokens below
+   (page, surface, ink, muted, line, accent…), which flip in dark mode. */
+
+/* `dark:` utilities follow the theme attribute set by /theme-init.js, not only the OS. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme {
+  --color-brand-50: oklch(0.975 0.014 282);
+  --color-brand-100: oklch(0.945 0.032 282);
+  --color-brand-200: oklch(0.895 0.062 282);
+  --color-brand-300: oklch(0.825 0.1 282);
+  --color-brand-400: #9fa0ff;
+  --color-brand-500: oklch(0.645 0.17 282);
+  --color-brand-600: oklch(0.545 0.195 282);
+  --color-brand-700: oklch(0.47 0.19 282);
+  --color-brand-800: oklch(0.39 0.155 282);
+  --color-brand-900: oklch(0.32 0.115 282);
+  --color-brand-950: oklch(0.235 0.075 282);
+
+  --color-mint-50: oklch(0.975 0.008 189);
+  --color-mint-100: oklch(0.95 0.014 189);
+  --color-mint-200: #d5e8e6;
+  --color-mint-300: oklch(0.86 0.032 189);
+  --color-mint-700: oklch(0.45 0.05 189);
+  --color-mint-900: oklch(0.3 0.035 189);
+
+  --color-cream-50: oklch(0.988 0.011 75);
+  --color-cream-100: #fff3e3;
+  --color-cream-200: oklch(0.94 0.04 75);
+
+  --color-coral-100: oklch(0.94 0.035 22);
+  --color-coral-300: oklch(0.8 0.115 22);
+  --color-coral-400: #ff7171;
+  --color-coral-600: oklch(0.58 0.19 22);
+  --color-coral-950: oklch(0.25 0.07 22);
+
+  /* Semantic tokens (light). */
+  --color-page: var(--color-cream-50);
+  --color-surface: #ffffff;
+  --color-subtle: oklch(0.97 0.008 282);
+  --color-subtle-strong: oklch(0.93 0.014 282);
+  --color-ink: oklch(0.22 0.03 282);
+  --color-ink-soft: oklch(0.36 0.03 282);
+  --color-muted: oklch(0.47 0.03 282);
+  --color-faint: oklch(0.62 0.025 282);
+  --color-line: oklch(0.86 0.02 282);
+  --color-line-strong: oklch(0.74 0.025 282);
+  --color-line-soft: oklch(0.925 0.012 282);
+  --color-accent: var(--color-brand-700);
+}
+
+/* Dark theme: same palette, deep lavender-tinted surfaces and lighter accents. */
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-page: oklch(0.17 0.025 282);
+  --color-surface: oklch(0.215 0.03 282);
+  --color-subtle: oklch(0.255 0.032 282);
+  --color-subtle-strong: oklch(0.3 0.035 282);
+  --color-ink: oklch(0.95 0.012 282);
+  --color-ink-soft: oklch(0.86 0.018 282);
+  --color-muted: oklch(0.76 0.025 282);
+  --color-faint: oklch(0.6 0.03 282);
+  --color-line: oklch(0.36 0.035 282);
+  --color-line-strong: oklch(0.48 0.04 282);
+  --color-line-soft: oklch(0.29 0.03 282);
+  --color-accent: var(--color-brand-300);
+}
+
 /* `hidden` must win over display utilities (toggled by scripts; no inline styles under CSP). */
 [hidden] {
   display: none !important;
@@ -11,7 +82,7 @@
 .skeleton {
   position: relative;
   overflow: hidden;
-  background-color: var(--color-slate-200);
+  background-color: var(--color-subtle-strong);
 }
 
 .skeleton::before {
@@ -21,6 +92,15 @@
   transform: translateX(-100%);
   background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
   animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+/* Card photos sit on the card colour: a zoomed photo never reveals a light placeholder edge. */
+.card-media.skeleton {
+  background-color: var(--color-brand-950);
+}
+
+.card-media.skeleton::before {
+  opacity: 0.25;
 }
 
 .skeleton > img,
@@ -68,7 +148,7 @@
   height: 1.375rem;
   border-radius: 9999px;
   background: #fff;
-  border: 2px solid var(--color-teal-700);
+  border: 2px solid var(--color-brand-600);
   box-shadow: 0 1px 3px rgb(15 23 42 / 0.25);
   cursor: grab;
 }
@@ -79,7 +159,7 @@
   height: 1.125rem;
   border-radius: 9999px;
   background: #fff;
-  border: 2px solid var(--color-teal-700);
+  border: 2px solid var(--color-brand-600);
   box-shadow: 0 1px 3px rgb(15 23 42 / 0.25);
   cursor: grab;
 }
@@ -89,6 +169,6 @@
 }
 
 .range-slider input[type='range']:focus-visible {
-  outline: 2px solid var(--color-teal-600);
+  outline: 2px solid var(--color-brand-500);
   outline-offset: 2px;
 }

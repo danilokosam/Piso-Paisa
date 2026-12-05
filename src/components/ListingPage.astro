@@ -108,7 +108,7 @@ const cover = photos[0];
   <script slot="head" is:inline type="application/ld+json" set:html={safeJson(jsonLd)} />
   <a
     href={catalogPath(locale)}
-    class="inline-flex items-center gap-1 text-sm text-teal-700 hover:underline"
+    class="inline-flex items-center gap-1 text-sm text-accent hover:underline"
   >
     <ArrowLeft class="size-4" />
     {dict.listing.back}
@@ -123,15 +123,15 @@ const cover = photos[0];
         </span>
       )}
       <h1 class="text-2xl font-bold">{title}</h1>
-      <p class="flex items-center gap-1 text-slate-600">
+      <p class="flex items-center gap-1 text-muted">
         <MapPin class="size-4 shrink-0" />
         {place}, Antioquia
       </p>
       <dl class="flex flex-wrap gap-6">
         {priceSummary(apartment, locale).map((p) => (
           <div>
-            <dt class="text-sm text-slate-600">{p.label}</dt>
-            <dd class="text-xl font-semibold text-teal-800">
+            <dt class="text-sm text-muted">{p.label}</dt>
+            <dd class="text-xl font-semibold text-accent">
               {p.amount}
               {p.suffix}
             </dd>
@@ -157,7 +157,7 @@ const cover = photos[0];
       <div class="space-y-6">
         <section>
           <h2 class="mb-2 flex items-center gap-2 text-lg font-semibold">
-            <FileText class="size-5 text-teal-700" />
+            <FileText class="size-5 text-accent" />
             {dict.listing.description}
           </h2>
           <!-- Plain text, escaped by Astro; line breaks preserved with CSS (BR-42). -->
@@ -167,7 +167,7 @@ const cover = photos[0];
         {apartment.amenities.length > 0 && (
           <section>
             <h2 class="mb-2 flex items-center gap-2 text-lg font-semibold">
-              <Sparkles class="size-5 text-teal-700" />
+              <Sparkles class="size-5 text-accent" />
               {dict.listing.amenities}
             </h2>
             <ul class="grid grid-cols-2 gap-1 text-sm">
@@ -184,13 +184,13 @@ const cover = photos[0];
         {apartment.customAttributes.length > 0 && (
           <section>
             <h2 class="mb-2 flex items-center gap-2 text-lg font-semibold">
-              <Info class="size-5 text-teal-700" />
+              <Info class="size-5 text-accent" />
               {dict.listing.extra}
             </h2>
             <dl class="grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
               {apartment.customAttributes.map((attribute) => (
                 <>
-                  <dt class="text-slate-600">
+                  <dt class="text-muted">
                     {locale === 'en' ? (attribute.labelEn ?? attribute.labelEs) : attribute.labelEs}
                   </dt>
                   <dd>
@@ -204,7 +204,7 @@ const cover = photos[0];
 
         <section>
           <h2 class="mb-2 flex items-center gap-2 text-lg font-semibold">
-            <MapPin class="size-5 text-teal-700" />
+            <MapPin class="size-5 text-accent" />
             {dict.listing.location}
           </h2>
           <div class="skeleton h-80 rounded-lg">
@@ -217,21 +217,21 @@ const cover = photos[0];
             ></iframe>
           </div>
           {!apartment.showExactLocation && (
-            <p class="mt-1 text-sm text-slate-600">{dict.listing.approximateLocation}</p>
+            <p class="mt-1 text-sm text-muted">{dict.listing.approximateLocation}</p>
           )}
         </section>
       </div>
 
-      <aside class="h-fit rounded-lg bg-white p-4 shadow-sm">
+      <aside class="h-fit rounded-lg bg-surface p-4 shadow-sm">
         <h2 class="mb-2 flex items-center gap-2 text-lg font-semibold">
-          <ListChecks class="size-5 text-teal-700" />
+          <ListChecks class="size-5 text-accent" />
           {dict.listing.characteristics}
         </h2>
         <dl class="space-y-1.5 text-sm">
           {characteristics.map(({ icon: Icon, label, value }) => (
             <div data-testid="characteristic" class="flex items-center justify-between gap-3">
-              <dt class="flex items-center gap-2 text-slate-600">
-                <Icon class="size-4 shrink-0 text-teal-700" />
+              <dt class="flex items-center gap-2 text-muted">
+                <Icon class="size-4 shrink-0 text-accent" />
                 {label}
               </dt>
               <dd class="text-right font-medium">{value}</dd>
