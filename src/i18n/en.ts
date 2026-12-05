@@ -86,7 +86,7 @@ export const en: Dictionary = {
       },
       {
         title: 'Save your favourites',
-        text: 'Tap the save icon and compare your options whenever you like, without an account.',
+        text: 'Tap the heart and compare your options whenever you like, without an account.',
       },
       {
         title: 'Book a visit',
@@ -111,7 +111,7 @@ export const en: Dictionary = {
     only: 'Only my favourites',
     chip: 'Favourites',
     empty:
-      "You haven't saved any apartments yet. Tap the save icon on an apartment and you'll find it here.",
+      "You haven't saved any apartments yet. Tap the heart on an apartment and you'll find it here.",
     note: 'Saved in this browser only.',
   },
   theme: {
