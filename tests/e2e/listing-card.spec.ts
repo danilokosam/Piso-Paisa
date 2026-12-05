@@ -5,7 +5,7 @@ const card = (page: Page, text: string) =>
   page.getByTestId('listing-card').filter({ hasText: text }).first();
 
 test('a card shows operation, prices, features and a call to action', async ({ page }) => {
-  await page.goto('/?q=laureles');
+  await page.goto('/apartamentos/?q=laureles');
   const laureles = card(page, 'Apartamento con balcón en Laureles');
   await expect(laureles.getByText('Venta y arriendo')).toBeVisible();
   await expect(laureles.getByText('$ 480.000.000 COP')).toBeVisible();
@@ -18,7 +18,7 @@ test('a card shows operation, prices, features and a call to action', async ({ p
 });
 
 test('each card is a single link named by its title', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/apartamentos/');
   const first = page.getByTestId('listing-card').first();
   await expect(first.getByRole('link')).toHaveCount(1);
   const title = await first.getByRole('heading').innerText();
@@ -26,7 +26,7 @@ test('each card is a single link named by its title', async ({ page }) => {
 });
 
 test('clicking anywhere on the card, e.g. "Ver detalles", opens the listing', async ({ page }) => {
-  await page.goto('/?q=zuniga');
+  await page.goto('/apartamentos/?q=zuniga');
   // The stretched title link covers the card, so a real click on the button area hits it.
   const cta = card(page, 'Zúñiga').getByText('Ver detalles');
   await cta.scrollIntoViewIfNeeded();
@@ -39,7 +39,7 @@ test('clicking anywhere on the card, e.g. "Ver detalles", opens the listing', as
 });
 
 test('singular bathroom and studio labels', async ({ page }) => {
-  await page.goto('/?q=zuniga');
+  await page.goto('/apartamentos/?q=zuniga');
   const studio = card(page, 'Zúñiga');
   await expect(studio.getByText('1 baño', { exact: true })).toBeVisible();
   await expect(studio.getByText('Apartaestudio', { exact: true })).toBeVisible();
@@ -47,7 +47,7 @@ test('singular bathroom and studio labels', async ({ page }) => {
 
 test('the keyboard focus ring outlines the whole card', async ({ page, browserName }) => {
   test.skip(browserName === 'webkit', 'Safari does not Tab to links by default');
-  await page.goto('/?q=laureles');
+  await page.goto('/apartamentos/?q=laureles');
   const link = card(page, 'Laureles').getByRole('link');
   await link.focus();
   await page.keyboard.press('Shift+Tab');
@@ -63,7 +63,7 @@ test.describe('the catalog uses the whole window', () => {
   for (const width of [1024, 1280, 1440, 1920]) {
     test(`at ${width}px cards are wide and there are no empty side bands`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto('/');
+      await page.goto('/apartamentos/');
       const grid = await page.locator('#listing-grid').boundingBox();
       // Only the page padding (≤ 32px) is left between the grid and the window edge.
       expect(width - ((grid?.x ?? 0) + (grid?.width ?? 0))).toBeLessThanOrEqual(32);
@@ -79,7 +79,7 @@ test.describe('price and call to action at the bottom of the card', () => {
   for (const width of [320, 375, 768, 1280, 1440, 1920]) {
     test(`fit inside the card at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto('/');
+      await page.goto('/apartamentos/');
       await page.evaluate(() => document.fonts.ready); // measure with the real typeface
       const rows = await page.locator('[data-testid="listing-card"]:visible').evaluateAll((cards) =>
         cards.map((card) => {
@@ -112,7 +112,7 @@ test.describe('price and call to action at the bottom of the card', () => {
 
 test('each price stays on one line', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 });
-  await page.goto('/?op=rent');
+  await page.goto('/apartamentos/?op=rent');
   await page.evaluate(() => document.fonts.ready);
   const heights = await page
     .locator('[data-testid="listing-card"]:visible [data-card-price] li')

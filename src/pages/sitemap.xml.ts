@@ -7,6 +7,7 @@ import { buildSitemap } from '../seo/sitemap';
 export const GET: APIRoute = async ({ site }) => {
   const { apartments, env } = await loadSiteData();
   const pages = [
+    alternatePaths({ kind: 'home' }),
     alternatePaths({ kind: 'catalog' }),
     ...apartments.map((a) => alternatePaths({ kind: 'listing', slug: a.slug })),
   ];

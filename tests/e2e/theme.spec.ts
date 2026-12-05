@@ -7,11 +7,11 @@ const theme = (page: Page) => page.locator('html').getAttribute('data-theme');
 
 test('follows the system preference by default', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
-  await page.goto('/');
+  await page.goto('/apartamentos/');
   expect(await theme(page)).toBe('dark');
   await expect(toggle(page)).toHaveAttribute('aria-pressed', 'true');
   await page.emulateMedia({ colorScheme: 'light' });
-  await page.goto('/');
+  await page.goto('/apartamentos/');
   expect(await theme(page)).toBe('light');
 });
 
@@ -27,7 +27,7 @@ test('the theme is applied before the page paints (no flash)', async ({ page }) 
       }
     }).observe(document, { childList: true, subtree: true });
   });
-  await page.goto('/');
+  await page.goto('/apartamentos/');
   expect(
     await page.evaluate(() => (window as unknown as { themeAtBody: string }).themeAtBody),
   ).toBe('dark');
@@ -35,7 +35,7 @@ test('the theme is applied before the page paints (no flash)', async ({ page }) 
 
 test('the toggle switches the theme and remembers it', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
-  await page.goto('/');
+  await page.goto('/apartamentos/');
   const before = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   await toggle(page).click();
   expect(await theme(page)).toBe('dark');
@@ -44,7 +44,7 @@ test('the toggle switches the theme and remembers it', async ({ page }) => {
     before,
   );
 
-  await page.goto('/en/');
+  await page.goto('/en/apartments/');
   expect(await theme(page)).toBe('dark'); // saved choice wins over the light system setting
   await page.getByRole('button', { name: 'Dark mode' }).click();
   await page.reload();
@@ -54,13 +54,14 @@ test('the toggle switches the theme and remembers it', async ({ page }) => {
 test('without JavaScript the toggle is hidden', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
-  await page.goto('/');
+  await page.goto('/apartamentos/');
   await expect(page.locator('#theme-toggle')).toBeHidden();
   await context.close();
 });
 
 for (const [name, path] of [
-  ['catalog with filters', '/?op=sale&strata=4'],
+  ['home', '/'],
+  ['catalog with filters', '/apartamentos/?op=sale&strata=4'],
   ['listing', '/apartamentos/apartamento-con-balcon-en-laureles-medellin-a1b2/'],
 ] as const) {
   test(`dark ${name} has no WCAG A/AA violations`, async ({ page }) => {
@@ -74,7 +75,7 @@ for (const [name, path] of [
 test('card photos cover their rounded frame (no light edge, even when zoomed)', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/apartamentos/');
   const media = page.getByTestId('listing-card').first().locator('.card-media');
   const frame = await media.evaluate((el) => getComputedStyle(el).overflow);
   expect(frame).toBe('hidden');

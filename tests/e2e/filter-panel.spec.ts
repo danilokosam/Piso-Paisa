@@ -8,9 +8,9 @@ const count = (page: Page) => page.getByTestId('result-count');
 
 test.describe('active filters', () => {
   test('are hidden without filters and list each active filter as a chip', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/apartamentos/');
     await expect(active(page)).toBeHidden();
-    await page.goto('/?op=rent&beds=3&strata=3,4&amenities=pool');
+    await page.goto('/apartamentos/?op=rent&beds=3&strata=3,4&amenities=pool');
     await expect(active(page)).toBeVisible();
     for (const label of ['Arriendo', 'Habitaciones: 3+', 'Estrato 3', 'Estrato 4', 'Piscina']) {
       await expect(chip(page, label)).toBeVisible();
@@ -20,7 +20,7 @@ test.describe('active filters', () => {
   test('removing a chip clears that filter only, and focus moves to the next chip', async ({
     page,
   }) => {
-    await page.goto('/?op=rent&beds=3');
+    await page.goto('/apartamentos/?op=rent&beds=3');
     await expect(count(page)).toHaveText('8 apartamentos');
     await chip(page, 'Arriendo').click();
     await expect(page.getByLabel('Operación')).toHaveValue('any');
@@ -31,7 +31,7 @@ test.describe('active filters', () => {
   });
 
   test('a stratum chip unchecks just that stratum', async ({ page }) => {
-    await page.goto('/?strata=3,4');
+    await page.goto('/apartamentos/?strata=3,4');
     await chip(page, 'Estrato 3').click();
     await expect(page.locator('input[name="strata"][value="3"]')).not.toBeChecked();
     await expect(page.locator('input[name="strata"][value="4"]')).toBeChecked();
@@ -39,7 +39,7 @@ test.describe('active filters', () => {
   });
 
   test('"Limpiar todo" resets every filter', async ({ page }) => {
-    await page.goto('/?op=sale&q=laureles&pmin=100000000&strata=5');
+    await page.goto('/apartamentos/?op=sale&q=laureles&pmin=100000000&strata=5');
     await active(page).getByRole('button', { name: 'Limpiar todo' }).click();
     await expect(active(page)).toBeHidden();
     await expect(count(page)).toHaveText('30 apartamentos');
@@ -48,7 +48,7 @@ test.describe('active filters', () => {
   });
 
   test('chips are in English on the English site', async ({ page }) => {
-    await page.goto('/en/?op=sale&amax=80');
+    await page.goto('/en/apartments/?op=sale&amax=80');
     const region = page.getByRole('region', { name: 'Active filters' });
     await expect(region.getByRole('button', { name: 'Remove filter: For sale' })).toBeVisible();
     await expect(
@@ -64,7 +64,7 @@ test.describe('price and area sliders', () => {
     page.getByRole('slider', { name: `${name}: deslizador del ${which}` });
 
   test('typing still works, with thousands separators', async ({ page }) => {
-    await page.goto('/?op=sale');
+    await page.goto('/apartamentos/?op=sale');
     await priceMin(page).fill('500.000.000');
     await expect(page).toHaveURL(/pmin=500000000/);
     await expect(chip(page, 'Precio: desde $ 500 M')).toBeVisible();
@@ -76,7 +76,7 @@ test.describe('price and area sliders', () => {
   });
 
   test('moving a thumb with the keyboard fills the box and filters', async ({ page }) => {
-    await page.goto('/?op=rent');
+    await page.goto('/apartamentos/?op=rent');
     await expect(count(page)).toHaveText('16 apartamentos');
     const max = thumb(page, 'máximo');
     await max.focus();
@@ -89,7 +89,7 @@ test.describe('price and area sliders', () => {
   });
 
   test('thumbs never cross', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/apartamentos/');
     const min = thumb(page, 'mínimo', 'Área');
     const max = thumb(page, 'máximo', 'Área');
     await max.fill('20');
@@ -98,7 +98,7 @@ test.describe('price and area sliders', () => {
   });
 
   test('the price slider adapts to the operation (rents vs sales)', async ({ page }) => {
-    await page.goto('/?op=rent&pmax=3000000');
+    await page.goto('/apartamentos/?op=rent&pmax=3000000');
     const rentPosition = Number(await thumb(page, 'máximo').inputValue());
     await page.getByLabel('Operación').selectOption('sale');
     // 3 M is below every sale price: the same value sits at the very start of the sale range.
@@ -110,7 +110,7 @@ test.describe('price and area sliders', () => {
   test('without JavaScript the sliders are hidden and the boxes remain', async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
     const page = await context.newPage();
-    await page.goto('/');
+    await page.goto('/apartamentos/');
     await expect(page.getByRole('slider')).toHaveCount(0);
     await expect(priceMin(page)).toBeVisible();
     await context.close();
@@ -119,7 +119,7 @@ test.describe('price and area sliders', () => {
 
 test('custom checkboxes still toggle with the keyboard', async ({ page, browserName }) => {
   test.skip(browserName === 'webkit', 'Safari does not Tab to checkboxes by default');
-  await page.goto('/');
+  await page.goto('/apartamentos/');
   await page.locator('#filters summary').click();
   const pool = page.getByRole('checkbox', { name: 'Piscina' });
   await pool.focus();

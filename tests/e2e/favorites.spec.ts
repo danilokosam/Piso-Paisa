@@ -10,7 +10,7 @@ const headerLink = (page: Page) => page.locator('#favorites-link');
 const count = (page: Page) => page.getByTestId('result-count');
 
 test('saving a card marks it, counts it in the header and survives a reload', async ({ page }) => {
-  await page.goto('/?q=laureles');
+  await page.goto('/apartamentos/?q=laureles');
   const save = saveButton(page, 'Apartamento con balcón en Laureles');
   await expect(save).toHaveAttribute('aria-pressed', 'false');
   await save.click();
@@ -36,7 +36,7 @@ test('the listing page has its own save button, in sync with the catalog', async
     'aria-pressed',
     'true',
   );
-  await page.goto('/?q=laureles');
+  await page.goto('/apartamentos/?q=laureles');
   await expect(saveButton(page, 'Apartamento con balcón en Laureles')).toHaveAttribute(
     'aria-pressed',
     'true',
@@ -57,7 +57,7 @@ test.describe('favourites view', () => {
   });
 
   test('the header link opens the catalog with only the saved listings', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/apartamentos/');
     await headerLink(page).click();
     await expect(page).toHaveURL(/\?fav=1$/);
     await expect(count(page)).toHaveText('2 apartamentos');
@@ -72,7 +72,7 @@ test.describe('favourites view', () => {
   test('unsaving a listing removes it from the view; the last one leaves a hint', async ({
     page,
   }) => {
-    await page.goto('/?fav=1');
+    await page.goto('/apartamentos/?fav=1');
     await expect(cards(page)).toHaveCount(2);
     await saveButton(page, 'Apartamento con balcón en Laureles').click();
     await expect(cards(page)).toHaveCount(1);
@@ -82,7 +82,7 @@ test.describe('favourites view', () => {
   });
 
   test('the switch combines with the other filters', async ({ page }) => {
-    await page.goto('/?op=rent');
+    await page.goto('/apartamentos/?op=rent');
     await page.getByRole('switch', { name: 'Solo mis favoritos' }).check();
     await expect(page).toHaveURL(/op=rent&fav=1/);
     await expect(count(page)).toHaveText('2 apartamentos'); // both saved ones are for rent
@@ -94,8 +94,8 @@ test.describe('favourites view', () => {
 test('another tab sees the change at once', async ({ context }) => {
   const one = await context.newPage();
   const two = await context.newPage();
-  await one.goto('/?q=laureles');
-  await two.goto('/');
+  await one.goto('/apartamentos/?q=laureles');
+  await two.goto('/apartamentos/');
   await saveButton(one, 'Apartamento con balcón en Laureles').click();
   await expect(headerLink(two)).toHaveAttribute('aria-label', 'Favoritos (1)');
 });
@@ -109,7 +109,7 @@ test('broken or stale storage is ignored and cleaned up', async ({ page }) => {
       sessionStorage.setItem('seeded', '1');
     }
   });
-  await page.goto('/');
+  await page.goto('/apartamentos/');
   await expect(headerLink(page)).toHaveAttribute('aria-label', 'Favoritos (0)');
 
   // A listing that is no longer published is dropped from the saved list.
@@ -130,7 +130,7 @@ test('broken or stale storage is ignored and cleaned up', async ({ page }) => {
 });
 
 test('saving and filtering favourites never touch the network', async ({ page }) => {
-  await page.goto('/?q=laureles');
+  await page.goto('/apartamentos/?q=laureles');
   const requests: string[] = [];
   page.on('request', (r) => requests.push(r.url()));
   await saveButton(page, 'Apartamento con balcón en Laureles').click();
@@ -145,7 +145,7 @@ test('saving and filtering favourites never touch the network', async ({ page })
 test('without JavaScript there are no save buttons nor favourites link', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
-  await page.goto('/');
+  await page.goto('/apartamentos/');
   await expect(page.locator('button[data-favorite-id]').first()).toBeHidden();
   await expect(headerLink(page)).toBeHidden();
   await expect(page.getByRole('switch')).toHaveCount(0);

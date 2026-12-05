@@ -4,7 +4,7 @@ const LAURELES = '/apartamentos/apartamento-con-balcon-en-laureles-medellin-a1b2
 
 test.describe('icons (Lucide, inline SVG)', () => {
   test('catalog filters and cards show decorative icons next to their texts', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/apartamentos/');
     const filterIcons = page.locator('#filters svg[aria-hidden="true"]');
     expect(await filterIcons.count()).toBeGreaterThanOrEqual(8);
     const card = page.getByTestId('listing-card').first();
@@ -28,7 +28,7 @@ test.describe('icons (Lucide, inline SVG)', () => {
 
 test.describe('view transitions', () => {
   test('pages opt in to cross-document view transitions', async ({ page, request }) => {
-    await page.goto('/');
+    await page.goto('/apartamentos/');
     const hrefs = await page
       .locator('link[rel="stylesheet"]')
       .evaluateAll((links) => links.map((l) => (l as HTMLLinkElement).href));
@@ -39,7 +39,7 @@ test.describe('view transitions', () => {
   });
 
   test('the card photo block and the listing photo share a transition key', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/apartamentos/');
     const card = page.getByTestId('listing-card').filter({ hasText: 'Laureles' }).first();
     const key = await card.locator('.card-media').getAttribute('data-transition-key');
     expect(key).toBe('apartamento-con-balcon-en-laureles-medellin-a1b2');
@@ -53,7 +53,7 @@ test.describe('view transitions', () => {
     const errors: string[] = [];
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto('/');
+    await page.goto('/apartamentos/');
     await page.getByTestId('listing-card').first().getByRole('link').click();
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await page.goBack();
@@ -66,7 +66,7 @@ test.describe('view transitions', () => {
 
 test.describe('skeletons', () => {
   test('photos and the map sit on a skeleton placeholder while they load', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/apartamentos/');
     await expect(page.getByTestId('listing-card').first().locator('.skeleton')).toHaveCount(1);
     await page.goto(LAURELES);
     expect(await page.locator('main .skeleton img').count()).toBeGreaterThan(0);
@@ -76,7 +76,7 @@ test.describe('skeletons', () => {
   test('the shimmer is disabled for users who prefer reduced motion', async ({ browser }) => {
     const context = await browser.newContext({ reducedMotion: 'reduce' });
     const page = await context.newPage();
-    await page.goto('/');
+    await page.goto('/apartamentos/');
     const animation = await page
       .locator('.skeleton')
       .first()

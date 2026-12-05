@@ -31,7 +31,7 @@ async function openAmenities(page: Page): Promise<void> {
 for (const width of [320, 390, 768, 1024, 1280, 1536]) {
   test(`the filter panel fits at ${width}px wide`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto('/');
+    await page.goto('/apartamentos/');
     await openAmenities(page);
     expect(await overflowingElements(page)).toEqual([]);
     const pageOverflow = await page.evaluate(
@@ -43,13 +43,13 @@ for (const width of [320, 390, 768, 1024, 1280, 1536]) {
 
 test('the English filter panel fits in the desktop sidebar', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 900 });
-  await page.goto('/en/');
+  await page.goto('/en/apartments/');
   await openAmenities(page);
   expect(await overflowingElements(page)).toEqual([]);
 });
 
 test('min/max and room filters keep their full accessible names', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/apartamentos/');
   for (const name of [
     'Precio mínimo (COP)',
     'Precio máximo (COP)',
@@ -64,7 +64,7 @@ test('min/max and room filters keep their full accessible names', async ({ page 
 });
 
 test('the footer separates the year from the site name', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/apartamentos/');
   await expect(page.locator('footer')).toContainText(/© \d{4} Piso-Paisa · /);
 });
 
@@ -84,7 +84,7 @@ test('controls shown by scripts keep their room: the page does not jump on load'
   });
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 }); // scripts run after first paint
-  await page.goto('/');
+  await page.goto('/apartamentos/');
   await expect(page.getByRole('switch', { name: 'Solo mis favoritos' })).toBeVisible();
   await page.waitForTimeout(500);
   const total = await page.evaluate(() =>

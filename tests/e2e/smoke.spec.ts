@@ -8,7 +8,7 @@ test.describe('smoke', () => {
     });
     page.on('pageerror', (err) => errors.push(err.message));
 
-    const response = await page.goto('/');
+    const response = await page.goto('/apartamentos/');
 
     expect(response?.status()).toBe(200);
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');

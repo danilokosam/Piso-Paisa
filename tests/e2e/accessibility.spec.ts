@@ -6,9 +6,11 @@ import { accessibilityViolations } from '../support/axe';
 const LISTING = '/apartamentos/apartamento-con-balcon-en-laureles-medellin-a1b2/';
 
 for (const [name, path] of [
-  ['catalog (es)', '/'],
-  ['catalog (en)', '/en/'],
-  ['catalog, page 2', '/?page=2'],
+  ['home (es)', '/'],
+  ['home (en)', '/en/'],
+  ['catalog (es)', '/apartamentos/'],
+  ['catalog (en)', '/en/apartments/'],
+  ['catalog, page 2', '/apartamentos/?page=2'],
   ['listing (es)', LISTING],
   ['listing (en)', '/en/apartments/apartamento-con-balcon-en-laureles-medellin-a1b2/'],
   ['not found', '/no-existe/'],
@@ -21,7 +23,7 @@ for (const [name, path] of [
 }
 
 test('catalog with open amenities and no results has no violations', async ({ page }) => {
-  await page.goto('/?q=zzzz-no-existe');
+  await page.goto('/apartamentos/?q=zzzz-no-existe');
   await expect(page.locator('#empty-state')).toBeVisible();
   await page.locator('#filters summary').click();
   expect(await accessibilityViolations(page)).toEqual([]);
@@ -37,7 +39,7 @@ test('the open photo viewer has no violations', async ({ page }) => {
 test.describe('keyboard', () => {
   test('a skip link jumps to the content', async ({ page, browserName }) => {
     test.skip(browserName === 'webkit', 'Safari does not Tab to links by default');
-    await page.goto('/');
+    await page.goto('/apartamentos/');
     await page.keyboard.press('Tab');
     const skip = page.getByRole('link', { name: 'Saltar al contenido' });
     await expect(skip).toBeFocused();
@@ -65,7 +67,7 @@ test.describe('keyboard', () => {
 
   test('focus is always visible on interactive elements', async ({ page, browserName }) => {
     test.skip(browserName === 'webkit', 'Safari does not Tab to links by default');
-    await page.goto('/');
+    await page.goto('/apartamentos/');
     for (let i = 0; i < 25; i++) {
       await page.keyboard.press('Tab');
       const visible = await page.evaluate(() => {

@@ -8,7 +8,7 @@ const previous = (page: Page) => pager(page).locator('[data-page-prev]');
 const titles = (page: Page) => cards(page).locator('h2, h3').allTextContents();
 
 test('the first page shows 12 listings and a pager', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/apartamentos/');
   await expect(cards(page)).toHaveCount(12);
   await expect(pager(page)).toBeVisible();
   await expect(previous(page)).toHaveAttribute('aria-disabled', 'true');
@@ -18,7 +18,7 @@ test('the first page shows 12 listings and a pager', async ({ page }) => {
 test('next page shows other listings, updates the URL and moves focus to the results', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/apartamentos/');
   const first = await titles(page);
   await next(page).click();
   await expect(page).toHaveURL(/[?&]page=2/);
@@ -39,25 +39,25 @@ test('next page shows other listings, updates the URL and moves focus to the res
 });
 
 test('a shared page URL opens on that page; out-of-range pages are clamped', async ({ page }) => {
-  await page.goto('/?op=rent&page=2');
+  await page.goto('/apartamentos/?op=rent&page=2');
   await expect(cards(page)).toHaveCount(4); // 16 for rent → 12 + 4
-  await page.goto('/?page=99');
+  await page.goto('/apartamentos/?page=99');
   await expect(cards(page)).toHaveCount(6);
   await expect(page).toHaveURL(/[?&]page=3$/);
-  await page.goto('/?page=-1');
+  await page.goto('/apartamentos/?page=-1');
   await expect(cards(page)).toHaveCount(12);
   await expect(page).toHaveURL(/\/$/);
 });
 
 test('changing a filter goes back to page 1', async ({ page }) => {
-  await page.goto('/?page=2');
+  await page.goto('/apartamentos/?page=2');
   await page.getByLabel('Operación').selectOption('sale');
   await expect(page).not.toHaveURL(/page=/);
   await expect(cards(page)).toHaveCount(12);
 });
 
 test('no pager when everything fits in one page', async ({ page }) => {
-  await page.goto('/?op=sale&city=medellin');
+  await page.goto('/apartamentos/?op=sale&city=medellin');
   await expect(cards(page)).toHaveCount(3);
   await expect(pager(page)).toBeHidden();
 });
@@ -65,24 +65,24 @@ test('no pager when everything fits in one page', async ({ page }) => {
 test('without JavaScript every listing is listed and there is no pager', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
-  await page.goto('/');
+  await page.goto('/apartamentos/');
   await expect(cards(page)).toHaveCount(30);
   await expect(pager(page)).toBeHidden();
   await context.close();
 });
 
 test('uses the page language', async ({ page }) => {
-  await page.goto('/en/');
+  await page.goto('/en/apartments/');
   const nav = page.getByRole('navigation', { name: 'Result pages' });
   await nav.getByRole('link', { name: 'Next' }).click();
-  await expect(page).toHaveURL(/\/en\/\?page=2/);
+  await expect(page).toHaveURL(/\/en\/apartments\/\?page=2/);
 });
 
 test.describe('responsive pager', () => {
   for (const width of [320, 375, 640, 768, 1024, 1440]) {
     test(`fits and stays tappable at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto('/?page=2');
+      await page.goto('/apartamentos/?page=2');
       const nav = pager(page);
       await nav.scrollIntoViewIfNeeded();
       const box = await nav.boundingBox();

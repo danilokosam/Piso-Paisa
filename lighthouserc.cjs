@@ -13,6 +13,7 @@ module.exports = {
       startServerReadyTimeout: 120000,
       url: [
         'http://localhost:4329/',
+        'http://localhost:4329/apartamentos/',
         `http://localhost:4329${LISTING}`,
         'http://localhost:4329/en/',
       ],
