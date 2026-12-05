@@ -1,4 +1,5 @@
 import { type APIRequestContext, expect, test } from '@playwright/test';
+import { chooseOperation, closeFilters } from '../support/filters';
 
 /**
  * Every page the site serves is covered by the security headers, and its HTML stays compatible
@@ -84,7 +85,8 @@ test('browsing the site triggers no CSP violation (not even caught ones)', async
     });
   });
   await page.goto('/apartamentos/?beds=1');
-  await page.getByLabel('Operación').selectOption('sale');
+  await chooseOperation(page, 'Venta');
+  await closeFilters(page);
   await page
     .locator('[data-testid="listing-card"]:not([hidden])')
     .first()

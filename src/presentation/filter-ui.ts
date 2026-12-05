@@ -183,6 +183,62 @@ export function activeFilterChips(filters: SearchFilters, text: ChipText): Filte
   return chips;
 }
 
+/** The collapsible sections of the filter panel (the operation sits above them). */
+export type FilterSection = 'where' | 'price' | 'space' | 'strata' | 'amenities';
+
+export interface SummaryText extends ChipText {
+  /** "{count} seleccionadas": amenities when there are too many to name. */
+  selected: string;
+}
+
+/**
+ * What each closed section shows next to its title, like "Medellín" or "2+ habitaciones".
+ * A section without an active filter is left out: the page shows its own "any" text.
+ */
+export function sectionSummaries(
+  filters: SearchFilters,
+  text: SummaryText,
+): Partial<Record<FilterSection, string>> {
+  const out: Partial<Record<FilterSection, string>> = {};
+  const decimal = new Intl.NumberFormat(text.locale === 'es' ? 'es-CO' : 'en-US', {
+    maximumFractionDigits: 2,
+  });
+
+  const place = filters.municipalityId
+    ? text.municipality(filters.municipalityId)
+    : filters.subregionId && text.subregion(filters.subregionId);
+  const where = [filters.query && `“${filters.query}”`, place].filter(Boolean);
+  if (where.length > 0) out.where = where.join(' · ');
+
+  if (filters.priceMin !== undefined || filters.priceMax !== undefined) {
+    out.price = rangeLabel(
+      filters.priceMin,
+      filters.priceMax,
+      (v) => formatCompactCop(v, text.locale),
+      text,
+    );
+  }
+
+  const lower = (word: string) => word.toLocaleLowerCase(text.locale);
+  const space = [
+    filters.bedroomsMin !== undefined && `${filters.bedroomsMin}+ ${lower(text.bedrooms)}`,
+    filters.bathroomsMin !== undefined && `${filters.bathroomsMin}+ ${lower(text.bathrooms)}`,
+    filters.parkingMin !== undefined && `${filters.parkingMin}+ ${lower(text.parking)}`,
+    (filters.areaMin !== undefined || filters.areaMax !== undefined) &&
+      rangeLabel(filters.areaMin, filters.areaMax, (v) => decimal.format(v), text, ' m²'),
+  ].filter(Boolean);
+  if (space.length > 0) out.space = space.join(' · ');
+
+  if (filters.strata.length > 0) out.strata = filters.strata.join(', ');
+  if (filters.amenities.length > 0) {
+    out.amenities =
+      filters.amenities.length <= 2
+        ? filters.amenities.map((a) => text.amenity(a)).join(', ')
+        : text.selected.replace('{count}', String(filters.amenities.length));
+  }
+  return out;
+}
+
 const GROUPED: Record<Locale, Intl.NumberFormat> = {
   es: new Intl.NumberFormat('es-CO', { maximumFractionDigits: 0, useGrouping: 'always' }),
   en: new Intl.NumberFormat('en-US', { maximumFractionDigits: 0, useGrouping: 'always' }),

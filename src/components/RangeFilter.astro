@@ -15,9 +15,20 @@ interface Props {
   maxName: string;
   minLabel: string;
   maxLabel: string;
+  /** Legend for screen readers only, when a section around it already shows the same title. */
+  hideLegend?: boolean;
 }
 
-const { locale, kind, legend, minName, maxName, minLabel, maxLabel } = Astro.props;
+const {
+  locale,
+  kind,
+  legend,
+  minName,
+  maxName,
+  minLabel,
+  maxLabel,
+  hideLegend = false,
+} = Astro.props;
 const dict = t(locale);
 const box =
   'block min-w-0 rounded-lg border border-line bg-surface px-3 py-1.5 focus-within:border-brand-600 focus-within:ring-2 focus-within:ring-brand-500/30';
@@ -32,7 +43,7 @@ const name = kind === 'price' ? dict.filters.chipPrice : dict.filters.chipArea;
 ---
 
 <fieldset data-range-filter={kind}>
-  <legend class="mb-2 flex w-full items-center gap-1.5 font-medium">
+  <legend class={hideLegend ? 'sr-only' : 'mb-2 flex w-full items-center gap-1.5 font-medium'}>
     <slot name="icon" />
     {legend}
   </legend>

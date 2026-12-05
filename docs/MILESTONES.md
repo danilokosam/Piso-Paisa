@@ -187,6 +187,10 @@ Notes:
 - [x] Marquees loop without a visible restart on any screen up to 2600px wide
 - [x] Link previews: a brand card per language in `public/og/`; listings share a 1200×630 JPEG
       of their cover. Regenerate the card with `scripts/og-images.config.ts` (see the script)
+- [x] Catalog filters in sections (Airbnb-like): operation pills always visible; collapsible
+      Where / Price / Space / Stratum / Amenities, each showing what is chosen; sort next to the
+      results; on phones and tablets a "Filtros" button with a badge opens a full-screen sheet
+      ("Ver N apartamentos"). Works without JavaScript (plain form on the page)
 - [ ] Owner to review the home page texts (about us) and, before launch, choose a hero photo
       policy (today: the cover of the first featured listing)
 

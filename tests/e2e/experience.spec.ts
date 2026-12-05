@@ -10,7 +10,7 @@ test.describe('icons (Lucide, inline SVG)', () => {
     const card = page.getByTestId('listing-card').first();
     expect(await card.locator('svg[aria-hidden="true"]').count()).toBeGreaterThanOrEqual(3);
     // Icons never replace the text: labels keep their accessible names.
-    await expect(page.getByLabel('Operación')).toBeVisible();
+    await expect(page.locator('#filters legend', { hasText: 'Operación' })).toBeAttached();
   });
 
   test('every amenity and characteristic on a listing has an icon', async ({ page }) => {

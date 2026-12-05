@@ -3,7 +3,8 @@ import type { CatalogItem } from '../domain/search/catalog-item';
 import type { OperationFilter, SearchFilters } from '../domain/search/search';
 import {
   activeFilterChips,
-  type ChipText,
+  sectionSummaries,
+  type SummaryText,
   formatCompactCop,
   groupDigits,
   linearScale,
@@ -19,13 +20,13 @@ import {
  * the boxes, chips clear form fields, and the catalog re-renders from the form.
  */
 
-interface FilterText extends Omit<ChipText, 'subregion' | 'municipality' | 'amenity'> {
+interface FilterText extends Omit<SummaryText, 'subregion' | 'municipality' | 'amenity'> {
   subregions: Record<string, string>;
   municipalities: Record<string, string>;
   amenities: Record<string, string>;
 }
 
-function readText(): ChipText | undefined {
+function readText(): SummaryText | undefined {
   const raw = document.getElementById('filter-text')?.textContent;
   if (!raw) return undefined;
   const text = JSON.parse(raw) as FilterText;
@@ -48,8 +49,9 @@ interface RangeControl {
 }
 
 export interface FilterPanel {
-  /** Reflects the filters just rendered: slider positions and chips. */
-  update(filters: SearchFilters): void;
+  /** Reflects the filters just rendered: sliders, chips, section summaries. Returns the
+   *  number of active filters. */
+  update(filters: SearchFilters): number;
 }
 
 export function initFilterPanel(
@@ -158,6 +160,8 @@ export function initFilterPanel(
       if (element.name !== name) continue;
       if (element instanceof HTMLInputElement && element.type === 'checkbox') {
         if (value === undefined || element.value === value) element.checked = false;
+      } else if (element instanceof HTMLInputElement && element.type === 'radio') {
+        element.checked = element.defaultChecked; // back to "Todas" / "Todos"
       } else if (element instanceof HTMLSelectElement) {
         element.selectedIndex = 0;
       } else {
@@ -170,7 +174,15 @@ export function initFilterPanel(
     const chips = list?.querySelectorAll<HTMLButtonElement>('button') ?? [];
     const next = chips[Math.min(index, chips.length - 1)];
     if (next) next.focus();
-    else if (searchBox instanceof HTMLInputElement) searchBox.focus();
+    else focusStart();
+  };
+
+  /** Where focus goes after clearing: the search box, or the filters button when the panel
+   *  is folded away (phones). */
+  const focusStart = () => {
+    if (searchBox instanceof HTMLInputElement && searchBox.getClientRects().length > 0)
+      searchBox.focus();
+    else document.getElementById('open-filters')?.focus();
   };
 
   list?.addEventListener('click', (event) => {
@@ -189,11 +201,24 @@ export function initFilterPanel(
   clearAll?.addEventListener('click', () => {
     form.reset();
     rerender();
-    if (searchBox instanceof HTMLInputElement) searchBox.focus();
+    focusStart();
   });
 
-  function renderChips(filters: SearchFilters) {
-    if (!section || !list || !text) return;
+  const summaries = Array.from(form.querySelectorAll<HTMLElement>('details[data-section]'));
+  function renderSummaries(filters: SearchFilters) {
+    if (!text) return;
+    const values = sectionSummaries(filters, text);
+    for (const section of summaries) {
+      const target = section.querySelector<HTMLElement>('[data-summary]');
+      if (!target) continue;
+      const value = values[section.dataset['section'] as keyof typeof values];
+      target.textContent = value ?? target.dataset['any'] ?? '';
+      target.toggleAttribute('data-active', value !== undefined);
+    }
+  }
+
+  function renderChips(filters: SearchFilters): number {
+    if (!section || !list || !text) return 0;
     const chips = activeFilterChips(filters, text);
     section.hidden = chips.length === 0;
     const template = list.dataset['removeLabel'] ?? '{label}';
@@ -220,6 +245,7 @@ export function initFilterPanel(
         return li;
       }),
     );
+    return chips.length;
   }
 
   return {
@@ -232,7 +258,8 @@ export function initFilterPanel(
           syncRange(range, filters.areaMin, filters.areaMax);
         }
       }
-      renderChips(filters);
+      renderSummaries(filters);
+      return renderChips(filters);
     },
   };
 }

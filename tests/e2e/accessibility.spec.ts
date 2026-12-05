@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { filterSection } from '../support/filters';
 import { accessibilityViolations } from '../support/axe';
 
 /** Automated WCAG 2.1 AA checks (axe) on every kind of public page and state. */
@@ -25,7 +26,7 @@ for (const [name, path] of [
 test('catalog with open amenities and no results has no violations', async ({ page }) => {
   await page.goto('/apartamentos/?q=zzzz-no-existe');
   await expect(page.locator('#empty-state')).toBeVisible();
-  await page.locator('#filters summary').click();
+  await filterSection(page, 'amenities'); // on phones: inside the open filters sheet
   expect(await accessibilityViolations(page)).toEqual([]);
 });
 
