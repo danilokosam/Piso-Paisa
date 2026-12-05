@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import '../styles/admin.css';
 import Building from '@lucide/astro/icons/building';
 import LogOut from '@lucide/astro/icons/log-out';
 import { adminText } from '../i18n/admin';
@@ -28,7 +29,7 @@ const { title } = Astro.props;
           Piso-Paisa · {adminText.title}
         </a>
         <div id="session" hidden class="flex items-center gap-3 text-sm">
-          <span id="session-email"></span>
+          <span id="session-email" class="max-sm:sr-only"></span>
           <button
             id="sign-out"
             type="button"

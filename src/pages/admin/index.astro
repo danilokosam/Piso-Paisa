@@ -3,6 +3,7 @@ import Check from '@lucide/astro/icons/check';
 import CloudUpload from '@lucide/astro/icons/cloud-upload';
 import ExternalLink from '@lucide/astro/icons/external-link';
 import LogIn from '@lucide/astro/icons/log-in';
+import MapPin from '@lucide/astro/icons/map-pin';
 import Pencil from '@lucide/astro/icons/pencil';
 import Plus from '@lucide/astro/icons/plus';
 import Trash from '@lucide/astro/icons/trash';
@@ -14,6 +15,9 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 const text = adminText;
 const statusLabels = t('es').status;
 const input = 'mt-1 w-full rounded border border-line bg-surface px-3 py-2';
+/** Row buttons: same height, room around the icon and the label. */
+const rowButton =
+  'inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500';
 ---
 
 <AdminLayout title={text.list.heading}>
@@ -58,13 +62,18 @@ const input = 'mt-1 w-full rounded border border-line bg-surface px-3 py-2';
   <section id="dashboard" hidden>
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
       <h1 class="text-2xl font-bold">{text.list.heading}</h1>
-      <a
-        href="/admin/apartamento/"
-        class="flex items-center gap-2 rounded bg-brand-600 px-4 py-2 font-semibold text-white"
-      >
-        <Plus class="size-4" />
-        {text.list.create}
-      </a>
+      <span class="tip">
+        <a
+          href="/admin/apartamento/"
+          class="flex items-center gap-2 rounded-lg bg-brand-600 px-4 py-2 font-semibold text-white hover:bg-brand-700"
+        >
+          <Plus class="size-4" />
+          {text.list.create}
+        </a>
+        <span role="tooltip" class="tip-text">
+          {text.tips.create}
+        </span>
+      </span>
     </div>
     <!-- BR-85: tells the owner whether the public site already shows their changes. -->
     <div
@@ -75,16 +84,21 @@ const input = 'mt-1 w-full rounded border border-line bg-surface px-3 py-2';
       class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3 text-sm data-[tone=info]:border-sky-200 data-[tone=info]:bg-sky-50 data-[tone=info]:text-sky-900 data-[tone=success]:border-green-200 data-[tone=success]:bg-green-50 data-[tone=success]:text-green-900 data-[tone=warning]:border-amber-300 data-[tone=warning]:bg-amber-50 data-[tone=warning]:text-amber-950"
     >
       <p id="publish-text"></p>
-      <button
-        id="publish-now"
-        type="button"
-        hidden
-        data-busy-text={text.publish.publishingNow}
-        class="inline-flex items-center gap-2 rounded bg-amber-700 px-3 py-1.5 font-semibold text-white hover:bg-amber-800 disabled:opacity-60"
-      >
-        <CloudUpload class="size-4" />
-        <span data-label>{text.publish.publishNow}</span>
-      </button>
+      <span class="tip tip-end">
+        <button
+          id="publish-now"
+          type="button"
+          hidden
+          data-busy-text={text.publish.publishingNow}
+          class="inline-flex items-center gap-2 rounded-lg bg-amber-700 px-3 py-1.5 font-semibold text-white hover:bg-amber-800 disabled:opacity-60"
+        >
+          <CloudUpload class="size-4" />
+          <span data-label>{text.publish.publishNow}</span>
+        </button>
+        <span role="tooltip" class="tip-text">
+          {text.tips.publishNow}
+        </span>
+      </span>
     </div>
     <div
       id="list-loading"
@@ -125,64 +139,124 @@ const input = 'mt-1 w-full rounded border border-line bg-surface px-3 py-2';
     <p id="list-empty" hidden class="rounded bg-surface p-6 text-center shadow-sm">
       {text.list.empty}
     </p>
-    <div class="overflow-x-auto rounded-lg bg-surface shadow-sm">
-      <table id="list-table" hidden class="w-full text-left text-sm">
-        <thead class="bg-subtle text-muted">
-          <tr>
-            <th class="p-3">{text.list.columns.title}</th>
-            <th class="p-3">{text.list.columns.location}</th>
-            <th class="p-3">{text.list.columns.price}</th>
-            <th class="p-3">{text.list.columns.status}</th>
-            <th class="p-3">{text.list.columns.actions}</th>
+    <!-- Table on wide screens; one card per apartment on phones. No overflow clipping on wide
+         screens, so the tooltips can rise above the rows. -->
+    <div class="rounded-xl bg-surface shadow-sm ring-1 ring-line-soft">
+      <table id="list-table" hidden class="w-full text-left text-sm max-md:block">
+        <thead class="text-xs tracking-wide text-muted uppercase max-md:sr-only">
+          <tr class="border-b border-line-soft">
+            <th scope="col" class="px-5 py-3 font-semibold">
+              {text.list.columns.apartment}
+            </th>
+            <th scope="col" class="px-5 py-3 font-semibold">
+              {text.list.columns.price}
+            </th>
+            <th scope="col" class="px-5 py-3 font-semibold">
+              {text.list.columns.status}
+            </th>
+            <th scope="col" class="px-5 py-3 font-semibold">
+              {text.list.columns.changeStatus}
+            </th>
+            <th scope="col" class="px-5 py-3 text-right font-semibold">
+              {text.list.columns.actions}
+            </th>
           </tr>
         </thead>
-        <tbody id="list-rows"></tbody>
+        <tbody id="list-rows" class="max-md:block max-md:divide-y max-md:divide-line-soft"></tbody>
       </table>
     </div>
   </section>
 
   <template id="row-template">
-    <tr class="border-t border-line-soft align-top">
-      <td class="p-3 font-medium" data-field="title"></td>
-      <td class="p-3" data-field="location"></td>
-      <td class="p-3 whitespace-nowrap" data-field="price"></td>
-      <td class="p-3" data-field="status"></td>
-      <td class="p-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <a data-action="edit" class="inline-flex items-center gap-1 text-accent underline">
-            <Pencil class="size-4" />
-            {text.list.edit}
-          </a>
-          <a
-            data-action="view"
-            class="inline-flex items-center gap-1 text-accent underline"
-            target="_blank"
-            rel="noopener"
-          >
-            <ExternalLink class="size-4" />
-            {text.list.view}
-          </a>
-          <select data-action="status-select" class="rounded border border-line px-2 py-1">
-            {APARTMENT_STATUSES.map((s) => (
-              <option value={s}>{statusLabels[s]}</option>
-            ))}
-          </select>
-          <button
-            type="button"
-            data-action="status-apply"
-            class="inline-flex items-center gap-1 rounded border border-line px-2 py-1"
-          >
-            <Check class="size-4" />
-            {text.list.apply}
-          </button>
-          <button
-            type="button"
-            data-action="delete"
-            class="inline-flex items-center gap-1 rounded bg-red-600 px-2 py-1 text-white"
-          >
-            <Trash class="size-4" />
-            {text.list.delete}
-          </button>
+    <tr class="border-t border-line-soft first:border-t-0 hover:bg-subtle/60 max-md:grid max-md:gap-3 max-md:p-4">
+      <td class="px-5 py-4 max-md:p-0">
+        <p class="font-semibold text-ink" data-field="title"></p>
+        <p class="mt-1 flex items-center gap-1 text-xs text-muted">
+          <MapPin class="size-3.5 shrink-0" />
+          <span data-field="location"></span>
+        </p>
+      </td>
+      <td class="px-5 py-4 whitespace-nowrap tabular-nums max-md:p-0" data-field="price"></td>
+      <td class="px-5 py-4 max-md:p-0">
+        <span
+          data-field="status"
+          class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold whitespace-nowrap data-[status=available]:bg-green-100 data-[status=available]:text-green-900 data-[status=draft]:bg-slate-200 data-[status=draft]:text-slate-800 data-[status=rented]:bg-brand-100 data-[status=rented]:text-brand-900 data-[status=reserved]:bg-amber-100 data-[status=reserved]:text-amber-950 data-[status=sold]:bg-brand-100 data-[status=sold]:text-brand-900"
+        ></span>
+      </td>
+      <td class="px-5 py-4 max-md:p-0">
+        <div class="flex items-center gap-2">
+          <span class="tip">
+            <select
+              data-action="status-select"
+              class="min-h-9 rounded-lg border border-line bg-surface px-2 text-sm"
+            >
+              {APARTMENT_STATUSES.map((s) => (
+                <option value={s}>{statusLabels[s]}</option>
+              ))}
+            </select>
+            <span role="tooltip" class="tip-text">
+              {text.tips.status}
+            </span>
+          </span>
+          <span class="tip">
+            <button
+              type="button"
+              data-action="status-apply"
+              class:list={[rowButton, 'border-line hover:bg-subtle']}
+            >
+              <Check class="size-4" />
+              {text.list.apply}
+            </button>
+            <span role="tooltip" class="tip-text">
+              {text.tips.apply}
+            </span>
+          </span>
+        </div>
+      </td>
+      <td class="px-5 py-4 max-md:p-0">
+        <div class="flex items-center justify-end gap-2 max-md:justify-start">
+          <span class="tip">
+            <a
+              data-action="edit"
+              class:list={[rowButton, 'border-line text-accent hover:bg-subtle']}
+            >
+              <Pencil class="size-4" />
+              {text.list.edit}
+            </a>
+            <span role="tooltip" class="tip-text">
+              {text.tips.edit}
+            </span>
+          </span>
+          <span class="tip" data-tip-host="view">
+            <a
+              data-action="view"
+              class:list={[rowButton, 'border-line text-accent hover:bg-subtle']}
+              target="_blank"
+              rel="noopener"
+            >
+              <ExternalLink class="size-4" />
+              {text.list.view}
+            </a>
+            <span role="tooltip" class="tip-text">
+              {text.tips.view}
+            </span>
+          </span>
+          <span class="tip tip-end">
+            <button
+              type="button"
+              data-action="delete"
+              class:list={[
+                rowButton,
+                'border-red-200 text-red-700 hover:bg-red-50 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950',
+              ]}
+            >
+              <Trash class="size-4" />
+              {text.list.delete}
+            </button>
+            <span role="tooltip" class="tip-text">
+              {text.tips.delete}
+            </span>
+          </span>
         </div>
       </td>
     </tr>

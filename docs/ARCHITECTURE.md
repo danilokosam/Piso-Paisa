@@ -12,32 +12,18 @@
 
 ## 2. Style: Hexagonal (Ports & Adapters)
 
-```
-                ┌──────────────────────────────────────────────┐
-                │                    UI                         │
-                │  Astro pages · catalog filter script · admin  │
-                └───────────────────────┬──────────────────────┘
-                                        │ calls
-                ┌───────────────────────▼──────────────────────┐
-                │              APPLICATION (use cases)          │
-                │  ListPublicApartments · SaveApartment ·       │
-                │  DeleteApartment · ChangeStatus · ...          │
-                └───────┬─────────────────────────────┬────────┘
-                        │ uses                        │ depends on interfaces
-                ┌───────▼────────┐          ┌─────────▼─────────────────┐
-                │    DOMAIN      │          │          PORTS             │
-                │ entities, Zod  │          │ ApartmentRepository        │
-                │ schemas, rules,│          │ ImageStorage               │
-                │ filter engine  │          │ ImageCompressor            │
-                └────────────────┘          │ SiteRebuildTrigger         │
-                                            │ AuthGateway                │
-                                            └─────────▲─────────────────┘
-                                                      │ implemented by
-                ┌─────────────────────────────────────┴────────────────┐
-                │                     ADAPTERS                          │
-                │ Supabase* · InMemory* (tests/fixtures) · CanvasWebp*  │
-                │ EdgeFunctionRebuildTrigger · NoopRebuildTrigger       │
-                └───────────────────────────────────────────────────────┘
+```mermaid
+flowchart TB
+  ui["<b>UI</b><br/>Astro pages · catalog filter script · admin"]
+  app["<b>APPLICATION (use cases)</b><br/>ListPublicApartments · SaveApartment ·<br/>DeleteApartment · ChangeStatus · …"]
+  domain["<b>DOMAIN</b><br/>entities, Zod schemas,<br/>rules, filter engine"]
+  ports["<b>PORTS</b> (interfaces)<br/>ApartmentRepository · ImageStorage ·<br/>ImageCompressor · SiteRebuildTrigger · AuthGateway"]
+  adapters["<b>ADAPTERS</b><br/>Supabase* · InMemory* (tests/fixtures) · CanvasWebp* ·<br/>EdgeFunctionRebuildTrigger · NoopRebuildTrigger"]
+
+  ui -- calls --> app
+  app -- uses --> domain
+  app -- "depends on interfaces" --> ports
+  adapters -. implements .-> ports
 ```
 
 **Dependency rule:** arrows point inwards. `domain/` imports nothing from the project except
@@ -115,9 +101,13 @@ so builds and tests don't need network access.
 
 ### 4.3 Admin (write path)
 
-```
-Admin form ─▶ Zod validate ─▶ ImageCompressor (WebP ≤200 KB) ─▶ ImageStorage.upload
-          ─▶ ApartmentRepository.save ─▶ SiteRebuildTrigger.request()  (once per save)
+```mermaid
+flowchart LR
+  form[Admin form] --> zod[Zod validate]
+  zod --> comp["ImageCompressor<br/>(WebP ≤ 200 KB)"]
+  comp --> up[ImageStorage.upload]
+  up --> save[ApartmentRepository.save]
+  save --> rebuild["SiteRebuildTrigger.request()<br/>(once per save)"]
 ```
 
 - Runs entirely in the browser with the logged-in user's Supabase session.
