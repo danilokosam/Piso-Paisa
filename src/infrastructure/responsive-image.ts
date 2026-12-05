@@ -1,5 +1,6 @@
 import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
+import { FIXTURE_PHOTO_ALIASES } from '../adapters/in-memory/fixtures';
 import type { ApartmentImage } from '../domain/apartment/schema';
 import { responsiveWidths } from '../domain/image/image-rules';
 import type { Env } from './env';
@@ -29,7 +30,8 @@ const FALLBACK_WIDTH = 1200;
 export function createImageResolver(env: Env, publicUrl: (path: string) => string) {
   const sourceOf = (image: ApartmentImage): ImageMetadata | string => {
     if (env.dataSource === 'fixtures') {
-      const local = FIXTURE_PHOTOS[`../assets/fixtures/images/${image.path}`];
+      const file = FIXTURE_PHOTO_ALIASES.get(image.path) ?? image.path;
+      const local = FIXTURE_PHOTOS[`../assets/fixtures/images/${file}`];
       if (!local) throw new Error(`Missing fixture photo: ${image.path}`);
       return local;
     }

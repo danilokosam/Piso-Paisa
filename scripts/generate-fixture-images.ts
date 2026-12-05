@@ -6,13 +6,14 @@
 import { mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import sharp from 'sharp';
-import { FIXTURE_APARTMENTS } from '../src/adapters/in-memory/fixtures';
+import { FIXTURE_APARTMENTS, FIXTURE_PHOTO_ALIASES } from '../src/adapters/in-memory/fixtures';
 
 const OUT = join(import.meta.dirname, '..', 'src', 'assets', 'fixtures', 'images');
 const PALETTE = ['#0f766e', '#1d4ed8', '#b45309', '#7c3aed', '#be123c', '#15803d', '#0369a1'];
 
 for (const [index, apartment] of FIXTURE_APARTMENTS.entries()) {
   for (const [n, image] of apartment.images.entries()) {
+    if (FIXTURE_PHOTO_ALIASES.has(image.path)) continue; // demo extras reuse existing photos
     const color = PALETTE[(index + n) % PALETTE.length];
     const label = `${apartment.neighborhood} · ${n + 1}/${apartment.images.length}`
       .replace(/&/g, '&amp;')

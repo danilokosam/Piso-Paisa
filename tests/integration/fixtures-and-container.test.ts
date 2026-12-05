@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { FIXTURE_APARTMENTS } from '../../src/adapters/in-memory/fixtures';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { FIXTURE_APARTMENTS, FIXTURE_PHOTO_ALIASES } from '../../src/adapters/in-memory/fixtures';
 import { InMemoryApartmentRepository } from '../../src/adapters/in-memory/in-memory-apartment-repository';
 import { InMemoryImageStorage } from '../../src/adapters/in-memory/in-memory-image-storage';
 import { SupabaseApartmentRepository } from '../../src/adapters/supabase/supabase-apartment-repository';
@@ -30,6 +32,23 @@ describe('fixture dataset', () => {
       publicOnes.map((a) => findMunicipality(a.municipalityId)?.subregionId),
     );
     expect(subregions.size).toBeGreaterThanOrEqual(3);
+  });
+
+  it('has enough public listings to show pagination (BR-77)', () => {
+    expect(
+      FIXTURE_APARTMENTS.filter((a) => isPublicStatus(a.status)).length,
+    ).toBeGreaterThanOrEqual(30);
+  });
+
+  it('every photo exists on disk, directly or through an alias', () => {
+    const dir = join(import.meta.dirname, '../../src/assets/fixtures/images');
+    for (const apartment of FIXTURE_APARTMENTS) {
+      for (const image of apartment.images) {
+        const file = FIXTURE_PHOTO_ALIASES.get(image.path) ?? image.path;
+        expect(existsSync(join(dir, file)), `${apartment.slug}: ${file}`).toBe(true);
+        expect(FIXTURE_PHOTO_ALIASES.has(file), 'aliases point at real files').toBe(false);
+      }
+    }
   });
 
   it('uses unique ids and slugs', () => {
