@@ -183,6 +183,10 @@ Notes:
 - [x] Home page motion, CSS only (scroll-driven animations, static fallback): hero entrance,
       reveals, stacked "why" cards, photo marquee, pinned steps, two-row reviews marquee
 - [x] Sample reviews shown only in demo builds (`src/content/testimonials.ts`)
+- [x] Favourites use a heart, with a pop (and a burst when saving); none with reduced motion
+- [x] Marquees loop without a visible restart on any screen up to 2600px wide
+- [x] Link previews: a brand card per language in `public/og/`; listings share a 1200×630 JPEG
+      of their cover. Regenerate the card with `scripts/og-images.config.ts` (see the script)
 - [ ] Owner to review the home page texts (about us) and, before launch, choose a hero photo
       policy (today: the cover of the first featured listing)
 
