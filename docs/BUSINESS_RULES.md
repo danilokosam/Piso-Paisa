@@ -117,6 +117,7 @@ Any transition not drawn above is refused (e.g. `draft → sold`, `sold → rent
 | BR-76 | Filtering must feel instant: under 50 ms for 500 listings on a mid-range phone.                                                                                                                                                                                                                                   |
 | BR-77 | The catalog shows **12 listings per page**. The page is part of the URL (`?page=2`), any filter change goes back to page 1, and an invalid or out-of-range page shows the nearest valid one. Without JavaScript all listings are listed.                                                                          |
 | BR-78 | Visitors can **save listings as favourites** without an account. The list of listing ids lives only in their browser (`localStorage`), is never sent to the server, and is validated when read. The catalog can show only favourites (`?fav=1`); ids of listings that are no longer public are dropped.           |
+| BR-79 | The **home page** shows up to 4 featured listings: with a photo before without, available before reserved, then newest first. It links to the full catalog (`/apartamentos/`).                                                                                                                                    |
 
 ## 5. Administration
 

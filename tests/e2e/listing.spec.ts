@@ -6,7 +6,7 @@ const ZUNIGA_EN = '/en/apartments/apartaestudio-amoblado-en-zuniga-envigado-e5f6
 
 test.describe('listing detail page', () => {
   test('opens from the catalog and shows the listing', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/apartamentos/');
     await page
       .getByRole('link', { name: /Apartamento con balcón en Laureles/ })
       .first()

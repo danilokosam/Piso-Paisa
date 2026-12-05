@@ -83,7 +83,7 @@ test('browsing the site triggers no CSP violation (not even caught ones)', async
       );
     });
   });
-  await page.goto('/?beds=1');
+  await page.goto('/apartamentos/?beds=1');
   await page.getByLabel('Operación').selectOption('sale');
   await page
     .locator('[data-testid="listing-card"]:not([hidden])')
@@ -93,7 +93,7 @@ test('browsing the site triggers no CSP violation (not even caught ones)', async
   await page.getByTestId('gallery-main').click();
   await expect(page.locator('.pswp')).toBeFocused();
   await page.keyboard.press('Escape');
-  await page.goto('/en/?q=laureles');
+  await page.goto('/en/apartments/?q=laureles');
   await page.goto('/admin/');
   await page.waitForTimeout(300);
   expect(violations).toEqual([]);

@@ -133,7 +133,7 @@ test.describe('photo viewer (zoom)', () => {
   test('a listing with one photo has no thumbnails but still opens the viewer', async ({
     page,
   }) => {
-    await page.goto('/');
+    await page.goto('/apartamentos/');
     const href = await page.evaluate(async () => {
       for (const a of document.querySelectorAll<HTMLAnchorElement>(
         '[data-testid="listing-card"] a',

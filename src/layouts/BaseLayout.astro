@@ -8,7 +8,7 @@ import Languages from '@lucide/astro/icons/languages';
 import Moon from '@lucide/astro/icons/moon';
 import Sun from '@lucide/astro/icons/sun';
 import type { Locale } from '../domain/shared/locale';
-import { alternatePaths, catalogPath, type PageRef } from '../i18n/routes';
+import { alternatePaths, catalogPath, homePath, type PageRef } from '../i18n/routes';
 import { t } from '../i18n/translate';
 
 interface Props {
@@ -21,19 +21,33 @@ interface Props {
   ogImage?: string | undefined;
   /** Use the whole window width (catalog grid) instead of the reading-width column. */
   wide?: boolean;
+  /**
+   * Home page: the header floats over the full-bleed hero photo and the page sections draw
+   * their own width and spacing.
+   */
+  home?: boolean;
 }
 
-const { locale, title, description, page, ogImage, wide = false } = Astro.props;
+const { locale, title, description, page, ogImage, wide = false, home = false } = Astro.props;
 /** Shared by header, main and footer so their edges line up. */
-const container = wide
-  ? 'mx-auto w-full max-w-[120rem] px-4 sm:px-6 lg:px-8'
-  : 'mx-auto w-full max-w-6xl px-4';
+const container =
+  wide || home
+    ? 'mx-auto w-full max-w-[120rem] px-4 sm:px-6 lg:px-8'
+    : 'mx-auto w-full max-w-6xl px-4';
 const dict = t(locale);
 const site = Astro.site ?? new URL(Astro.url.origin);
 const canonical = new URL(Astro.url.pathname, site).toString();
 const alternates = page ? alternatePaths(page) : null;
 const otherLocale: Locale = locale === 'es' ? 'en' : 'es';
 const fullTitle = title.includes(dict.site.name) ? title : `${title} | ${dict.site.name}`;
+const navLinks = [
+  { kind: 'home', href: homePath(locale), label: dict.nav.home },
+  { kind: 'catalog', href: catalogPath(locale), label: dict.nav.catalog },
+] as const;
+/** Header buttons: outlined; white over the hero photo. */
+const pill = home
+  ? 'border-white/40 text-white hover:bg-white/15'
+  : 'border-line text-ink-soft hover:bg-subtle';
 ---
 
 <!doctype html>
@@ -75,15 +89,44 @@ const fullTitle = title.includes(dict.site.name) ? title : `${title} | ${dict.si
     >
       {dict.site.skipToContent}
     </a>
-    <header class="site-header border-b border-line-soft bg-surface">
+    <header
+      class:list={[
+        'site-header',
+        home ? 'absolute inset-x-0 top-0 z-30 text-white' : 'border-b border-line-soft bg-surface',
+      ]}
+    >
       <div class:list={[container, 'flex items-center justify-between gap-2 py-3 sm:gap-4']}>
         <a
-          href={catalogPath(locale)}
-          class="flex shrink-0 items-center gap-1.5 text-lg font-bold whitespace-nowrap text-accent sm:gap-2 sm:text-xl"
+          href={homePath(locale)}
+          class:list={[
+            'flex shrink-0 items-center gap-1.5 text-lg font-bold whitespace-nowrap sm:gap-2 sm:text-xl',
+            home ? 'text-white' : 'text-accent',
+          ]}
         >
           <Building class="size-6" />
           {dict.site.name}
         </a>
+        <nav aria-label={dict.nav.label} class="hidden md:block">
+          <ul class="flex items-center gap-1 text-sm font-medium">
+            {navLinks.map((link) => {
+              const current = page?.kind === link.kind;
+              return (
+                <li>
+                  <a
+                    href={link.href}
+                    aria-current={current ? 'page' : undefined}
+                    class:list={[
+                      'rounded-full px-3 py-2 underline-offset-8 hover:underline aria-[current=page]:underline aria-[current=page]:decoration-2',
+                      home ? 'text-white/90 hover:text-white' : 'text-ink-soft hover:text-ink',
+                    ]}
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
         <div class="flex items-center gap-1.5 sm:gap-2">
           <!-- Saved listings (BR-78): shown by favorites.ts with the count. -->
           <a
@@ -91,7 +134,10 @@ const fullTitle = title.includes(dict.site.name) ? title : `${title} | ${dict.si
             hidden
             href={`${catalogPath(locale)}?fav=1`}
             data-label={dict.favorites.linkLabel}
-            class="relative inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-2.5 text-sm hover:bg-subtle sm:px-3"
+            class:list={[
+              'relative inline-flex h-9 items-center gap-1.5 rounded-full border px-2.5 text-sm sm:px-3',
+              pill,
+            ]}
           >
             <Bookmark class="size-4" />
             <span class="hidden sm:inline">{dict.favorites.link}</span>
@@ -109,7 +155,10 @@ const fullTitle = title.includes(dict.site.name) ? title : `${title} | ${dict.si
             aria-pressed="false"
             aria-label={dict.theme.dark}
             title={dict.theme.dark}
-            class="inline-flex size-9 items-center justify-center rounded-full border border-line text-ink-soft hover:bg-subtle"
+            class:list={[
+              'inline-flex size-9 items-center justify-center rounded-full border',
+              pill,
+            ]}
           >
             <Moon class="size-4 dark:hidden" />
             <Sun class="hidden size-4 dark:block" />
@@ -120,7 +169,10 @@ const fullTitle = title.includes(dict.site.name) ? title : `${title} | ${dict.si
               hreflang={otherLocale}
               lang={otherLocale}
               title={dict.language.switchLabel}
-              class="flex h-9 items-center gap-1.5 rounded-full border border-line px-2.5 text-sm hover:bg-subtle sm:px-3"
+              class:list={[
+                'flex h-9 items-center gap-1.5 rounded-full border px-2.5 text-sm sm:px-3',
+                pill,
+              ]}
             >
               <Languages class="size-4" />
               <!-- Phones show the language code; screen readers always get the full name. -->
@@ -133,7 +185,7 @@ const fullTitle = title.includes(dict.site.name) ? title : `${title} | ${dict.si
         </div>
       </div>
     </header>
-    <main id="content" class:list={[container, 'flex-1 py-6']}>
+    <main id="content" class:list={[home ? 'flex-1' : [container, 'flex-1 py-6']]}>
       <slot />
     </main>
     <footer class="border-t border-line-soft bg-surface">

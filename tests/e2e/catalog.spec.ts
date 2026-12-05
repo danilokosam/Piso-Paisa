@@ -17,57 +17,57 @@ async function expectResults(page: Page, total: number, locale: 'es' | 'en' = 'e
 
 test.describe('catalog (es)', () => {
   test('lists only public listings (BR-61)', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/apartamentos/');
     await expectResults(page, 30);
     await expect(page.getByText('Borrador: apartamento en Bello')).toHaveCount(0);
     await expect(page.getByText('Apartamento vendido en Itagüí')).toHaveCount(0);
   });
 
   test('shows a reserved badge (BR-61)', async ({ page }) => {
-    await page.goto('/?city=sabaneta');
+    await page.goto('/apartamentos/?city=sabaneta');
     const reserved = cards(page).filter({ hasText: 'Apartamento familiar en Sabaneta' });
     await expect(reserved.getByText('Reservado')).toBeVisible();
   });
 
   test('filters by operation and reflects it in the URL (BR-71, BR-75)', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/apartamentos/');
     await page.getByLabel('Operación').selectOption('rent');
     await expectResults(page, 16);
     await expect(page).toHaveURL(/[?&]op=rent/);
   });
 
   test('restores filters from a shared URL', async ({ page }) => {
-    await page.goto('/?op=sale&city=medellin');
+    await page.goto('/apartamentos/?op=sale&city=medellin');
     await expectResults(page, 3);
     await expect(page.getByLabel('Operación')).toHaveValue('sale');
     await expect(page.locator('select[name="city"]')).toHaveValue('medellin');
   });
 
   test('searches text ignoring accents and case (BR-73)', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/apartamentos/');
     await page.getByLabel('Buscar por barrio, municipio o título').fill('ZUNIGA');
     await expectResults(page, 1);
     await expect(cards(page).first()).toContainText('Zúñiga');
   });
 
   test('filters by minimum bedrooms', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/apartamentos/');
     await page.getByLabel('Habitaciones (mín.)').selectOption('3');
     await expectResults(page, 18);
   });
 
   test('sorts by price (BR-74)', async ({ page }) => {
-    await page.goto('/?op=sale&sort=price_desc');
+    await page.goto('/apartamentos/?op=sale&sort=price_desc');
     await expect(cards(page).first()).toContainText('Penthouse en El Poblado');
   });
 
   test('ignores tampered URL parameters (BR-75)', async ({ page }) => {
-    await page.goto('/?op=hack&beds=999&city=%3Cscript%3E&pmin=1e99');
+    await page.goto('/apartamentos/?op=hack&beds=999&city=%3Cscript%3E&pmin=1e99');
     await expectResults(page, 30);
   });
 
   test('shows an empty state that can be cleared', async ({ page }) => {
-    await page.goto('/?q=no-existe-este-barrio');
+    await page.goto('/apartamentos/?q=no-existe-este-barrio');
     await expectResults(page, 0);
     await expect(
       page.getByText('No hay apartamentos que coincidan con tu búsqueda.'),
@@ -78,7 +78,7 @@ test.describe('catalog (es)', () => {
   });
 
   test('filtering never makes network requests (BR-70)', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/apartamentos/');
     await expectResults(page, 30);
     const requests: string[] = [];
     page.on('request', (r) => requests.push(r.url()));
@@ -95,7 +95,7 @@ test.describe('catalog (es)', () => {
     const errors: string[] = [];
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto('/?op=rent');
+    await page.goto('/apartamentos/?op=rent');
     await expectResults(page, 16);
     expect(errors).toEqual([]);
   });
@@ -103,7 +103,7 @@ test.describe('catalog (es)', () => {
 
 test.describe('catalog (en)', () => {
   test('renders in English with the same listings', async ({ page }) => {
-    await page.goto('/en/');
+    await page.goto('/en/apartments/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expectResults(page, 30, 'en');
     await page.getByLabel('Operation').selectOption('rent');

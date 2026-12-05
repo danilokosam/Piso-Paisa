@@ -47,7 +47,7 @@ for (const path of ['/', '/apartamentos/apartamento-con-balcon-en-laureles-medel
 }
 
 test('photos are cached long-term by the CDN', async ({ page, request }) => {
-  await page.goto('/');
+  await page.goto('/apartamentos/');
   const src = await page.locator('main img').first().getAttribute('src');
   const response = await request.get(src ?? '');
   expect(response.headers()['content-type']).toBe('image/webp');

@@ -172,9 +172,22 @@ Notes:
 
 ---
 
+## M9 — Home page and catalog polish ✅
+
+- [x] Favourites in the visitor's browser (BR-78): save buttons, header link, only-favourites view
+- [x] Light listing card and the Plus Jakarta Sans typeface (self-hosted)
+- [x] Home page (BR-79) at `/` and `/en/`: hero photo with search, about section with a photo
+      strip, featured gallery (4 listings), call to action (WhatsApp when configured)
+- [x] The catalog moved to `/apartamentos/` ↔ `/en/apartments/`; header navigation
+      (Inicio / Apartamentos)
+- [ ] Owner to review the home page texts (about us) and, before launch, choose a hero photo
+      policy (today: the cover of the first featured listing)
+
+---
+
 ## Later (not planned yet)
 
 - Contact form (would need an anti-spam strategy)
-- Favorites / compare listings (local storage only)
+- Compare listings (local storage only)
 - Machine-translation helper for English texts in the admin
 - Cloudflare Access as an extra layer in front of `/admin`
