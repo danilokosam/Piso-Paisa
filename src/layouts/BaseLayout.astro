@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import '../styles/transitions.css';
+import Bookmark from '@lucide/astro/icons/bookmark';
 import Building from '@lucide/astro/icons/building';
 import Languages from '@lucide/astro/icons/languages';
 import Moon from '@lucide/astro/icons/moon';
@@ -72,12 +73,31 @@ const fullTitle = title.includes(dict.site.name) ? title : `${title} | ${dict.si
       {dict.site.skipToContent}
     </a>
     <header class="site-header border-b border-line-soft bg-surface">
-      <div class:list={[container, 'flex items-center justify-between gap-4 py-3']}>
-        <a href={catalogPath(locale)} class="flex items-center gap-2 text-xl font-bold text-accent">
+      <div class:list={[container, 'flex items-center justify-between gap-2 py-3 sm:gap-4']}>
+        <a
+          href={catalogPath(locale)}
+          class="flex shrink-0 items-center gap-1.5 text-lg font-bold whitespace-nowrap text-accent sm:gap-2 sm:text-xl"
+        >
           <Building class="size-6" />
           {dict.site.name}
         </a>
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <!-- Saved listings (BR-78): shown by favorites.ts with the count. -->
+          <a
+            id="favorites-link"
+            hidden
+            href={`${catalogPath(locale)}?fav=1`}
+            data-label={dict.favorites.linkLabel}
+            class="relative inline-flex h-9 items-center gap-1.5 rounded-full border border-line px-2.5 text-sm hover:bg-subtle sm:px-3"
+          >
+            <Bookmark class="size-4" />
+            <span class="hidden sm:inline">{dict.favorites.link}</span>
+            <span
+              data-favorites-count
+              hidden
+              class="inline-flex min-w-5 items-center justify-center rounded-full bg-coral-400 px-1 text-xs font-semibold text-coral-950 tabular-nums"
+            ></span>
+          </a>
           <!-- Light/dark switch: shown by theme-toggle.ts (needs JavaScript). -->
           <button
             id="theme-toggle"
@@ -97,10 +117,14 @@ const fullTitle = title.includes(dict.site.name) ? title : `${title} | ${dict.si
               hreflang={otherLocale}
               lang={otherLocale}
               title={dict.language.switchLabel}
-              class="flex h-9 items-center gap-1.5 rounded-full border border-line px-3 text-sm hover:bg-subtle"
+              class="flex h-9 items-center gap-1.5 rounded-full border border-line px-2.5 text-sm hover:bg-subtle sm:px-3"
             >
               <Languages class="size-4" />
-              {dict.language.switchTo}
+              <!-- Phones show the language code; screen readers always get the full name. -->
+              <span aria-hidden="true" class="sm:hidden">
+                {otherLocale.toUpperCase()}
+              </span>
+              <span class="sr-only sm:not-sr-only">{dict.language.switchTo}</span>
             </a>
           )}
         </div>
@@ -120,4 +144,6 @@ const fullTitle = title.includes(dict.site.name) ? title : `${title} | ${dict.si
 <script>
   import '../scripts/view-transitions';
   import '../scripts/theme-toggle';
+  import { initFavorites } from '../scripts/favorites';
+  initFavorites();
 </script>

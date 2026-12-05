@@ -119,6 +119,7 @@ export interface ChipText {
   bathrooms: string;
   parking: string;
   stratum: string;
+  favorites: string;
   subregion(id: string): string;
   municipality(id: string): string;
   amenity(id: string): string;
@@ -144,6 +145,7 @@ export function activeFilterChips(filters: SearchFilters, text: ChipText): Filte
     maximumFractionDigits: 2,
   });
 
+  if (filters.onlyFavorites) add('fav', text.favorites, { name: 'fav' });
   if (filters.operation !== 'any') add('op', text.operations[filters.operation], { name: 'op' });
   if (filters.query) add('q', `“${filters.query}”`, { name: 'q' });
   if (filters.priceMin !== undefined || filters.priceMax !== undefined) {

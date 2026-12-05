@@ -3,6 +3,7 @@ import { PAGE_PARAM, pageFromQuery, pageLinks, paginate } from '../domain/search
 import { searchCatalog } from '../domain/search/search';
 import { filtersFromQuery, filtersToQuery } from '../domain/search/url-codec';
 import { digitsOnly } from '../presentation/filter-ui';
+import { onFavoritesChange, readFavorites, writeFavorites } from './favorites';
 import { initFilterPanel } from './filter-panel';
 
 /**
@@ -132,6 +133,17 @@ export function initCatalog(): void {
     if (card.dataset['id']) cards.set(card.dataset['id'], card);
   }
 
+  // Favourites (BR-78): forget ids of listings that are no longer public.
+  const known = new Set(items.map((i) => i.id));
+  const stored = readFavorites();
+  let favorites = new Set(stored.filter((id) => known.has(id)));
+  if (favorites.size !== stored.length) writeFavorites([...favorites]);
+  for (const toggle of form.querySelectorAll<HTMLElement>('[data-favorites-filter]')) {
+    toggle.hidden = false;
+  }
+  const emptyText = empty.querySelector<HTMLElement>('[data-empty-text]');
+  const defaultEmpty = emptyText?.textContent ?? '';
+
   // Chips and "clear all" re-render from the form, back on page 1.
   const panel = initFilterPanel(form, items, () => render(formToQuery(form), 1));
 
@@ -146,7 +158,7 @@ export function initCatalog(): void {
   const render = (params: URLSearchParams, requestedPage: number, push = false) => {
     // Untrusted input: the codec validates every parameter (BR-75).
     const filters = filtersFromQuery(params);
-    const results = searchCatalog(items, filters);
+    const results = searchCatalog(items, filters, favorites);
     const { page, pageCount, start, end } = paginate(results.length, requestedPage);
     const onPage = new Set(results.slice(start, end).map((r) => r.id));
 
@@ -160,6 +172,11 @@ export function initCatalog(): void {
       results.length === 1 ? count.dataset['templateOne'] : count.dataset['template'];
     count.textContent = (template ?? '{count}').replace('{count}', String(results.length));
     empty.hidden = results.length > 0;
+    if (emptyText) {
+      emptyText.textContent = filters.onlyFavorites
+        ? (emptyText.dataset['favoritesEmpty'] ?? defaultEmpty)
+        : defaultEmpty;
+    }
 
     panel.update(filters);
     const query = filtersToQuery(filters);
@@ -197,6 +214,13 @@ export function initCatalog(): void {
     count.focus({ preventScroll: true });
     const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
     count.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+  });
+
+  // Saving/removing a favourite (here or in another tab) refreshes the favourites view.
+  onFavoritesChange((ids) => {
+    favorites = new Set(ids.filter((id) => known.has(id)));
+    const params = new URLSearchParams(location.search);
+    if (params.get('fav') === '1') render(params, pageFromQuery(params));
   });
 
   // Back/forward between pages restores filters and page from the URL.

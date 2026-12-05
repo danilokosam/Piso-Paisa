@@ -11,6 +11,18 @@ export const es = {
     skipToContent: 'Saltar al contenido',
     footer: 'Apartamentos en venta y arriendo en Antioquia, Colombia.',
   },
+  favorites: {
+    save: 'Guardar en favoritos: {title}',
+    saveShort: 'Guardar',
+    saved: 'Guardado',
+    link: 'Favoritos',
+    linkLabel: 'Favoritos ({count})',
+    only: 'Solo mis favoritos',
+    chip: 'Favoritos',
+    empty:
+      'Todavía no has guardado apartamentos. Toca el ícono de guardar de un apartamento y lo encontrarás aquí.',
+    note: 'Se guardan solo en este navegador.',
+  },
   theme: {
     dark: 'Modo oscuro',
   },

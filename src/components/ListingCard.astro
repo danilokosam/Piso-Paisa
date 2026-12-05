@@ -1,6 +1,7 @@
 ---
 import ArrowRight from '@lucide/astro/icons/arrow-right';
 import Bath from '@lucide/astro/icons/bath';
+import Bookmark from '@lucide/astro/icons/bookmark';
 import BedDouble from '@lucide/astro/icons/bed-double';
 import Clock from '@lucide/astro/icons/clock';
 import Layers from '@lucide/astro/icons/layers';
@@ -69,16 +70,31 @@ const chip = 'flex items-center gap-1 rounded-full bg-white/10 px-2.5 py-1 ring-
         aria-hidden="true"
         class="absolute inset-x-0 -bottom-px z-[2] h-3/5 bg-linear-to-b from-brand-950/0 via-brand-950/75 to-brand-950"
       ></div>
-      {item.status === 'reserved' && (
-        <span class="absolute top-3 left-3 z-10 flex items-center gap-1 rounded-full bg-coral-400 px-2.5 py-1 text-xs font-semibold text-coral-950 shadow">
-          <Clock class="size-3.5" />
-          {dict.status.reserved}
+      <div class="absolute top-3 left-3 z-10 flex flex-wrap items-center gap-1.5">
+        <span class="rounded-full bg-slate-950/55 px-3 py-1 text-xs font-semibold backdrop-blur-sm">
+          {operation}
         </span>
-      )}
-      <span class="absolute top-3 right-3 z-10 rounded-full bg-slate-950/55 px-3 py-1 text-xs font-semibold backdrop-blur-sm">
-        {operation}
-      </span>
+        {item.status === 'reserved' && (
+          <span class="flex items-center gap-1 rounded-full bg-coral-400 px-2.5 py-1 text-xs font-semibold text-coral-950 shadow">
+            <Clock class="size-3.5" />
+            {dict.status.reserved}
+          </span>
+        )}
+      </div>
     </div>
+
+    <!-- Save (BR-78): above the stretched link; shown by favorites.ts. -->
+    <button
+      type="button"
+      hidden
+      data-favorite-id={item.id}
+      aria-pressed="false"
+      aria-label={format(dict.favorites.save, { title })}
+      title={dict.favorites.saveShort}
+      class="absolute top-2 right-2 z-30 inline-flex size-11 items-center justify-center rounded-full bg-slate-950/55 text-white backdrop-blur-sm transition hover:bg-slate-950/75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-pressed:bg-white aria-pressed:text-brand-700 [&[aria-pressed=true]_svg]:fill-current"
+    >
+      <Bookmark class="size-5" />
+    </button>
 
     <div class="relative z-10 -mt-14 flex flex-1 flex-col gap-3 px-5 pb-5">
       <div>
