@@ -12,6 +12,7 @@ import type { AdminContainer } from '../../infrastructure/browser/admin-containe
 import { priceSummary } from '../../presentation/listing-view';
 import { publishBanner } from '../../presentation/publish-banner';
 import { PUBLISH_WINDOW_MS } from '../../domain/publishing/publish-state';
+import { initTooltips, linkTooltips } from './tooltips';
 import {
   adminSession,
   byId,
@@ -29,6 +30,7 @@ import {
 const statusLabels = t('es').status;
 
 export async function initDashboard(): Promise<void> {
+  initTooltips();
   try {
     await start();
   } finally {
@@ -136,6 +138,7 @@ async function renderList(container: AdminContainer): Promise<void> {
   byId('list-empty').hidden = result.value.length > 0;
   byId('list-table').hidden = result.value.length === 0;
   rows.replaceChildren(...result.value.map((apartment) => rowFor(container, apartment)));
+  linkTooltips(rows);
 }
 
 function rowFor(container: AdminContainer, apartment: Apartment): HTMLTableRowElement {
@@ -152,16 +155,26 @@ function rowFor(container: AdminContainer, apartment: Apartment): HTMLTableRowEl
   const municipality = findMunicipality(apartment.municipalityId)?.name ?? '';
   field('title').textContent = title;
   field('location').textContent = `${apartment.neighborhood}, ${municipality}`;
-  field('price').textContent = priceSummary(apartment, 'es')
-    .map((p) => `${p.amount}${p.suffix}`)
-    .join(' · ');
-  field('status').textContent = statusLabels[apartment.status];
+  // One price per line (sale, rent).
+  field('price').replaceChildren(
+    ...priceSummary(apartment, 'es').map((p) => {
+      const line = document.createElement('span');
+      line.className = 'block';
+      line.textContent = `${p.amount}${p.suffix}`;
+      return line;
+    }),
+  );
+  const status = field('status');
+  status.textContent = statusLabels[apartment.status];
+  status.dataset['status'] = apartment.status;
 
   const edit = action<HTMLAnchorElement>('edit');
   edit.href = `/admin/apartamento/?id=${encodeURIComponent(apartment.id)}`;
   const view = action<HTMLAnchorElement>('view');
   view.href = listingPath('es', apartment.slug);
-  view.hidden = !isPublicStatus(apartment.status);
+  view.setAttribute('aria-label', format(adminText.list.viewLabel, { title }));
+  must(row.querySelector<HTMLElement>('[data-tip-host="view"]'), 'view tip').hidden =
+    !isPublicStatus(apartment.status);
 
   const select = action<HTMLSelectElement>('status-select');
   select.value = apartment.status;

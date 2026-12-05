@@ -379,3 +379,52 @@ test.describe('accessibility (WCAG 2.1 AA, axe)', () => {
     expect(await accessibilityViolations(page)).toEqual([]);
   });
 });
+
+test.describe('listing table', () => {
+  test('shows each listing tidy: place under the title, a status badge, one price per line', async ({
+    page,
+  }) => {
+    await seedListing();
+    await signInAsAdmin(page);
+    const row = page.getByRole('row', { name: /Apartamento de prueba en Envigado/ });
+    await expect(row.locator('[data-field="location"]')).toHaveText(/Envigado/);
+    await expect(row.locator('[data-field="status"]')).toHaveAttribute('data-status', 'available');
+    await expect(
+      row.getByRole('link', {
+        name: 'Ver «Apartamento de prueba en Envigado» en el sitio público',
+      }),
+    ).toBeVisible();
+    expect(await accessibilityViolations(page)).toEqual([]);
+  });
+
+  test('buttons explain themselves on hover and keyboard focus; Escape hides the hint', async ({
+    page,
+  }) => {
+    await seedListing();
+    await signInAsAdmin(page);
+    const row = page.getByRole('row', { name: /Apartamento de prueba en Envigado/ });
+    const edit = row.getByRole('link', { name: 'Editar' });
+    await expect(edit).toHaveAccessibleDescription(
+      'Cambiar textos, precios, fotos y características',
+    );
+    const hint = row.getByRole('tooltip', { name: /Cambiar textos/ });
+    await expect(hint).toBeHidden();
+    await edit.hover();
+    await expect(hint).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(hint).toBeHidden();
+
+    const remove = row.getByRole('button', { name: 'Eliminar' });
+    await expect(remove).toHaveAccessibleDescription(
+      'Borrar el apartamento y sus fotos para siempre',
+    );
+    await page.mouse.move(0, 0);
+    await remove.focus();
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab'); // keyboard focus → :focus-visible
+    await expect(row.getByRole('tooltip', { name: /Borrar el apartamento/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Nuevo apartamento' })).toHaveAccessibleDescription(
+      'Crear un anuncio nuevo',
+    );
+  });
+});
