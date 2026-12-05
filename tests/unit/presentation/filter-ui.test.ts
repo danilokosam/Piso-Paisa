@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_FILTERS, type SearchFilters } from '../../../src/domain/search/search';
 import {
   activeFilterChips,
+  sectionSummaries,
+  type SummaryText,
   digitsOnly,
   groupDigits,
   type ChipText,
@@ -154,5 +156,63 @@ describe('grouped money boxes', () => {
     expect(digitsOnly('300.000.000')).toBe('300000000');
     expect(digitsOnly('$ 2,900,000')).toBe('2900000');
     expect(digitsOnly('  ')).toBe('');
+  });
+});
+
+describe('sectionSummaries (the value shown on each closed filter section)', () => {
+  const text: SummaryText = {
+    locale: 'es',
+    operations: { sale: 'Venta', rent: 'Arriendo' },
+    price: 'Precio',
+    area: 'Área',
+    from: 'desde',
+    to: 'hasta',
+    bedrooms: 'Habitaciones',
+    bathrooms: 'Baños',
+    parking: 'Parqueaderos',
+    stratum: 'Estrato',
+    favorites: 'Favoritos',
+    subregion: (id) => `Sub ${id}`,
+    municipality: (id) => `Mun ${id}`,
+    amenity: (id) => `Am ${id}`,
+    selected: '{count} seleccionadas',
+  };
+  const summaries = (f: Partial<SearchFilters>) =>
+    sectionSummaries({ ...DEFAULT_FILTERS, ...f }, text);
+
+  it('is empty for the default search: each section shows its own "any" text', () => {
+    expect(summaries({})).toEqual({});
+  });
+
+  it('where: the town wins over its subregion, plus the typed words', () => {
+    expect(summaries({ subregionId: 'valle-de-aburra' }).where).toBe('Sub valle-de-aburra');
+    expect(summaries({ subregionId: 'valle-de-aburra', municipalityId: 'envigado' }).where).toBe(
+      'Mun envigado',
+    );
+    expect(summaries({ query: 'laureles', municipalityId: 'medellin' }).where).toBe(
+      '“laureles” · Mun medellin',
+    );
+  });
+
+  it('price: the range only, without the section name', () => {
+    expect(summaries({ priceMin: 200_000_000, priceMax: 500_000_000 }).price).toBe(
+      `${formatCompactCop(200_000_000, 'es')} – ${formatCompactCop(500_000_000, 'es')}`,
+    );
+    expect(summaries({ priceMax: 3_000_000 }).price).toBe(
+      `hasta ${formatCompactCop(3_000_000, 'es')}`,
+    );
+  });
+
+  it('space: rooms as minimums and the area range, in lower case', () => {
+    expect(summaries({ bedroomsMin: 2, bathroomsMin: 1, areaMin: 60 }).space).toBe(
+      '2+ habitaciones · 1+ baños · desde 60 m²',
+    );
+    expect(summaries({ parkingMin: 1 }).space).toBe('1+ parqueaderos');
+  });
+
+  it('strata as a list; amenities by name, or counted when there are many', () => {
+    expect(summaries({ strata: [3, 4] }).strata).toBe('3, 4');
+    expect(summaries({ amenities: ['pool', 'gym'] }).amenities).toBe('Am pool, Am gym');
+    expect(summaries({ amenities: ['pool', 'gym', 'elevator'] }).amenities).toBe('3 seleccionadas');
   });
 });
