@@ -2,6 +2,8 @@ import type { CatalogItem } from '../domain/search/catalog-item';
 import { PAGE_PARAM, pageFromQuery, pageLinks, paginate } from '../domain/search/pagination';
 import { searchCatalog } from '../domain/search/search';
 import { filtersFromQuery, filtersToQuery } from '../domain/search/url-codec';
+import { digitsOnly } from '../presentation/filter-ui';
+import { initFilterPanel } from './filter-panel';
 
 /**
  * Client-side catalog filtering (ADR 0006, BR-70…BR-76).
@@ -11,6 +13,8 @@ import { filtersFromQuery, filtersToQuery } from '../domain/search/url-codec';
 
 /** Form fields whose values are lists in the URL (`strata=3,4`). */
 const LIST_FIELDS = new Set(['strata', 'amenities']);
+/** Price boxes may show separators (`300.000.000`); the URL keeps plain digits. */
+const DIGIT_FIELDS = new Set(['pmin', 'pmax']);
 
 function formToQuery(form: HTMLFormElement): URLSearchParams {
   const data = new FormData(form);
@@ -19,7 +23,7 @@ function formToQuery(form: HTMLFormElement): URLSearchParams {
     const values = data
       .getAll(key)
       .map(String)
-      .map((v) => v.trim())
+      .map((v) => (DIGIT_FIELDS.has(key) ? digitsOnly(v) : v.trim()))
       .filter(Boolean);
     if (values.length > 0)
       params.set(key, LIST_FIELDS.has(key) ? values.join(',') : (values[0] ?? ''));
@@ -128,6 +132,9 @@ export function initCatalog(): void {
     if (card.dataset['id']) cards.set(card.dataset['id'], card);
   }
 
+  // Chips and "clear all" re-render from the form, back on page 1.
+  const panel = initFilterPanel(form, items, () => render(formToQuery(form), 1));
+
   const urlFor = (query: string, page: number) => {
     const params = new URLSearchParams(query);
     if (page > 1) params.set(PAGE_PARAM, String(page));
@@ -154,6 +161,7 @@ export function initCatalog(): void {
     count.textContent = (template ?? '{count}').replace('{count}', String(results.length));
     empty.hidden = results.length > 0;
 
+    panel.update(filters);
     const query = filtersToQuery(filters);
     if (pager) renderPager(pager, page, pageCount, (p) => urlFor(query, p));
 
