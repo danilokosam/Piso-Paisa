@@ -88,3 +88,31 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+
+  lighthouse:
+    name: Lighthouse budgets (mobile)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: checks
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile
+      - run: bunx playwright install --with-deps chromium
+      - run: bun run build
+        env:
+          DATA_SOURCE: fixtures
+          PUBLIC_SITE_URL: http://localhost:4329 # same origin Lighthouse audits (canonical URLs)
+      # Lighthouse drives Playwright's Chromium; budgets live in lighthouserc.cjs.
+      - run: CHROME_PATH="$(node -e "console.log(require('playwright').chromium.executablePath())")" bun run lighthouse
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse-report
+          path: lighthouse-report/
+          retention-days: 14
