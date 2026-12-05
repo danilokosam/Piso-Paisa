@@ -90,7 +90,7 @@ export const es = {
       },
       {
         title: 'Guarda tus favoritos',
-        text: 'Toca el ícono de guardar y compara tus opciones cuando quieras, sin crear una cuenta.',
+        text: 'Toca el corazón y compara tus opciones cuando quieras, sin crear una cuenta.',
       },
       {
         title: 'Agenda una visita',
@@ -115,7 +115,7 @@ export const es = {
     only: 'Solo mis favoritos',
     chip: 'Favoritos',
     empty:
-      'Todavía no has guardado apartamentos. Toca el ícono de guardar de un apartamento y lo encontrarás aquí.',
+      'Todavía no has guardado apartamentos. Toca el corazón de un apartamento y lo encontrarás aquí.',
     note: 'Se guardan solo en este navegador.',
   },
   theme: {

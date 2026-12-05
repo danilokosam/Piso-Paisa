@@ -1,5 +1,5 @@
 ---
-import Bookmark from '@lucide/astro/icons/bookmark';
+import Heart from '@lucide/astro/icons/heart';
 import CalendarCheck from '@lucide/astro/icons/calendar-check';
 import KeyRound from '@lucide/astro/icons/key-round';
 import Search from '@lucide/astro/icons/search';
@@ -19,7 +19,7 @@ interface Props {
 
 const { locale, photos } = Astro.props;
 const dict = t(locale);
-const icons = [Search, Bookmark, CalendarCheck, KeyRound];
+const icons = [Search, Heart, CalendarCheck, KeyRound];
 ---
 
 <section class="steps bg-subtle/60 dark:bg-surface/40" aria-labelledby="steps-heading">
