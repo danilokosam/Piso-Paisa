@@ -41,6 +41,7 @@ bun run dev
 | `bun run test:e2e:admin`                 | Admin panel journeys against local Supabase (`bun run db:start` first)             |
 | `bun run db:start` / `bun run db:reset`  | Start local Supabase / re-apply migrations from scratch                            |
 | `bun run test:db`                        | RLS, constraints and Supabase adapter tests against local Supabase                 |
+| `bun run lighthouse`                     | Lighthouse budgets on the built site (run `bun run build` first)                   |
 | `bun run test:functions`                 | The real `trigger-rebuild` Edge Function (Deno) against local Supabase + fake hook |
 | `bun run lint` / `bun run format`        | ESLint / Prettier                                                                  |
 | `bun run typecheck`                      | `astro check` + `tsc --noEmit`                                                     |
