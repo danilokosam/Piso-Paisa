@@ -41,6 +41,60 @@ export const en: Dictionary = {
     ctaText: "Write to us and we'll help you find the right home or investment in Antioquia.",
     ctaButton: 'Write to us',
     ctaMessage: 'Hi, I saw Piso-Paisa and would like information about your apartments.',
+    whyEyebrow: 'Why Piso-Paisa',
+    whyHeading: 'A clearer way to find an apartment in Antioquia',
+    whyIntro:
+      'We are a family business from Antioquia. Every apartment is published with real photos, a price in pesos and the details that really matter, so you can decide calmly.',
+    why: [
+      {
+        title: 'Real photos, real prices',
+        text: 'Every apartment has its own photos and its price in Colombian pesos, with no surprises or small print. What you see is what you visit.',
+      },
+      {
+        title: 'We know every neighbourhood',
+        text: 'Laureles, Envigado, Sabaneta, Rionegro… We tell you about the stratum, transport and local life before you go.',
+      },
+      {
+        title: 'With you until the signature',
+        text: 'We arrange the visits, answer your questions and guide you through the paperwork, for sale or rent.',
+      },
+      {
+        title: 'Talk to us directly',
+        text: 'No call centres or endless forms: write to us on WhatsApp and a person who knows the apartment replies.',
+      },
+    ],
+    whyChecklist: ['Visit', 'Paperwork', 'Signature'],
+    whyChat: 'Hi! Can I visit it on Saturday?',
+    whyChatReply: 'Of course, see you at 10 a.m.',
+    photosEyebrow: 'Gallery',
+    photosHeading: 'Life in our apartments',
+    photosIntro: 'Real spaces in Medellín and across Antioquia. Tap a photo to see the apartment.',
+    pauseMotion: 'Pause the motion',
+    viewListing: 'View apartment',
+    stepsEyebrow: 'Step by step',
+    stepsHeading: 'How to find your apartment',
+    steps: [
+      {
+        title: 'Search and filter',
+        text: 'Choose sale or rent, town, price, bedrooms and stratum. Results appear instantly.',
+      },
+      {
+        title: 'Save your favourites',
+        text: 'Tap the save icon and compare your options whenever you like, without an account.',
+      },
+      {
+        title: 'Book a visit',
+        text: 'Write to us on WhatsApp from the apartment you liked and we agree on a day and time.',
+      },
+      {
+        title: 'Sign and move in',
+        text: 'We help you with the negotiation and the documents until you get the keys.',
+      },
+    ],
+    stepLabel: 'Step {number}',
+    reviewsEyebrow: 'Reviews',
+    reviewsHeading: 'Families who already found their home',
+    reviewsStars: '{count} out of 5 stars',
   },
   favorites: {
     save: 'Save to favourites: {title}',

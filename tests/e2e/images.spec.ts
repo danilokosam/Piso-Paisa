@@ -4,9 +4,15 @@ import { expect, type Page, test } from '@playwright/test';
  * ADR 0008: listing photos are self-hosted, responsive variants generated at build time.
  * Visitors never download from Supabase, so the CSP can keep `img-src 'self'`.
  */
-async function imagesOf(page: Page) {
-  // Visible photos only: cards on other catalog pages are hidden and never load (BR-77).
-  return page.locator('main img:visible').evaluateAll((imgs) =>
+/**
+ * Visible photos only: cards on other catalog pages are hidden and never load (BR-77). Photos
+ * in the home page marquees slide in by animation (they cannot be scrolled to), so they are
+ * checked for format and variants but not waited for.
+ */
+const STILL = 'main img:visible:not(.marquee img)';
+
+async function imagesOf(page: Page, selector = STILL) {
+  return page.locator(selector).evaluateAll((imgs) =>
     (imgs as HTMLImageElement[]).map((img) => ({
       src: img.src,
       currentSrc: img.currentSrc,
@@ -19,11 +25,15 @@ async function imagesOf(page: Page) {
   );
 }
 
-for (const path of ['/', '/apartamentos/apartamento-con-balcon-en-laureles-medellin-a1b2/']) {
+for (const path of [
+  '/',
+  '/apartamentos/',
+  '/apartamentos/apartamento-con-balcon-en-laureles-medellin-a1b2/',
+]) {
   test(`photos on ${path} are same-origin responsive WebP variants`, async ({ page, baseURL }) => {
     await page.goto(path);
     // Load lazy images too.
-    for (const img of await page.locator('main img:visible').all()) {
+    for (const img of await page.locator(STILL).all()) {
       await img.scrollIntoViewIfNeeded();
       await expect
         .poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth))
@@ -42,6 +52,12 @@ for (const path of ['/', '/apartamentos/apartamento-con-balcon-en-laureles-medel
       expect(image.width).not.toBeNull(); // reserves space: no layout shift
       expect(image.height).not.toBeNull();
       expect(image.loaded).toBe(true);
+    }
+
+    for (const image of await imagesOf(page, '.marquee img')) {
+      expect(new URL(image.src).pathname).toMatch(/^\/_astro\/.+\.webp$/);
+      expect(image.srcset).toMatch(/ 400w, /);
+      expect(image.width).not.toBeNull();
     }
   });
 }

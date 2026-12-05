@@ -6,6 +6,7 @@ import KeyRound from '@lucide/astro/icons/key-round';
 import MapPin from '@lucide/astro/icons/map-pin';
 import MessageCircle from '@lucide/astro/icons/message-circle';
 import Search from '@lucide/astro/icons/search';
+import { publishableTestimonials, TESTIMONIALS } from '../content/testimonials';
 import { findMunicipality } from '../domain/location/antioquia';
 import { featuredListings } from '../domain/search/featured';
 import type { CatalogItem } from '../domain/search/catalog-item';
@@ -16,6 +17,11 @@ import { IMAGE_SIZES, type ResponsiveImage } from '../infrastructure/responsive-
 import { loadSiteData } from '../infrastructure/site-data';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { operationOf, priceSummary, whatsappUrl } from '../presentation/listing-view';
+import '../styles/home.css';
+import PhotoMarquee from './home/PhotoMarquee.astro';
+import ReviewsSection from './home/ReviewsSection.astro';
+import StepsSection from './home/StepsSection.astro';
+import WhySection from './home/WhySection.astro';
 
 interface Props {
   locale: Locale;
@@ -25,26 +31,48 @@ const { locale } = Astro.props;
 const dict = t(locale);
 const { catalog, image, env } = await loadSiteData();
 
-/** BR-79: the best four for the gallery; the next ones (or the same) fill the photo strip. */
-const ranked = featuredListings(catalog, 8);
+/**
+ * BR-79: the best four for the featured gallery. The other sections take the next photos in
+ * the same order, cycling when the catalog is small.
+ */
+const ranked = featuredListings(catalog, catalog.length);
 const featured = ranked.slice(0, 4);
-const stripItems = (ranked.length > 4 ? ranked.slice(4) : featured).filter((i) => i.coverImage);
+const withPhoto = ranked.filter((i) => i.coverImage);
+const pick = (start: number, count: number) =>
+  Array.from(
+    { length: Math.min(count, withPhoto.length) },
+    (_, i) => withPhoto[(start + i) % withPhoto.length],
+  ).filter((item): item is CatalogItem => item !== undefined);
+const stripItems = pick(4, 4);
+const whyItems = pick(8, 4);
+const stepItems = pick(12, 4);
+const marqueeItems = pick(0, 12);
+const reviews = publishableTestimonials(TESTIMONIALS, env.dataSource === 'fixtures');
 
 const photo = (item: CatalogItem | undefined, sizes: string) =>
   item?.coverImage ? image(item.coverImage, sizes) : Promise.resolve(undefined);
-const [heroPhoto, featuredPhotos, stripPhotos] = await Promise.all([
-  photo(featured[0], IMAGE_SIZES.homeHero),
-  Promise.all(featured.map((item) => photo(item, IMAGE_SIZES.homeFeatured))),
-  Promise.all(stripItems.map((item) => photo(item, IMAGE_SIZES.homeStrip))),
-]);
+const withPhotos = async (items: CatalogItem[], sizes: string) =>
+  (
+    await Promise.all(items.map(async (item) => ({ item, photo: await photo(item, sizes) })))
+  ).filter(
+    (entry): entry is { item: CatalogItem; photo: ResponsiveImage } => entry.photo !== undefined,
+  );
+const [heroPhoto, featuredPhotos, stripPhotos, whyPhotos, stepPhotos, marqueePhotos] =
+  await Promise.all([
+    photo(featured[0], IMAGE_SIZES.homeHero),
+    Promise.all(featured.map((item) => photo(item, IMAGE_SIZES.homeFeatured))),
+    Promise.all(stripItems.map((item) => photo(item, IMAGE_SIZES.homeStrip))),
+    withPhotos(whyItems, IMAGE_SIZES.homeWhy),
+    withPhotos(stepItems, IMAGE_SIZES.homeStep),
+    withPhotos(marqueeItems, IMAGE_SIZES.homeMarquee),
+  ]);
 
 const place = (item: CatalogItem) =>
   `${item.neighborhood}, ${findMunicipality(item.municipalityId)?.name ?? ''}`;
 const contactUrl = env.contactWhatsapp && whatsappUrl(env.contactWhatsapp, dict.home.ctaMessage);
 const catalog_ = catalogPath(locale);
 const ogImage = heroPhoto && new URL(heroPhoto.src, Astro.site ?? Astro.url).toString();
-const eyebrow =
-  'text-xs font-semibold tracking-[0.2em] text-brand-700 uppercase dark:text-brand-300';
+const eyebrow = 'home-eyebrow';
 const roundButton =
   'inline-flex size-11 items-center justify-center rounded-full bg-surface text-ink shadow-md ring-1 ring-line-soft transition hover:bg-subtle disabled:opacity-40 disabled:shadow-none';
 const img = (p: ResponsiveImage) => ({
@@ -73,7 +101,7 @@ const img = (p: ResponsiveImage) => ({
         loading="eager"
         fetchpriority="high"
         decoding="async"
-        class="absolute inset-0 -z-10 size-full object-cover"
+        class="hero-photo absolute inset-0 -z-10 size-full object-cover"
       />
     )}
     <div
@@ -81,10 +109,10 @@ const img = (p: ResponsiveImage) => ({
       class="absolute inset-0 -z-10 bg-linear-to-b from-slate-950/75 via-slate-950/45 to-slate-950/80"
     ></div>
     <div class="mx-auto max-w-3xl">
-      <h1 class="text-4xl leading-tight font-bold text-balance sm:text-5xl lg:text-6xl">
+      <h1 class="hero-rise text-4xl leading-tight font-bold text-balance sm:text-5xl lg:text-6xl">
         {dict.home.heading}
       </h1>
-      <p class="mx-auto mt-5 max-w-xl text-base text-pretty text-white/85 sm:text-lg">
+      <p class="hero-rise mx-auto mt-5 max-w-xl text-base text-pretty text-white/85 [--rise-step:1] sm:text-lg">
         {dict.home.intro}
       </p>
 
@@ -93,7 +121,7 @@ const img = (p: ResponsiveImage) => ({
         action={catalog_}
         method="get"
         role="search"
-        class="mx-auto mt-8 flex max-w-2xl flex-col gap-2 rounded-3xl bg-surface p-2 text-left text-ink shadow-xl sm:flex-row sm:items-center sm:rounded-full"
+        class="hero-rise mx-auto mt-8 flex max-w-2xl flex-col gap-2 rounded-3xl bg-surface p-2 [--rise-step:2] text-left text-ink shadow-xl sm:flex-row sm:items-center sm:rounded-full"
       >
         <label class="sr-only" for="home-op">
           {dict.home.operationLabel}
@@ -127,7 +155,7 @@ const img = (p: ResponsiveImage) => ({
       </form>
       <a
         href={catalog_}
-        class="mt-6 inline-flex items-center gap-1.5 font-medium text-white/90 underline-offset-4 hover:underline"
+        class="hero-rise mt-6 inline-flex items-center gap-1.5 font-medium text-white/90 underline-offset-4 [--rise-step:3] hover:underline"
       >
         {dict.home.viewAll}
         <ArrowRight class="size-4" />
@@ -137,7 +165,7 @@ const img = (p: ResponsiveImage) => ({
 
   <!-- About: text beside a photo strip (scroll-snap; arrows added by carousel.ts). -->
   <section class="mx-auto grid max-w-7xl items-center gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[2fr_3fr] lg:px-8">
-    <div>
+    <div class="reveal">
       <p class={eyebrow}>{dict.home.aboutEyebrow}</p>
       <h2 class="mt-3 text-3xl font-bold sm:text-4xl">{dict.home.aboutHeading}</h2>
       <p class="mt-5 max-w-md leading-relaxed text-pretty text-ink-soft">{dict.home.aboutText}</p>
@@ -203,6 +231,10 @@ const img = (p: ResponsiveImage) => ({
     )}
   </section>
 
+  <WhySection locale={locale} photos={whyPhotos} />
+
+  {marqueePhotos.length > 0 && <PhotoMarquee locale={locale} photos={marqueePhotos} />}
+
   <!--
     Featured (BR-79): on large screens an expanding gallery (the active photo is wide and shows
     its details; hover, focus and the arrows move it). On phones a swipeable row of cards.
@@ -211,7 +243,7 @@ const img = (p: ResponsiveImage) => ({
   {featured.length > 0 && (
     <section class="bg-subtle/60 py-20 dark:bg-surface/40" aria-labelledby="featured-heading">
       <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="text-center">
+        <div class="reveal text-center">
           <p class={eyebrow}>{dict.home.featuredEyebrow}</p>
           <h2 id="featured-heading" class="mt-3 text-3xl font-bold sm:text-4xl">
             {dict.home.featuredHeading}
@@ -315,9 +347,13 @@ const img = (p: ResponsiveImage) => ({
     </section>
   )}
 
+  <StepsSection locale={locale} photos={stepPhotos.map((p) => p.photo)} />
+
+  {reviews.length > 0 && <ReviewsSection locale={locale} reviews={reviews} />}
+
   <!-- Call to action. -->
   <section class="mx-auto max-w-5xl px-4 py-20 sm:px-6">
-    <div class="flex flex-col items-center gap-6 rounded-3xl bg-brand-50 p-8 text-center ring-1 ring-brand-100 sm:flex-row sm:text-left dark:bg-surface dark:ring-line-soft">
+    <div class="reveal flex flex-col items-center gap-6 rounded-3xl bg-brand-50 p-8 text-center ring-1 ring-brand-100 sm:flex-row sm:text-left dark:bg-surface dark:ring-line-soft">
       <span
         aria-hidden="true"
         class="inline-flex size-16 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white"

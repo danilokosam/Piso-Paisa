@@ -162,3 +162,93 @@ test('no console errors and no layout shift while loading', async ({ page, brows
   );
   expect(shift).toBeLessThan(0.01);
 });
+
+test.describe('home page motion', () => {
+  test('the "why" cards stick and pile up; covered cards shrink', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'scroll-driven animations: checked in Chromium');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    const cards = page.locator('.why-stack > li');
+    await expect(cards).toHaveCount(4);
+    expect(await cards.first().evaluate((li) => getComputedStyle(li).position)).toBe('sticky');
+    await cards.nth(3).scrollIntoViewIfNeeded();
+    await expect
+      .poll(() =>
+        cards
+          .first()
+          .locator('.why-card')
+          .evaluate((card) => parseFloat(getComputedStyle(card).scale) || 1),
+      )
+      .toBeLessThan(0.97);
+  });
+
+  test('the step cards cross the pinned title while scrolling', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'scroll-driven animations: checked in Chromium');
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    const leftAt = (fraction: number) =>
+      page.evaluate(async (f) => {
+        const steps = document.querySelector<HTMLElement>('.steps');
+        if (!steps) return NaN;
+        scrollTo(0, steps.offsetTop + (steps.offsetHeight - innerHeight) * f);
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        return document.querySelector('.steps-track > li')?.getBoundingClientRect().left ?? NaN;
+      }, fraction);
+    const start = await leftAt(0.05);
+    const end = await leftAt(0.97);
+    expect(start).toBeGreaterThanOrEqual(1400); // enters from the right edge
+    expect(end).toBeLessThan(start - 1000);
+    // At the end the last card is fully on screen.
+    const lastRight = await page
+      .locator('.steps-track > li')
+      .last()
+      .evaluate((li) => li.getBoundingClientRect().right);
+    expect(lastRight).toBeLessThanOrEqual(1440);
+  });
+
+  test('marquees move, pause on demand, and list each item only once', async ({ page }) => {
+    await page.goto('/');
+    const gallery = page.locator('[data-motion-section]').first();
+    const track = gallery.locator('.marquee-track');
+    const state = () => track.evaluate((el) => el.getAnimations()[0]?.playState ?? 'none');
+    await expect.poll(state).toBe('running');
+    await gallery.getByText('Pausar el movimiento').click();
+    await expect.poll(state).toBe('paused');
+    // The visual copy is inert and hidden from assistive technology.
+    const copy = gallery.locator('.marquee-copy');
+    await expect(copy).toHaveAttribute('aria-hidden', 'true');
+    expect(await copy.evaluate((el) => (el as HTMLElement).inert)).toBe(true);
+    const links = await gallery.getByRole('link').count();
+    expect(links).toBe(await gallery.locator('.marquee-group:not(.marquee-copy) a').count());
+  });
+
+  test('with reduced motion nothing moves and the steps are a plain grid', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    const running = await page.evaluate(
+      // CSS animations only: hover/disabled transitions are not automatic motion.
+      () =>
+        document
+          .getAnimations()
+          .filter((a) => a instanceof CSSAnimation && a.playState === 'running').length,
+    );
+    expect(running).toBe(0);
+    await expect(page.locator('.marquee-copy').first()).toBeHidden();
+    const stepsHeight = await page
+      .locator('.steps')
+      .evaluate((el) => (el as HTMLElement).offsetHeight);
+    expect(stepsHeight).toBeLessThan(1400); // not the 320vh scroll runway
+    await expect(page.getByRole('button', { name: 'Pausar el movimiento' })).toHaveCount(0);
+  });
+
+  test('demo builds show the sample reviews with an accessible rating', async ({ page }) => {
+    await page.goto('/');
+    const reviews = page.locator('[aria-labelledby="reviews-heading"]');
+    await expect(
+      reviews.getByRole('heading', { name: 'Familias que ya encontraron su hogar' }),
+    ).toBeVisible();
+    await expect(reviews.locator('.marquee-group:not(.marquee-copy) blockquote')).toHaveCount(8);
+    await expect(reviews.getByRole('img', { name: '5 de 5 estrellas' }).first()).toBeAttached();
+  });
+});
