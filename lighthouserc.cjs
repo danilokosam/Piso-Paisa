@@ -19,6 +19,8 @@ module.exports = {
       numberOfRuns: 3,
       settings: {
         chromePath: process.env.CHROME_PATH,
+        // GitHub's Ubuntu runners block Chromium's user-namespace sandbox (AppArmor).
+        chromeFlags: process.env.CI ? '--no-sandbox' : '',
         // Throttling is simulated, so results stay comparable on CI machines.
         throttlingMethod: 'simulate',
       },
