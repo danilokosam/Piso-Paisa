@@ -215,9 +215,27 @@ const pill = home
       <slot />
     </main>
     <footer class="border-t border-line-soft bg-surface">
-      <p class:list={[container, 'py-4 text-sm text-muted']}>
-        {`© ${new Date().getFullYear()} ${dict.site.name} · ${dict.site.footer}`}
-      </p>
+      <div
+        class:list={[
+          container,
+          'flex flex-col gap-2 py-4 text-sm text-muted sm:flex-row sm:items-center sm:justify-between',
+        ]}
+      >
+        <p>{`© ${new Date().getFullYear()} ${dict.site.name} · ${dict.site.footer}`}</p>
+        <p class="flex items-center gap-1.5">
+          {dict.site.madeBy}
+          <a
+            href="https://github.com/danilokosam"
+            rel="author noopener noreferrer"
+            target="_blank"
+            aria-label={dict.site.madeByLabel}
+            class="font-semibold text-accent underline-offset-4 hover:underline"
+          >
+            Danilokosam
+          </a>
+          <Heart class="size-4 fill-coral-400 text-coral-400" aria-hidden="true" />
+        </p>
+      </div>
     </footer>
   </body>
 </html>

@@ -9,6 +9,8 @@ export const en: Dictionary = {
       'Catalog of apartments for sale and rent in Medellín and across Antioquia, Colombia. Prices in Colombian pesos.',
     skipToContent: 'Skip to content',
     footer: 'Apartments for sale and rent in Antioquia, Colombia.',
+    madeBy: 'Made by',
+    madeByLabel: "Danilokosam's GitHub profile",
     shareHighlights: [
       'For sale and rent',
       'Medellín and all of Antioquia',
@@ -98,6 +100,12 @@ export const en: Dictionary = {
       },
     ],
     stepLabel: 'Step {number}',
+    faqEyebrow: 'FAQ',
+    faqHeading: 'Your questions, answered',
+    faqIntro:
+      'What people ask us most before buying or renting. If your answer is not here, message us and we will reply the same day.',
+    faqMore: 'Have another question?',
+    faqContact: 'Message us on WhatsApp',
     reviewsEyebrow: 'Reviews',
     reviewsHeading: 'Families who already found their home',
     reviewsStars: '{count} out of 5 stars',

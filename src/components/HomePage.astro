@@ -19,6 +19,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { operationOf, priceSummary, whatsappUrl } from '../presentation/listing-view';
 import '../styles/home.css';
 import PhotoMarquee from './home/PhotoMarquee.astro';
+import FaqSection from './home/FaqSection.astro';
 import ReviewsSection from './home/ReviewsSection.astro';
 import StepsSection from './home/StepsSection.astro';
 import WhySection from './home/WhySection.astro';
@@ -348,6 +349,8 @@ const img = (p: ResponsiveImage) => ({
   <StepsSection locale={locale} photos={stepPhotos.map((p) => p.photo)} />
 
   {reviews.length > 0 && <ReviewsSection locale={locale} reviews={reviews} />}
+
+  <FaqSection locale={locale} contactUrl={contactUrl || undefined} />
 
   <!-- Call to action. -->
   <section class="mx-auto max-w-5xl px-4 py-20 sm:px-6">
