@@ -16,6 +16,16 @@
   ::view-transition-group(listing-photo) {
     animation-duration: 320ms;
     animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+    overflow: clip;
+  }
+
+  /* Card block (4:3 photo + fade) and listing photo have different shapes: both fill the
+     morphing box like a cover photo instead of stretching, and cross-fade, so the card's fade
+     dissolves smoothly in both directions. */
+  ::view-transition-old(listing-photo),
+  ::view-transition-new(listing-photo) {
+    height: 100%;
+    object-fit: cover;
   }
 }
 

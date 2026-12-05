@@ -38,10 +38,10 @@ test.describe('view transitions', () => {
     expect(css).toContain('prefers-reduced-motion');
   });
 
-  test('the card photo and the listing photo share a transition key', async ({ page }) => {
+  test('the card photo block and the listing photo share a transition key', async ({ page }) => {
     await page.goto('/');
     const card = page.getByTestId('listing-card').filter({ hasText: 'Laureles' }).first();
-    const key = await card.locator('img').getAttribute('data-transition-key');
+    const key = await card.locator('.card-media').getAttribute('data-transition-key');
     expect(key).toBe('apartamento-con-balcon-en-laureles-medellin-a1b2');
 
     await card.getByRole('link').click();
