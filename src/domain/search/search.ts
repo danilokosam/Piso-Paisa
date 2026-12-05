@@ -29,6 +29,8 @@ export const SearchFiltersSchema = z.object({
   parkingMin: z.optional(z.int().check(z.minimum(0), z.maximum(10))),
   amenities: z.array(AmenitySchema),
   sort: z.enum(SORT_OPTIONS),
+  /** Only listings the visitor saved in this browser (BR-78). */
+  onlyFavorites: z.optional(z.literal(true)),
 });
 
 export type SearchFilters = z.infer<typeof SearchFiltersSchema>;
@@ -78,6 +80,8 @@ function sortKey(item: CatalogItem, filters: SearchFilters): number {
 export function searchCatalog(
   items: readonly CatalogItem[],
   filters: SearchFilters,
+  /** Ids saved by the visitor (client-side favourites, BR-78); used with `onlyFavorites`. */
+  favorites: ReadonlySet<string> = new Set(),
 ): CatalogItem[] {
   const tokens = normalizeText(filters.query ?? '')
     .split(' ')
@@ -99,6 +103,7 @@ export function searchCatalog(
     if (strata.size > 0 && !strata.has(item.stratum)) return false;
     if (area && !inRange(item.areaM2, area)) return false;
     if (filters.amenities.some((a) => !item.amenities.includes(a))) return false;
+    if (filters.onlyFavorites && !favorites.has(item.id)) return false;
     return true;
   };
 

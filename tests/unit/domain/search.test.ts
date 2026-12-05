@@ -266,3 +266,22 @@ describe('searchCatalog', () => {
     });
   });
 });
+
+describe('favourites filter', () => {
+  const a = catalogItem({ id: 'a0000000-0000-4000-8000-000000000001', slug: 'a' });
+  const b = catalogItem({ id: 'a0000000-0000-4000-8000-000000000002', slug: 'b' });
+
+  it('is ignored unless requested', () => {
+    expect(slugs(searchCatalog([a, b], filters(), new Set([a.id])))).toHaveLength(2);
+  });
+
+  it('keeps only the saved listings', () => {
+    expect(slugs(searchCatalog([a, b], filters({ onlyFavorites: true }), new Set([b.id])))).toEqual(
+      ['b'],
+    );
+  });
+
+  it('shows nothing when nothing is saved', () => {
+    expect(searchCatalog([a, b], filters({ onlyFavorites: true }))).toEqual([]);
+  });
+});

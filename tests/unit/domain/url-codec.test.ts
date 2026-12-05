@@ -80,3 +80,15 @@ describe('search URL codec (BR-75)', () => {
     });
   });
 });
+
+describe('favourites parameter', () => {
+  it('round-trips as fav=1', () => {
+    expect(parse('fav=1').onlyFavorites).toBe(true);
+    expect(filtersToQuery({ ...DEFAULT_FILTERS, onlyFavorites: true })).toBe('fav=1');
+  });
+
+  it('ignores any other value', () => {
+    expect(parse('fav=yes').onlyFavorites).toBeUndefined();
+    expect(parse('').onlyFavorites).toBeUndefined();
+  });
+});
