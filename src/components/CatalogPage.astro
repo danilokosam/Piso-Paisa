@@ -4,6 +4,7 @@ import Banknote from '@lucide/astro/icons/banknote';
 import Bath from '@lucide/astro/icons/bath';
 import BedDouble from '@lucide/astro/icons/bed-double';
 import Car from '@lucide/astro/icons/car';
+import Bookmark from '@lucide/astro/icons/bookmark';
 import Check from '@lucide/astro/icons/check';
 import ChevronDown from '@lucide/astro/icons/chevron-down';
 import ChevronLeft from '@lucide/astro/icons/chevron-left';
@@ -66,6 +67,7 @@ const filterText = {
   bathrooms: dict.listing.bathrooms,
   parking: dict.listing.parking,
   stratum: dict.filters.stratum,
+  favorites: dict.favorites.chip,
   subregions: dict.subregions,
   municipalities: Object.fromEntries(
     MUNICIPALITIES.filter((m) => usedMunicipalities.has(m.id)).map((m) => [m.id, m.name]),
@@ -152,6 +154,28 @@ const roomFilters = [
 
       <!-- One column in the sidebar and on phones; more when the panel is wide (tablets). -->
       <div class="mt-4 grid gap-x-6 border-t border-line-soft text-sm [&_fieldset>legend]:float-left [&_fieldset>legend]:w-full [&_fieldset>legend+*]:clear-both @xl:grid-cols-2 @4xl:grid-cols-3 [&>*]:border-b [&>*]:border-line-soft [&>*]:py-4 [&>*:last-child]:border-b-0 [&>*:last-child]:pb-0">
+        <!-- Favourites view (BR-78): a form field, so it lives in the URL like any filter. -->
+        <label
+          class="flex cursor-pointer items-center justify-between gap-3 font-medium"
+          hidden
+          data-favorites-filter
+        >
+          <span class="flex items-center gap-1.5">
+            <Bookmark class={iconClass} />
+            {dict.favorites.only}
+          </span>
+          <span class="relative inline-flex h-6 w-11 shrink-0">
+            <input
+              type="checkbox"
+              name="fav"
+              value="1"
+              role="switch"
+              class="peer absolute inset-0 size-full cursor-pointer appearance-none rounded-full bg-line-strong transition-colors checked:bg-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+            />
+            <span class="pointer-events-none absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow transition-transform peer-checked:translate-x-5 motion-reduce:transition-none"></span>
+          </span>
+        </label>
+
         <label class="block">
           <span class={labelRow}>
             <Search class={iconClass} />
@@ -385,7 +409,9 @@ const roomFilters = [
 
       <div id="empty-state" hidden class="rounded-lg bg-surface p-8 text-center shadow-sm">
         <SearchX class="mx-auto mb-2 size-10 text-faint" />
-        <p>{dict.catalog.empty}</p>
+        <p data-empty-text data-favorites-empty={dict.favorites.empty}>
+          {dict.catalog.empty}
+        </p>
         <button
           id="clear-filters"
           type="button"
