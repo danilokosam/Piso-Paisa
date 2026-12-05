@@ -1,0 +1,86 @@
+---
+import type { Locale } from '../domain/shared/locale';
+import { format, t } from '../i18n/translate';
+
+/**
+ * Min/max filter (price, area): two typed boxes, which work without JavaScript, plus a
+ * two-thumb slider that the catalog script reveals and keeps in sync with the boxes.
+ * The sliders have no `name`: only the boxes are submitted / encoded in the URL.
+ */
+interface Props {
+  locale: Locale;
+  kind: 'price' | 'area';
+  legend: string;
+  minName: string;
+  maxName: string;
+  minLabel: string;
+  maxLabel: string;
+}
+
+const { locale, kind, legend, minName, maxName, minLabel, maxLabel } = Astro.props;
+const dict = t(locale);
+const box =
+  'block min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-1.5 focus-within:border-teal-600 focus-within:ring-2 focus-within:ring-teal-600/30';
+const input =
+  'w-full min-w-0 border-0 bg-transparent p-0 font-medium text-slate-900 tabular-nums placeholder:text-slate-400 focus:outline-none';
+// Price boxes are text so they can show thousands separators; the script reads digits only.
+const numberAttributes =
+  kind === 'price'
+    ? ({ type: 'text', inputmode: 'numeric', autocomplete: 'off' } as const)
+    : ({ type: 'number', min: '0', step: '1', inputmode: 'numeric' } as const);
+const name = kind === 'price' ? dict.filters.chipPrice : dict.filters.chipArea;
+---
+
+<fieldset data-range-filter={kind}>
+  <legend class="mb-2 flex w-full items-center gap-1.5 font-medium">
+    <slot name="icon" />
+    {legend}
+  </legend>
+  <div class="grid grid-cols-2 gap-2">
+    <label class={box} data-focus-ring>
+      <span class="block text-xs text-slate-500">{dict.filters.min}</span>
+      <input
+        name={minName}
+        {...numberAttributes}
+        aria-label={minLabel}
+        data-range-input="min"
+        class={input}
+      />
+    </label>
+    <label class={box} data-focus-ring>
+      <span class="block text-xs text-slate-500">{dict.filters.max}</span>
+      <input
+        name={maxName}
+        {...numberAttributes}
+        aria-label={maxLabel}
+        data-range-input="max"
+        class={input}
+      />
+    </label>
+  </div>
+  <div data-range-slider hidden class="range-slider relative mx-2.5 mt-4 mb-1 h-6">
+    <div class="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-slate-200"></div>
+    <div
+      data-range-fill
+      class="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-teal-700"
+    ></div>
+    <input
+      type="range"
+      min="0"
+      max="100"
+      step="1"
+      value="0"
+      data-range-thumb="min"
+      aria-label={format(dict.filters.sliderMin, { name })}
+    />
+    <input
+      type="range"
+      min="0"
+      max="100"
+      step="1"
+      value="100"
+      data-range-thumb="max"
+      aria-label={format(dict.filters.sliderMax, { name })}
+    />
+  </div>
+</fieldset>

@@ -78,7 +78,7 @@ test.describe('keyboard', () => {
             style.boxShadow !== 'none'
           );
         };
-        // Catalog cards draw the focus ring around the whole card, not the title link.
+        // Catalog cards and the min/max boxes draw the ring around the whole box.
         // Its Tailwind ring variable is only set while the link inside has keyboard focus.
         const ring = el.closest('[data-focus-ring]');
         const ringOn = (node: Element) =>
