@@ -87,10 +87,11 @@ const roomFilters = [
   title={dict.catalog.title}
   description={dict.site.description}
   page={{ kind: 'catalog' }}
+  wide
 >
   <h1 class="mb-4 text-2xl font-bold">{dict.catalog.heading}</h1>
 
-  <div class="grid gap-6 lg:grid-cols-[18rem_1fr]">
+  <div class="grid gap-6 lg:grid-cols-[18rem_1fr] xl:gap-8 2xl:grid-cols-[20rem_1fr]">
     <!-- GET form: also works without JavaScript; names match the URL codec (BR-75). -->
     <form
       id="filters"
@@ -324,7 +325,11 @@ const roomFilters = [
         {format(dict.catalog.results, { count: catalog.length })}
       </p>
 
-      <ul id="listing-grid" class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
+      <!-- As many columns as fit with cards at least 20rem wide: wide cards on any window. -->
+      <ul
+        id="listing-grid"
+        class="grid grid-cols-[repeat(auto-fill,minmax(min(100%,20rem),1fr))] gap-5 xl:gap-6"
+      >
         {catalog.map((item, index) => (
           <ListingCard
             item={item}

@@ -57,3 +57,19 @@ test('the keyboard focus ring outlines the whole card', async ({ page, browserNa
     .evaluate((el) => getComputedStyle(el).getPropertyValue('--tw-ring-shadow'));
   expect(ring).not.toMatch(/^s*0 0 #0000s*$/);
 });
+
+test.describe('the catalog uses the whole window', () => {
+  for (const width of [1024, 1280, 1440, 1920]) {
+    test(`at ${width}px cards are wide and there are no empty side bands`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/');
+      const grid = await page.locator('#listing-grid').boundingBox();
+      // Only the page padding (≤ 32px) is left between the grid and the window edge.
+      expect(width - ((grid?.x ?? 0) + (grid?.width ?? 0))).toBeLessThanOrEqual(32);
+      const filters = await page.locator('#filters').boundingBox();
+      expect(filters?.x ?? 999).toBeLessThanOrEqual(32);
+      const card = await page.getByTestId('listing-card').first().boundingBox();
+      expect(card?.width ?? 0).toBeGreaterThanOrEqual(320);
+    });
+  }
+});
