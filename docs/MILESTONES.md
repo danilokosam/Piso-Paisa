@@ -191,6 +191,10 @@ Notes:
       Where / Price / Space / Stratum / Amenities, each showing what is chosen; sort next to the
       results; on phones and tablets a "Filtros" button with a badge opens a full-screen sheet
       ("Ver N apartamentos"). Works without JavaScript (plain form on the page)
+- [x] Home page FAQ: 8 typical questions (es/en) in `src/content/faq.ts`, exclusive accordion
+      with a sliding answer and a plus that turns into a minus; footer credit "Hecho por
+      Danilokosam" linking to GitHub
+- [ ] Owner to replace the sample FAQ answers (`src/content/faq.ts`) with the real ones
 - [ ] Owner to review the home page texts (about us) and, before launch, choose a hero photo
       policy (today: the cover of the first featured listing)
 
