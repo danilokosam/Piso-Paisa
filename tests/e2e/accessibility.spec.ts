@@ -8,6 +8,7 @@ const LISTING = '/apartamentos/apartamento-con-balcon-en-laureles-medellin-a1b2/
 for (const [name, path] of [
   ['catalog (es)', '/'],
   ['catalog (en)', '/en/'],
+  ['catalog, page 2', '/?page=2'],
   ['listing (es)', LISTING],
   ['listing (en)', '/en/apartments/apartamento-con-balcon-en-laureles-medellin-a1b2/'],
   ['not found', '/no-existe/'],

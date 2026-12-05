@@ -5,7 +5,8 @@ import { expect, type Page, test } from '@playwright/test';
  * Visitors never download from Supabase, so the CSP can keep `img-src 'self'`.
  */
 async function imagesOf(page: Page) {
-  return page.locator('main img').evaluateAll((imgs) =>
+  // Visible photos only: cards on other catalog pages are hidden and never load (BR-77).
+  return page.locator('main img:visible').evaluateAll((imgs) =>
     (imgs as HTMLImageElement[]).map((img) => ({
       src: img.src,
       currentSrc: img.currentSrc,
@@ -22,7 +23,7 @@ for (const path of ['/', '/apartamentos/apartamento-con-balcon-en-laureles-medel
   test(`photos on ${path} are same-origin responsive WebP variants`, async ({ page, baseURL }) => {
     await page.goto(path);
     // Load lazy images too.
-    for (const img of await page.locator('main img').all()) {
+    for (const img of await page.locator('main img:visible').all()) {
       await img.scrollIntoViewIfNeeded();
       await expect
         .poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth))

@@ -1,4 +1,5 @@
 import type { CatalogItem } from '../domain/search/catalog-item';
+import { PAGE_PARAM, pageFromQuery, pageLinks, paginate } from '../domain/search/pagination';
 import { searchCatalog } from '../domain/search/search';
 import { filtersFromQuery, filtersToQuery } from '../domain/search/url-codec';
 
@@ -47,12 +48,78 @@ function readDataset(): CatalogItem[] {
   return node?.textContent ? (JSON.parse(node.textContent) as CatalogItem[]) : [];
 }
 
+interface Pager {
+  nav: HTMLElement;
+  prev: HTMLAnchorElement;
+  next: HTMLAnchorElement;
+  list: HTMLElement;
+  status: HTMLElement;
+}
+
+function findPager(): Pager | undefined {
+  const nav = document.getElementById('pagination');
+  const prev = nav?.querySelector<HTMLAnchorElement>('[data-page-prev]');
+  const next = nav?.querySelector<HTMLAnchorElement>('[data-page-next]');
+  const list = nav?.querySelector<HTMLElement>('[data-page-list]');
+  const status = nav?.querySelector<HTMLElement>('[data-page-status]');
+  return nav && prev && next && list && status ? { nav, prev, next, list, status } : undefined;
+}
+
+const fill = (template: string | undefined, values: Record<string, number>) =>
+  Object.entries(values).reduce(
+    (text, [k, v]) => text.replace(`{${k}}`, String(v)),
+    template ?? '',
+  );
+
+/** Points a pager link at a page, or disables it (`aria-disabled`, no href) when out of range. */
+function setLink(link: HTMLAnchorElement, page: number | undefined, hrefOf: (p: number) => string) {
+  if (page === undefined) {
+    link.removeAttribute('href');
+    link.setAttribute('aria-disabled', 'true');
+    delete link.dataset['page'];
+  } else {
+    link.href = hrefOf(page);
+    link.removeAttribute('aria-disabled');
+    link.dataset['page'] = String(page);
+  }
+}
+
+function renderPager(pager: Pager, page: number, pageCount: number, hrefOf: (p: number) => string) {
+  pager.nav.hidden = pageCount <= 1;
+  setLink(pager.prev, page > 1 ? page - 1 : undefined, hrefOf);
+  setLink(pager.next, page < pageCount ? page + 1 : undefined, hrefOf);
+  pager.status.textContent = fill(pager.nav.dataset['status'], { page, count: pageCount });
+
+  const items = pageLinks(page, pageCount).map((link) => {
+    const li = document.createElement('li');
+    if (link === 'gap') {
+      li.textContent = '…';
+      li.className = 'px-1 text-slate-500';
+      li.setAttribute('aria-hidden', 'true');
+      return li;
+    }
+    const a = document.createElement('a');
+    a.href = hrefOf(link);
+    a.dataset['page'] = String(link);
+    a.textContent = String(link);
+    a.setAttribute('aria-label', fill(pager.nav.dataset['pageLabel'], { page: link }));
+    a.className =
+      'inline-flex size-11 items-center justify-center rounded-full text-sm font-medium tabular-nums ' +
+      (link === page ? 'bg-teal-700 text-white' : 'text-slate-700 hover:bg-slate-100');
+    if (link === page) a.setAttribute('aria-current', 'page');
+    li.append(a);
+    return li;
+  });
+  pager.list.replaceChildren(...items);
+}
+
 export function initCatalog(): void {
   const form = document.getElementById('filters');
   const grid = document.getElementById('listing-grid');
   const count = document.getElementById('result-count');
   const empty = document.getElementById('empty-state');
   const clear = document.getElementById('clear-filters');
+  const pager = findPager();
   if (!(form instanceof HTMLFormElement) || !grid || !count || !empty) return;
 
   const items = readDataset();
@@ -61,13 +128,22 @@ export function initCatalog(): void {
     if (card.dataset['id']) cards.set(card.dataset['id'], card);
   }
 
-  const render = (params: URLSearchParams) => {
+  const urlFor = (query: string, page: number) => {
+    const params = new URLSearchParams(query);
+    if (page > 1) params.set(PAGE_PARAM, String(page));
+    const search = params.toString();
+    return `${location.pathname}${search ? `?${search}` : ''}`;
+  };
+
+  /** Shows the requested page of results; `push` adds a history entry (page changes only). */
+  const render = (params: URLSearchParams, requestedPage: number, push = false) => {
     // Untrusted input: the codec validates every parameter (BR-75).
     const filters = filtersFromQuery(params);
     const results = searchCatalog(items, filters);
-    const visible = new Set(results.map((r) => r.id));
+    const { page, pageCount, start, end } = paginate(results.length, requestedPage);
+    const onPage = new Set(results.slice(start, end).map((r) => r.id));
 
-    for (const [id, card] of cards) card.hidden = !visible.has(id);
+    for (const [id, card] of cards) card.hidden = !onPage.has(id);
     for (const result of results) {
       const card = cards.get(result.id);
       if (card) grid.append(card); // re-order in place
@@ -79,23 +155,47 @@ export function initCatalog(): void {
     empty.hidden = results.length > 0;
 
     const query = filtersToQuery(filters);
-    const url = `${location.pathname}${query ? `?${query}` : ''}`;
-    if (url !== `${location.pathname}${location.search}`) history.replaceState(null, '', url);
+    if (pager) renderPager(pager, page, pageCount, (p) => urlFor(query, p));
+
+    const url = urlFor(query, page);
+    if (url !== `${location.pathname}${location.search}`) {
+      if (push) history.pushState(null, '', url);
+      else history.replaceState(null, '', url);
+    }
   };
 
   const initial = new URLSearchParams(location.search);
   queryToForm(form, filtersToQueryParams(initial));
-  render(initial);
+  render(initial, pageFromQuery(initial));
 
-  form.addEventListener('input', () => render(formToQuery(form)));
-  form.addEventListener('change', () => render(formToQuery(form)));
+  // Any filter change starts again from page 1.
+  form.addEventListener('input', () => render(formToQuery(form), 1));
+  form.addEventListener('change', () => render(formToQuery(form), 1));
   form.addEventListener('submit', (event) => {
     event.preventDefault();
-    render(formToQuery(form));
+    render(formToQuery(form), 1);
   });
   clear?.addEventListener('click', () => {
     form.reset();
-    render(new URLSearchParams());
+    render(new URLSearchParams(), 1);
+  });
+
+  pager?.nav.addEventListener('click', (event) => {
+    const link = (event.target as Element).closest<HTMLAnchorElement>('a[data-page]');
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+    event.preventDefault();
+    render(formToQuery(form), Number(link.dataset['page']), true);
+    // Back to the top of the results, and keyboard/screen-reader focus with it.
+    count.focus({ preventScroll: true });
+    const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    count.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+  });
+
+  // Back/forward between pages restores filters and page from the URL.
+  addEventListener('popstate', () => {
+    const params = new URLSearchParams(location.search);
+    queryToForm(form, filtersToQueryParams(params));
+    render(params, pageFromQuery(params));
   });
 }
 

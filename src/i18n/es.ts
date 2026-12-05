@@ -24,6 +24,13 @@ export const es = {
     clearFilters: 'Limpiar filtros',
     viewDetails: 'Ver detalles',
   },
+  pagination: {
+    label: 'Páginas de resultados',
+    previous: 'Anterior',
+    next: 'Siguiente',
+    page: 'Página {page}',
+    status: 'Página {page} de {count}',
+  },
   filters: {
     price: 'Precio (COP)',
     area: 'Área (m²)',

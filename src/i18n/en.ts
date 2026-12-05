@@ -23,6 +23,13 @@ export const en: Dictionary = {
     clearFilters: 'Clear filters',
     viewDetails: 'View details',
   },
+  pagination: {
+    label: 'Result pages',
+    previous: 'Previous',
+    next: 'Next',
+    page: 'Page {page}',
+    status: 'Page {page} of {count}',
+  },
   filters: {
     price: 'Price (COP)',
     area: 'Area (m²)',
