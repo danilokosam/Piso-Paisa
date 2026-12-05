@@ -71,11 +71,19 @@ test.describe('keyboard', () => {
       const visible = await page.evaluate(() => {
         const el = document.activeElement as HTMLElement | null;
         if (!el || el === document.body) return true;
-        const style = getComputedStyle(el);
-        return (
-          (style.outlineStyle !== 'none' && style.outlineWidth !== '0px') ||
-          style.boxShadow !== 'none'
-        );
+        const shows = (node: Element) => {
+          const style = getComputedStyle(node);
+          return (
+            (style.outlineStyle !== 'none' && style.outlineWidth !== '0px') ||
+            style.boxShadow !== 'none'
+          );
+        };
+        // Catalog cards draw the focus ring around the whole card, not the title link.
+        // Its Tailwind ring variable is only set while the link inside has keyboard focus.
+        const ring = el.closest('[data-focus-ring]');
+        const ringOn = (node: Element) =>
+          !/^s*0 0 #0000s*$/.test(getComputedStyle(node).getPropertyValue('--tw-ring-shadow'));
+        return shows(el) || (ring !== null && ringOn(ring));
       });
       expect(visible, `focus indicator on tab stop ${i + 1}`).toBe(true);
     }

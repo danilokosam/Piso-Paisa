@@ -20,8 +20,9 @@ import { AMENITIES } from '../domain/apartment/amenities';
 import { MUNICIPALITIES, SUBREGIONS } from '../domain/location/antioquia';
 import { OPERATION_FILTERS, SORT_OPTIONS } from '../domain/search/search';
 import type { Locale } from '../domain/shared/locale';
-import { format, t } from '../i18n/translate';
+import { format, localizedText, t } from '../i18n/translate';
 import { IMAGE_SIZES } from '../infrastructure/responsive-image';
+import { excerpt } from '../presentation/listing-view';
 import { loadSiteData } from '../infrastructure/site-data';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { safeJson } from '../seo/structured-data';
@@ -34,7 +35,11 @@ interface Props {
 
 const { locale } = Astro.props;
 const dict = t(locale);
-const { catalog, image } = await loadSiteData();
+const { catalog, apartments, image } = await loadSiteData();
+// Card teasers come from the full listings (same order as the catalog) and stay in the HTML:
+// the embedded catalog JSON keeps no descriptions (ADR 0006). The card shows two lines
+// (line-clamp); the 180-character cut only bounds the HTML.
+const teasers = apartments.map((a) => excerpt(localizedText(a.description, locale), 180));
 const covers = await Promise.all(
   catalog.map((item) => item.coverImage && image(item.coverImage, IMAGE_SIZES.card)),
 );
@@ -319,9 +324,15 @@ const roomFilters = [
         {format(dict.catalog.results, { count: catalog.length })}
       </p>
 
-      <ul id="listing-grid" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <ul id="listing-grid" class="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
         {catalog.map((item, index) => (
-          <ListingCard item={item} locale={locale} image={covers[index]} eager={index < 3} />
+          <ListingCard
+            item={item}
+            locale={locale}
+            image={covers[index]}
+            excerpt={teasers[index] ?? ''}
+            eager={index < 3}
+          />
         ))}
       </ul>
 
