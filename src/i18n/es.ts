@@ -42,6 +42,61 @@ export const es = {
     ctaText: 'Escríbenos y te ayudamos a encontrar el hogar o la inversión ideal en Antioquia.',
     ctaButton: 'Escríbenos',
     ctaMessage: 'Hola, vi Piso-Paisa y quiero información sobre sus apartamentos.',
+    whyEyebrow: 'Por qué Piso-Paisa',
+    whyHeading: 'Una forma más clara de buscar apartamento en Antioquia',
+    whyIntro:
+      'Somos un negocio familiar paisa. Publicamos cada apartamento con fotos reales, precio en pesos y los datos que de verdad importan, para que decidas con calma.',
+    why: [
+      {
+        title: 'Fotos reales, precios reales',
+        text: 'Cada apartamento tiene sus propias fotos y su precio en pesos colombianos, sin sorpresas ni letras pequeñas. Lo que ves es lo que visitas.',
+      },
+      {
+        title: 'Conocemos cada barrio',
+        text: 'Laureles, Envigado, Sabaneta, Rionegro… Te contamos el estrato, el transporte y la vida del sector antes de que vayas.',
+      },
+      {
+        title: 'Te acompañamos hasta la firma',
+        text: 'Coordinamos las visitas, resolvemos tus dudas y te guiamos con los papeles, en venta o en arriendo.',
+      },
+      {
+        title: 'Hablas directo con nosotros',
+        text: 'Sin call centers ni formularios eternos: nos escribes por WhatsApp y te responde una persona que conoce el apartamento.',
+      },
+    ],
+    whyChecklist: ['Visita', 'Documentos', 'Firma'],
+    whyChat: '¡Hola! ¿Puedo visitarlo el sábado?',
+    whyChatReply: 'Claro, te esperamos a las 10 a. m.',
+    photosEyebrow: 'Galería',
+    photosHeading: 'Así se viven nuestros apartamentos',
+    photosIntro:
+      'Espacios reales en Medellín y todo Antioquia. Toca una foto para ver el apartamento.',
+    pauseMotion: 'Pausar el movimiento',
+    viewListing: 'Ver apartamento',
+    stepsEyebrow: 'Paso a paso',
+    stepsHeading: 'Cómo encontrar tu apartamento',
+    steps: [
+      {
+        title: 'Busca y filtra',
+        text: 'Elige venta o arriendo, municipio, precio, habitaciones y estrato. Los resultados aparecen al instante.',
+      },
+      {
+        title: 'Guarda tus favoritos',
+        text: 'Toca el ícono de guardar y compara tus opciones cuando quieras, sin crear una cuenta.',
+      },
+      {
+        title: 'Agenda una visita',
+        text: 'Escríbenos por WhatsApp desde el apartamento que te gustó y acordamos el día y la hora.',
+      },
+      {
+        title: 'Firma y estrena',
+        text: 'Te acompañamos con la negociación y los documentos hasta que recibas las llaves.',
+      },
+    ],
+    stepLabel: 'Paso {number}',
+    reviewsEyebrow: 'Opiniones',
+    reviewsHeading: 'Familias que ya encontraron su hogar',
+    reviewsStars: '{count} de 5 estrellas',
   },
   favorites: {
     save: 'Guardar en favoritos: {title}',

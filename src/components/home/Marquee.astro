@@ -1,0 +1,22 @@
+---
+/**
+ * Endless horizontal row (home page). The items are rendered twice; the copy is `inert` and
+ * hidden from assistive technology, so keyboard and screen-reader users meet each item once.
+ * Motion and pausing live in styles/home.css (static, scrollable row with reduced motion).
+ */
+interface Props {
+  /** Tailwind arbitrary-property classes, e.g. `[--marquee-duration:70s]`. */
+  class?: string;
+  reverse?: boolean;
+}
+
+const { class: extra, reverse = false } = Astro.props;
+const items = await Astro.slots.render('default');
+---
+
+<div class:list={['marquee', reverse && 'marquee-reverse', extra]} data-marquee>
+  <div class="marquee-track">
+    <ul class="marquee-group" set:html={items} />
+    <ul class="marquee-group marquee-copy" aria-hidden="true" inert set:html={items} />
+  </div>
+</div>

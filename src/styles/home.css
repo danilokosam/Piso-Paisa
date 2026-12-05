@@ -1,0 +1,263 @@
+/*
+  Home page motion, CSS only (no animation library, no inline styles: the strict CSP holds).
+  - Time-based: the hero entrance and the marquees.
+  - Scroll-driven (`animation-timeline`): reveals, the stacked "why" cards, the pinned steps.
+  Browsers without scroll-driven animations, and visitors who prefer reduced motion, get the
+  same content laid out statically.
+
+  NOTE: `animation-timeline` always goes in its own rule (a more specific selector). The CSS
+  minifier otherwise folds it into the `animation` shorthand, which browsers reject.
+*/
+
+/* No opacity fade: text keeps its full contrast at every frame (WCAG 1.4.3, axe). */
+@keyframes home-rise {
+  from {
+    translate: 0 2rem;
+    filter: blur(6px);
+  }
+}
+
+@keyframes home-zoom {
+  from {
+    scale: 1.1;
+  }
+}
+
+@keyframes home-marquee {
+  to {
+    translate: -50% 0;
+  }
+}
+
+@keyframes home-stack-shrink {
+  0%,
+  45% {
+    scale: 1;
+    filter: brightness(1);
+  }
+  100% {
+    scale: 0.92;
+    filter: brightness(0.92);
+  }
+}
+
+@keyframes home-steps-slide {
+  from {
+    translate: 100vw 0;
+  }
+  to {
+    translate: calc(100vw - 100% - 4rem) 0;
+  }
+}
+
+/* Scale only: the title keeps full contrast at every step (WCAG 1.4.3). */
+@keyframes home-steps-title {
+  from {
+    scale: 1.15;
+  }
+  to {
+    scale: 1;
+  }
+}
+
+/* ── Hero entrance ──────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-photo {
+    animation: home-zoom 2.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .hero-rise {
+    animation: home-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--rise-step, 0) * 140ms + 150ms);
+  }
+}
+
+/* ── Reveal on scroll ───────────────────────────────────────────────────────── */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: home-rise linear both;
+      animation-range: entry 0% entry 80%;
+    }
+
+    main .reveal {
+      animation-timeline: view();
+    }
+  }
+}
+
+/* ── Stacked cards (sticky; each one shrinks as the next slides over it) ───── */
+.why-stack > li {
+  position: sticky;
+  top: calc(5.5rem + var(--stack-index, 0) * 1.5rem);
+}
+
+.why-stack > li:nth-child(2) {
+  --stack-index: 1;
+}
+
+.why-stack > li:nth-child(3) {
+  --stack-index: 2;
+}
+
+.why-stack > li:nth-child(4) {
+  --stack-index: 3;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .why-stack {
+      timeline-scope: --why-2, --why-3, --why-4;
+    }
+
+    .why-stack > li:nth-child(2) {
+      view-timeline: --why-2 block;
+    }
+
+    .why-stack > li:nth-child(3) {
+      view-timeline: --why-3 block;
+    }
+
+    .why-stack > li:nth-child(4) {
+      view-timeline: --why-4 block;
+    }
+
+    /* A card shrinks while the next one travels up to its sticky place. */
+    .why-stack > li > .why-card {
+      transform-origin: 50% 0;
+      animation: home-stack-shrink linear both;
+      animation-range: cover 0% cover calc(100vh - 7rem);
+    }
+
+    .why-stack > li:nth-child(1) > .why-card {
+      animation-timeline: --why-2;
+    }
+
+    .why-stack > li:nth-child(2) > .why-card {
+      animation-timeline: --why-3;
+    }
+
+    .why-stack > li:nth-child(3) > .why-card {
+      animation-timeline: --why-4;
+    }
+
+    .why-stack > li:nth-child(4) > .why-card {
+      animation: none;
+    }
+  }
+}
+
+/* ── Marquees (photo strip, reviews) ────────────────────────────────────────── */
+.marquee-track {
+  display: flex;
+  width: max-content;
+}
+
+.marquee-group {
+  display: flex;
+  gap: var(--marquee-gap, 1rem);
+  padding-inline-end: var(--marquee-gap, 1rem);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .marquee {
+    overflow: hidden;
+    mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  }
+
+  .marquee-track {
+    animation: home-marquee var(--marquee-duration, 60s) linear infinite;
+  }
+
+  .marquee-reverse .marquee-track {
+    animation-direction: reverse;
+  }
+
+  /* WCAG 2.2.2: hovering, focusing or the "pause" switch stops the motion. */
+  .marquee:hover .marquee-track,
+  .marquee:focus-within .marquee-track,
+  [data-motion-section]:has([data-motion-toggle]:checked) .marquee-track {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee {
+    overflow-x: auto;
+  }
+
+  .marquee-copy {
+    display: none;
+  }
+}
+
+/* ── Pinned steps: big title, cards crossing it from right to left ─────────── */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+    .steps {
+      height: 320vh;
+      view-timeline: --steps block;
+    }
+
+    .steps-pin {
+      position: sticky;
+      top: 0;
+      display: flex;
+      height: 100vh;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .steps-title {
+      position: absolute;
+      inset-inline: 0;
+      text-align: center;
+      padding-inline: 2rem;
+      font-size: clamp(3.5rem, 7vw, 7rem);
+      line-height: 1;
+      animation: home-steps-title linear both;
+      animation-range: contain 0% contain 30%;
+    }
+
+    .steps .steps-title {
+      animation-timeline: --steps;
+    }
+
+    .steps-track {
+      position: relative;
+      display: flex;
+      width: max-content; /* the slide distance is the row's real length */
+      /* Start from the window's left edge (not the centred container's), so the end lines up. */
+      left: calc((100% - 100vw) / 2);
+      flex-wrap: nowrap;
+      animation: home-steps-slide linear both;
+      animation-range: contain 5% contain 95%;
+    }
+
+    .steps .steps-track {
+      animation-timeline: --steps;
+    }
+
+    .steps-track > li {
+      width: 22rem;
+      flex: none;
+    }
+
+    .steps-track > li:nth-child(even) {
+      translate: 0 3rem;
+    }
+  }
+}
+
+/* ── Section eyebrow ────────────────────────────────────────────────────────── */
+.home-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-brand-700);
+}
+
+[data-theme='dark'] .home-eyebrow {
+  color: var(--color-brand-300);
+}

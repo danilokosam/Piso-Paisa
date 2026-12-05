@@ -1,0 +1,83 @@
+---
+import Star from '@lucide/astro/icons/star';
+import type { Testimonial } from '../../content/testimonials';
+import type { Locale } from '../../domain/shared/locale';
+import { format, t } from '../../i18n/translate';
+import Marquee from './Marquee.astro';
+import MotionToggle from './MotionToggle.astro';
+
+/** Reviews in two rows that drift in opposite directions. */
+interface Props {
+  locale: Locale;
+  reviews: Testimonial[];
+}
+
+const { locale, reviews } = Astro.props;
+const dict = t(locale);
+const half = Math.ceil(reviews.length / 2);
+const rows = [reviews.slice(0, half), reviews.slice(half)].filter((r) => r.length > 0);
+const avatarColours = [
+  'bg-brand-100 text-brand-800',
+  'bg-mint-200 text-mint-900',
+  'bg-coral-100 text-coral-950',
+  'bg-amber-100 text-amber-900',
+];
+---
+
+<section class="overflow-hidden py-20" data-motion-section aria-labelledby="reviews-heading">
+  <div class="reveal mx-auto max-w-3xl px-4 text-center">
+    <p class="home-eyebrow">{dict.home.reviewsEyebrow}</p>
+    <h2 id="reviews-heading" class="mt-3 text-3xl font-bold text-balance sm:text-4xl">
+      {dict.home.reviewsHeading}
+    </h2>
+    <div class="mt-5">
+      <MotionToggle label={dict.home.pauseMotion} />
+    </div>
+  </div>
+
+  <div class="mt-10 space-y-4">
+    {rows.map((row, rowIndex) => (
+      <Marquee
+        reverse={rowIndex === 1}
+        class={rowIndex === 1 ? '[--marquee-duration:85s]' : '[--marquee-duration:75s]'}
+      >
+        {row.map((review, index) => (
+          <li class="flex w-80 shrink-0 flex-col gap-4 rounded-3xl border border-line-soft bg-surface p-6 shadow-sm">
+            <p
+              class="flex gap-0.5 text-amber-500"
+              role="img"
+              aria-label={format(dict.home.reviewsStars, { count: review.rating })}
+            >
+              {Array.from({ length: 5 }, (_, star) => (
+                <Star
+                  class:list={[
+                    'size-4',
+                    star < review.rating ? 'fill-current' : 'text-line-strong',
+                  ]}
+                />
+              ))}
+            </p>
+            <blockquote class="flex-1 text-sm leading-relaxed text-ink-soft">
+              {review.text[locale]}
+            </blockquote>
+            <p class="flex items-center gap-3">
+              <span
+                aria-hidden="true"
+                class:list={[
+                  'inline-flex size-10 items-center justify-center rounded-full text-sm font-bold',
+                  avatarColours[(rowIndex * half + index) % avatarColours.length],
+                ]}
+              >
+                {review.name.charAt(0)}
+              </span>
+              <span>
+                <span class="block text-sm font-semibold">{review.name}</span>
+                <span class="block text-xs text-muted">{review.detail[locale]}</span>
+              </span>
+            </p>
+          </li>
+        ))}
+      </Marquee>
+    ))}
+  </div>
+</section>

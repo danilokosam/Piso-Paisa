@@ -80,6 +80,9 @@ export const IMAGE_SIZES = Object.freeze({
   homeHero: '100vw',
   homeStrip: '(min-width: 1024px) 30vw, 85vw',
   homeFeatured: '(min-width: 1024px) 45vw, 85vw',
+  homeWhy: '(min-width: 1152px) 560px, (min-width: 768px) 50vw, 100vw',
+  homeStep: '(min-width: 640px) 352px, 100vw',
+  homeMarquee: '(min-width: 640px) 256px, 224px',
   /** Thumbnails under the main photo (w-24 / sm:w-32). */
   thumb: '(min-width: 640px) 128px, 96px',
 });

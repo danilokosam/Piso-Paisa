@@ -180,6 +180,9 @@ Notes:
       strip, featured gallery (4 listings), call to action (WhatsApp when configured)
 - [x] The catalog moved to `/apartamentos/` ↔ `/en/apartments/`; header navigation
       (Inicio / Apartamentos)
+- [x] Home page motion, CSS only (scroll-driven animations, static fallback): hero entrance,
+      reveals, stacked "why" cards, photo marquee, pinned steps, two-row reviews marquee
+- [x] Sample reviews shown only in demo builds (`src/content/testimonials.ts`)
 - [ ] Owner to review the home page texts (about us) and, before launch, choose a hero photo
       policy (today: the cover of the first featured listing)
 

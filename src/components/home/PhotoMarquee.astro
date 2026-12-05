@@ -1,0 +1,77 @@
+---
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import MapPin from '@lucide/astro/icons/map-pin';
+import { findMunicipality } from '../../domain/location/antioquia';
+import type { CatalogItem } from '../../domain/search/catalog-item';
+import type { Locale } from '../../domain/shared/locale';
+import { listingPath } from '../../i18n/routes';
+import { localizedText, t } from '../../i18n/translate';
+import type { ResponsiveImage } from '../../infrastructure/responsive-image';
+import Marquee from './Marquee.astro';
+import MotionToggle from './MotionToggle.astro';
+
+/** Endless row of tall listing photos; hover shows where it is and a link to it. */
+interface Props {
+  locale: Locale;
+  photos: { item: CatalogItem; photo: ResponsiveImage }[];
+}
+
+const { locale, photos } = Astro.props;
+const dict = t(locale);
+---
+
+<section class="overflow-hidden py-20" data-motion-section aria-labelledby="photos-heading">
+  <div class="reveal mx-auto max-w-3xl px-4 text-center">
+    <p class="home-eyebrow">{dict.home.photosEyebrow}</p>
+    <h2 id="photos-heading" class="mt-3 text-3xl font-bold text-balance sm:text-4xl">
+      {dict.home.photosHeading}
+    </h2>
+    <p class="mt-4 text-pretty text-ink-soft">{dict.home.photosIntro}</p>
+    <div class="mt-5">
+      <MotionToggle label={dict.home.pauseMotion} />
+    </div>
+  </div>
+
+  <Marquee class="mt-10 [--marquee-duration:70s]">
+    {photos.map(({ item, photo }) => (
+      <li class="w-56 shrink-0 sm:w-64">
+        <a
+          href={listingPath(locale, item.slug)}
+          class="group relative block aspect-[3/4] overflow-hidden rounded-3xl bg-brand-950 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
+        >
+          <img
+            src={photo.src}
+            srcset={photo.srcset}
+            sizes={photo.sizes}
+            width={photo.width}
+            height={photo.height}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            class="size-full scale-[1.01] object-cover transition duration-700 group-hover:scale-110 motion-reduce:transition-none"
+          />
+          <span
+            aria-hidden="true"
+            class="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-slate-950/80 to-transparent"
+          />
+          <span class="absolute inset-x-4 bottom-4">
+            <span class="block text-sm leading-snug font-semibold text-balance">
+              {localizedText(item.title, locale)}
+            </span>
+            <span class="mt-1 flex items-center gap-1 text-xs text-white/80">
+              <MapPin class="size-3.5 shrink-0 text-coral-400" />
+              {findMunicipality(item.municipalityId)?.name}
+            </span>
+          </span>
+          <span
+            aria-hidden="true"
+            class="absolute top-1/2 left-1/2 inline-flex -translate-1/2 items-center gap-1 rounded-full bg-white/90 px-4 py-2 text-sm font-semibold text-slate-900 opacity-0 shadow-lg backdrop-blur-sm transition group-hover:opacity-100 group-focus-visible:opacity-100"
+          >
+            {dict.home.viewListing}
+            <ArrowUpRight class="size-4" />
+          </span>
+        </a>
+      </li>
+    ))}
+  </Marquee>
+</section>
