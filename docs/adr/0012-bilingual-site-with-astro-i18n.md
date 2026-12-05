@@ -13,6 +13,8 @@ investors), with a language switch button, without hurting SEO.
 - Use Astro's built-in i18n routing: Spanish is the default locale **without prefix** (`/`),
   English under `/en/`. Route segments are localized
   (`/apartamentos/<slug>` ↔ `/en/apartments/<slug>`).
+- Pages: the home page at the root (`/` ↔ `/en/`); the catalog with filters at
+  `/apartamentos/` ↔ `/en/apartments/`, next to the listings it links to (since 2026-12).
 - Both versions are **pre-rendered static pages**; the switcher is a plain link to the
   equivalent page in the other language (no client-side translation).
 - `<html lang>`, `hreflang` alternates, localized `<title>`/meta and sitemap alternates on
