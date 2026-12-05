@@ -121,6 +121,30 @@
  * Two-thumb range slider (catalog price / area filters). Both native range inputs overlap the
  * same track; only their thumbs take pointer events, so either thumb can be dragged.
  */
+/* With scripting on, the scripts will show the price slider (filter-panel.ts), the favourites
+   switch (catalog.ts) and the header favourites link (favorites.ts): keep their room from the first paint so the panel does not jump (CLS).
+   Without scripting they stay fully hidden.
+   Important declarations in a layer outrank unlayered ones, so this must live in the same layer
+   as the preflight [hidden] rule (base), where its higher specificity wins. */
+@layer base {
+  @media (scripting: enabled) {
+    .range-slider[hidden] {
+      display: block !important;
+      visibility: hidden;
+    }
+
+    [data-favorites-filter][hidden] {
+      display: flex !important;
+      visibility: hidden;
+    }
+
+    #favorites-link[hidden] {
+      display: inline-flex !important;
+      visibility: hidden;
+    }
+  }
+}
+
 .range-slider input[type='range'] {
   position: absolute;
   inset: 0 -0.6875rem;

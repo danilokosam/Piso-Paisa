@@ -67,3 +67,28 @@ test('the footer separates the year from the site name', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('footer')).toContainText(/© \d{4} Piso-Paisa · /);
 });
+
+test('controls shown by scripts keep their room: the page does not jump on load', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'layout-shift entries are Chromium-only');
+  await page.setViewportSize({ width: 412, height: 823 });
+  await page.addInitScript(() => {
+    const shifts: number[] = [];
+    (window as unknown as { shifts: number[] }).shifts = shifts;
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries())
+        shifts.push((entry as unknown as { value: number }).value);
+    }).observe({ type: 'layout-shift', buffered: true });
+  });
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 }); // scripts run after first paint
+  await page.goto('/');
+  await expect(page.getByRole('switch', { name: 'Solo mis favoritos' })).toBeVisible();
+  await page.waitForTimeout(500);
+  const total = await page.evaluate(() =>
+    (window as unknown as { shifts: number[] }).shifts.reduce((a, b) => a + b, 0),
+  );
+  expect(total).toBeLessThan(0.01);
+});
