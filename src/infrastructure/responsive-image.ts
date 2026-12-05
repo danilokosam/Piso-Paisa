@@ -73,7 +73,8 @@ export type ImageResolver = ReturnType<typeof createImageResolver>;
 
 /** Responsive `sizes` hints matching the page layouts. */
 export const IMAGE_SIZES = Object.freeze({
-  card: '(min-width: 1280px) 360px, (min-width: 640px) 50vw, 100vw',
+  /** Catalog grid: columns of at least 20rem filling the window (≤ ~45vw beside the filters). */
+  card: '(min-width: 1024px) 45vw, (min-width: 704px) 50vw, 100vw',
   hero: '(min-width: 1152px) 1120px, 100vw',
   /** Thumbnails under the main photo (w-24 / sm:w-32). */
   thumb: '(min-width: 640px) 128px, 96px',

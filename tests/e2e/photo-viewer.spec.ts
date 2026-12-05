@@ -75,14 +75,27 @@ test.describe('photo viewer (zoom)', () => {
     await page.goto(LISTING);
     await mainPhoto(page).click();
     await expect(page.locator('.pswp__item[aria-hidden="false"] .pswp__img').first()).toBeVisible();
-    await page.waitForTimeout(400); // opening animation
-    const fit = await zoomOf(page);
+    // Wait for the opening animation to settle (a fixed delay is flaky on a busy machine).
+    let fit = 0;
+    await expect
+      .poll(async () => {
+        const previous = fit;
+        fit = await zoomOf(page);
+        return fit > 0 && fit === previous;
+      })
+      .toBe(true);
 
     await page.getByRole('button', { name: 'Acercar o alejar' }).click();
     await expect.poll(() => zoomOf(page)).toBeGreaterThan(fit * 1.5);
+    const zoomed = await zoomOf(page);
 
+    // Zooming out returns to "fit". PhotoSwipe may settle on a slightly different fit than on
+    // opening (e.g. full screen width on phones), so compare with the zoomed size instead.
     await page.getByRole('button', { name: 'Acercar o alejar' }).click();
-    await expect.poll(() => zoomOf(page)).toBeLessThan(fit * 1.05);
+    await expect.poll(() => zoomOf(page)).toBeLessThan(zoomed / 1.4);
+    // …and once the animation ends the photo fits the screen again.
+    const screen = page.viewportSize()?.width ?? Infinity;
+    await expect.poll(() => zoomOf(page)).toBeLessThanOrEqual(screen + 1);
   });
 
   test('the viewer shows the photos as thumbnails at the bottom', async ({ page }) => {
