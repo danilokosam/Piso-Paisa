@@ -17,8 +17,13 @@ interface Props {
   description: string;
   /** The page in language-neutral terms; null for pages without translations (404). */
   page: PageRef | null;
-  /** Absolute URL of the social preview image. */
+  /**
+   * Absolute URL of the social preview image (a listing's cover photo). Without one, pages use
+   * the brand card in public/og/ (scripts/generate-og-images.ts).
+   */
   ogImage?: string | undefined;
+  /** Its description; defaults to the page title. */
+  ogImageAlt?: string | undefined;
   /** Use the whole window width (catalog grid) instead of the reading-width column. */
   wide?: boolean;
   /**
@@ -28,7 +33,16 @@ interface Props {
   home?: boolean;
 }
 
-const { locale, title, description, page, ogImage, wide = false, home = false } = Astro.props;
+const {
+  locale,
+  title,
+  description,
+  page,
+  ogImage,
+  ogImageAlt,
+  wide = false,
+  home = false,
+} = Astro.props;
 /** Shared by header, main and footer so their edges line up. */
 const container =
   wide || home
@@ -40,6 +54,10 @@ const canonical = new URL(Astro.url.pathname, site).toString();
 const alternates = page ? alternatePaths(page) : null;
 const otherLocale: Locale = locale === 'es' ? 'en' : 'es';
 const fullTitle = title.includes(dict.site.name) ? title : `${title} | ${dict.site.name}`;
+/** Link preview: always a 1200×630 JPEG, the size WhatsApp, Facebook, X and LinkedIn show large. */
+const share = ogImage
+  ? { url: ogImage, alt: ogImageAlt ?? fullTitle }
+  : { url: new URL(`/og/piso-paisa-${locale}.jpg`, site).toString(), alt: dict.site.shareImageAlt };
 const navLinks = [
   { kind: 'home', href: homePath(locale), label: dict.nav.home },
   { kind: 'catalog', href: catalogPath(locale), label: dict.nav.catalog },
@@ -76,8 +94,16 @@ const pill = home
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content={locale === 'es' ? 'es_CO' : 'en_US'} />
-    {ogImage && <meta property="og:image" content={ogImage} />}
-    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    <meta property="og:image" content={share.url} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={share.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={share.url} />
+    <meta name="twitter:image:alt" content={share.alt} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="sitemap" href="/sitemap.xml" />
     <slot name="head" />

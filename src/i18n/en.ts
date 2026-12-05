@@ -9,6 +9,12 @@ export const en: Dictionary = {
       'Catalog of apartments for sale and rent in Medellín and across Antioquia, Colombia. Prices in Colombian pesos.',
     skipToContent: 'Skip to content',
     footer: 'Apartments for sale and rent in Antioquia, Colombia.',
+    shareHighlights: [
+      'For sale and rent',
+      'Medellín and all of Antioquia',
+      'Direct help on WhatsApp',
+    ],
+    shareImageAlt: 'Piso-Paisa: find your next home in Antioquia. Apartments for sale and rent.',
   },
   nav: {
     label: 'Main',

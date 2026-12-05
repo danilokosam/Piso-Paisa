@@ -71,7 +71,6 @@ const place = (item: CatalogItem) =>
   `${item.neighborhood}, ${findMunicipality(item.municipalityId)?.name ?? ''}`;
 const contactUrl = env.contactWhatsapp && whatsappUrl(env.contactWhatsapp, dict.home.ctaMessage);
 const catalog_ = catalogPath(locale);
-const ogImage = heroPhoto && new URL(heroPhoto.src, Astro.site ?? Astro.url).toString();
 const eyebrow = 'home-eyebrow';
 const roundButton =
   'inline-flex size-11 items-center justify-center rounded-full bg-surface text-ink shadow-md ring-1 ring-line-soft transition hover:bg-subtle disabled:opacity-40 disabled:shadow-none';
@@ -89,7 +88,6 @@ const img = (p: ResponsiveImage) => ({
   title={dict.home.title}
   description={dict.site.description}
   page={{ kind: 'home' }}
-  ogImage={ogImage}
   home
 >
   <!-- Hero: full-bleed photo with the header floating over it. -->

@@ -38,7 +38,7 @@ interface Props {
 
 const { locale, apartment } = Astro.props;
 const dict = t(locale);
-const { env, image } = await loadSiteData();
+const { env, image, shareImage } = await loadSiteData();
 
 const title = localizedText(apartment.title, locale);
 const description = localizedText(apartment.description, locale);
@@ -96,7 +96,8 @@ const jsonLd = listingJsonLd(apartment, {
   url,
   imageUrls: photos.map((p) => absolute(p.src)),
 });
-const cover = photos[0];
+const cover = apartment.images[0];
+const shareUrl = cover && absolute(await shareImage(cover));
 ---
 
 <BaseLayout
@@ -104,7 +105,8 @@ const cover = photos[0];
   title={`${title} · ${place}`}
   description={description.slice(0, 160)}
   page={{ kind: 'listing', slug: apartment.slug }}
-  ogImage={cover && absolute(cover.src)}
+  ogImage={shareUrl}
+  ogImageAlt={photos[0]?.alt}
 >
   <script slot="head" is:inline type="application/ld+json" set:html={safeJson(jsonLd)} />
   <a

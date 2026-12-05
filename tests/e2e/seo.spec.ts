@@ -47,3 +47,50 @@ test.describe('SEO', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText('Página no encontrada');
   });
 });
+
+test.describe('link previews (WhatsApp, Facebook, X)', () => {
+  for (const [path, card] of [
+    ['/', 'piso-paisa-es.jpg'],
+    ['/en/', 'piso-paisa-en.jpg'],
+    ['/apartamentos/', 'piso-paisa-es.jpg'],
+  ] as const) {
+    test(`${path} shares the brand card in its language`, async ({ page, request }) => {
+      await page.goto(path);
+      const meta = (selector: string) => page.locator(selector).getAttribute('content');
+      const image = await meta('meta[property="og:image"]');
+      expect(new URL(image ?? '').pathname).toBe(`/og/${card}`);
+      expect(await meta('meta[property="og:image:width"]')).toBe('1200');
+      expect(await meta('meta[property="og:image:height"]')).toBe('630');
+      expect(await meta('meta[property="og:image:alt"]')).toContain('Piso-Paisa');
+      expect(await meta('meta[name="twitter:card"]')).toBe('summary_large_image');
+      expect(await meta('meta[name="twitter:image"]')).toBe(image);
+      expect(await meta('meta[name="twitter:description"]')).toBe(
+        await meta('meta[name="description"]'),
+      );
+
+      const response = await request.get(new URL(image ?? '').pathname);
+      expect(response.status()).toBe(200);
+      expect(response.headers()['content-type']).toBe('image/jpeg');
+      // WhatsApp drops preview images over ~300 KB.
+      expect((await response.body()).byteLength).toBeLessThan(300_000);
+    });
+  }
+
+  test('a listing shares its own cover photo', async ({ page }) => {
+    await page.goto('/apartamentos/apartamento-con-balcon-en-laureles-medellin-a1b2/');
+    const image = await page.locator('meta[property="og:image"]').getAttribute('content');
+    expect(new URL(image ?? '').pathname).toMatch(/^\/_astro\/.+\.jpe?g$/);
+    await expect(page.locator('meta[property="og:image:width"]')).toHaveAttribute(
+      'content',
+      '1200',
+    );
+    const response = await page.request.get(new URL(image ?? '').pathname);
+    expect(response.headers()['content-type']).toBe('image/jpeg');
+    expect((await response.body()).byteLength).toBeLessThan(300_000);
+    await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute(
+      'content',
+      image ?? '',
+    );
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', /Laureles/);
+  });
+});
