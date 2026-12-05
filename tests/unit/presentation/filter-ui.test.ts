@@ -81,6 +81,7 @@ describe('activeFilterChips', () => {
     bathrooms: 'Baños',
     parking: 'Parqueaderos',
     stratum: 'Estrato',
+    favorites: 'Favoritos',
     subregion: (id) => `Sub ${id}`,
     municipality: (id) => `Mun ${id}`,
     amenity: (id) => `Am ${id}`,
@@ -117,6 +118,10 @@ describe('activeFilterChips', () => {
       'Estrato 4',
       'Am pool',
     ]);
+  });
+
+  it('shows the favourites view first', () => {
+    expect(chips({ onlyFavorites: true, operation: 'sale' })).toEqual(['Favoritos', 'Venta']);
   });
 
   it('joins min and max into one range chip', () => {

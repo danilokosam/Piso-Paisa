@@ -10,6 +10,18 @@ export const en: Dictionary = {
     skipToContent: 'Skip to content',
     footer: 'Apartments for sale and rent in Antioquia, Colombia.',
   },
+  favorites: {
+    save: 'Save to favourites: {title}',
+    saveShort: 'Save',
+    saved: 'Saved',
+    link: 'Favourites',
+    linkLabel: 'Favourites ({count})',
+    only: 'Only my favourites',
+    chip: 'Favourites',
+    empty:
+      "You haven't saved any apartments yet. Tap the save icon on an apartment and you'll find it here.",
+    note: 'Saved in this browser only.',
+  },
   theme: {
     dark: 'Dark mode',
   },
