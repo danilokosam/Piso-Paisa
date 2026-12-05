@@ -1,4 +1,7 @@
 @import 'tailwindcss';
+/* Owner's reference typeface: Plus Jakarta Sans (variable, self-hosted so font-src 'self' holds;
+   unicode-range means browsers download only the latin subsets they need). */
+@import '@fontsource-variable/plus-jakarta-sans';
 
 /* ── Theme ─────────────────────────────────────────────────────────────────────
    Palette chosen by the owner: lavender #9FA0FF (brand), mint #D5E8E6, cream #FFF3E3 and
@@ -10,6 +13,8 @@
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 @theme {
+  --font-sans:
+    'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --color-brand-50: oklch(0.975 0.014 282);
   --color-brand-100: oklch(0.945 0.032 282);
   --color-brand-200: oklch(0.895 0.062 282);
@@ -92,15 +97,6 @@
   transform: translateX(-100%);
   background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent);
   animation: skeleton-shimmer 1.4s ease-in-out infinite;
-}
-
-/* Card photos sit on the card colour: a zoomed photo never reveals a light placeholder edge. */
-.card-media.skeleton {
-  background-color: var(--color-brand-950);
-}
-
-.card-media.skeleton::before {
-  opacity: 0.25;
 }
 
 .skeleton > img,

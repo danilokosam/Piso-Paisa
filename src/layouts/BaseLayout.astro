@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import '../styles/transitions.css';
+import latinFont from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url';
 import Bookmark from '@lucide/astro/icons/bookmark';
 import Building from '@lucide/astro/icons/building';
 import Languages from '@lucide/astro/icons/languages';
@@ -43,6 +44,8 @@ const fullTitle = title.includes(dict.site.name) ? title : `${title} | ${dict.si
     <!-- Blocking on purpose: sets the colour theme before the first paint (no flash). -->
     <script is:inline src="/theme-init.js"></script>
     <meta name="color-scheme" content="light dark" />
+    <!-- The latin subset covers Spanish and English: fetch it early so text does not reflow late. -->
+    <link rel="preload" href={latinFont} as="font" type="font/woff2" crossorigin />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
