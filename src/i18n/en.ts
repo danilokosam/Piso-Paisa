@@ -103,6 +103,7 @@ export const en: Dictionary = {
     m2: '{value} m²',
     bedrooms: '{count} bd',
     bathrooms: '{count} ba',
+    bathroomsOne: '1 ba',
     parking: '{count} pkg',
   },
   viewer: {

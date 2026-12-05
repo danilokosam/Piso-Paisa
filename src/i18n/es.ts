@@ -104,6 +104,7 @@ export const es = {
     m2: '{value} m²',
     bedrooms: '{count} hab.',
     bathrooms: '{count} baños',
+    bathroomsOne: '1 baño',
     parking: '{count} parq.',
   },
   viewer: {
