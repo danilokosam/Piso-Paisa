@@ -46,7 +46,7 @@ const ICONS: Record<Amenity, typeof Sun> = {
   air_conditioning: AirVent,
 };
 
-const { amenity, class: className = 'size-4 shrink-0 text-teal-700' } = Astro.props;
+const { amenity, class: className = 'size-4 shrink-0 text-accent' } = Astro.props;
 const Icon = ICONS[amenity];
 ---
 

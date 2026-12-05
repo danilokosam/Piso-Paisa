@@ -98,7 +98,7 @@ function renderPager(pager: Pager, page: number, pageCount: number, hrefOf: (p: 
     const li = document.createElement('li');
     if (link === 'gap') {
       li.textContent = '…';
-      li.className = 'px-1 text-slate-500';
+      li.className = 'px-1 text-muted';
       li.setAttribute('aria-hidden', 'true');
       return li;
     }
@@ -109,7 +109,7 @@ function renderPager(pager: Pager, page: number, pageCount: number, hrefOf: (p: 
     a.setAttribute('aria-label', fill(pager.nav.dataset['pageLabel'], { page: link }));
     a.className =
       'inline-flex size-11 items-center justify-center rounded-full text-sm font-medium tabular-nums ' +
-      (link === page ? 'bg-teal-700 text-white' : 'text-slate-700 hover:bg-slate-100');
+      (link === page ? 'bg-brand-600 text-white' : 'text-ink-soft hover:bg-subtle');
     if (link === page) a.setAttribute('aria-current', 'page');
     li.append(a);
     return li;
