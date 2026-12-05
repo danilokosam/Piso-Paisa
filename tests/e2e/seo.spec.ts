@@ -17,8 +17,8 @@ test.describe('SEO', () => {
     const response = await request.get('/sitemap.xml');
     expect(response.status()).toBe(200);
     const xml = await response.text();
-    // 1 catalog + 7 public listings, each in 2 languages.
-    expect(xml.match(/<url>/g)).toHaveLength(16);
+    // 1 catalog + 30 public listings, each in 2 languages (every page of results is one URL).
+    expect(xml.match(/<url>/g)).toHaveLength(62);
     expect(xml).not.toContain('borrador');
     expect(xml).not.toContain('vendido');
   });

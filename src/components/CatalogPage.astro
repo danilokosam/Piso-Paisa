@@ -5,6 +5,8 @@ import Bath from '@lucide/astro/icons/bath';
 import BedDouble from '@lucide/astro/icons/bed-double';
 import Car from '@lucide/astro/icons/car';
 import ChevronDown from '@lucide/astro/icons/chevron-down';
+import ChevronLeft from '@lucide/astro/icons/chevron-left';
+import ChevronRight from '@lucide/astro/icons/chevron-right';
 import Layers from '@lucide/astro/icons/layers';
 import MapIcon from '@lucide/astro/icons/map';
 import MapPin from '@lucide/astro/icons/map-pin';
@@ -304,11 +306,13 @@ const roomFilters = [
       </noscript>
     </form>
 
-    <section aria-live="polite">
+    <section>
       <p
         id="result-count"
         data-testid="result-count"
-        class="mb-3 text-sm text-slate-600"
+        aria-live="polite"
+        tabindex="-1"
+        class="mb-3 scroll-mt-4 text-sm text-slate-600 focus:outline-none"
         data-template={dict.catalog.results}
         data-template-one={dict.catalog.resultsOne}
       >
@@ -320,6 +324,36 @@ const roomFilters = [
           <ListingCard item={item} locale={locale} image={covers[index]} eager={index < 3} />
         ))}
       </ul>
+
+      <!--
+        Pagination (BR-77). Without JavaScript every listing is shown and this stays hidden.
+        Phones get "‹ 2 / 3 ›"; wider screens get numbered pages, filled in by catalog.ts.
+      -->
+      <nav
+        id="pagination"
+        hidden
+        aria-label={dict.pagination.label}
+        data-page-label={dict.pagination.page}
+        data-status={dict.pagination.status}
+        class="mt-8 flex items-center justify-between gap-2 sm:justify-center"
+      >
+        <a
+          data-page-prev
+          class="inline-flex min-h-11 items-center gap-1 rounded-full border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 aria-disabled:pointer-events-none aria-disabled:opacity-40"
+        >
+          <ChevronLeft class="size-4" />
+          <span>{dict.pagination.previous}</span>
+        </a>
+        <p data-page-status class="text-sm text-slate-600 tabular-nums sm:hidden"></p>
+        <ol data-page-list class="hidden items-center gap-1 sm:flex"></ol>
+        <a
+          data-page-next
+          class="inline-flex min-h-11 items-center gap-1 rounded-full border border-slate-300 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 aria-disabled:pointer-events-none aria-disabled:opacity-40"
+        >
+          <span>{dict.pagination.next}</span>
+          <ChevronRight class="size-4" />
+        </a>
+      </nav>
 
       <div id="empty-state" hidden class="rounded-lg bg-white p-8 text-center shadow-sm">
         <SearchX class="mx-auto mb-2 size-10 text-slate-400" />
