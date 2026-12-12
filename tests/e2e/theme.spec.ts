@@ -85,3 +85,11 @@ test('card photos cover their rounded frame (no light edge, even when zoomed)', 
     .evaluate((img) => parseFloat(getComputedStyle(img).scale)); // Tailwind v4 uses `scale`
   expect(scale).toBeGreaterThan(1);
 });
+
+test('catalog uses the home lime accent for listing actions', async ({ page }) => {
+  await page.goto('/apartamentos/');
+  await expect(page.locator('[data-card-cta]').first()).toHaveCSS(
+    'background-color',
+    'rgb(222, 255, 115)',
+  );
+});

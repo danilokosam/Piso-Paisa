@@ -226,6 +226,10 @@ export const en: Dictionary = {
     rented: 'Rented',
   },
   listing: {
+    copyLink: 'Copy link',
+    copied: 'Link copied',
+    copyManually: 'Select and copy the link',
+    viewMap: 'View on map',
     salePrice: 'Sale price',
     rentPrice: 'Monthly rent',
     perMonth: '/month',

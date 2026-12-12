@@ -231,6 +231,10 @@ export const es = {
     rented: 'Arrendado',
   },
   listing: {
+    copyLink: 'Copiar enlace',
+    copied: 'Enlace copiado',
+    copyManually: 'Selecciona y copia el enlace',
+    viewMap: 'Ver en el mapa',
     salePrice: 'Precio de venta',
     rentPrice: 'Arriendo mensual',
     perMonth: '/mes',
