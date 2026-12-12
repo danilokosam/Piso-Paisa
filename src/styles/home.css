@@ -1,5 +1,5 @@
 /*
-  Home page motion, CSS only (no animation library, no inline styles: the strict CSP holds).
+  Home page CSS motion (no animation library, no inline styles: the strict CSP holds).
   - Time-based: the hero entrance and the marquees.
   - Scroll-driven (`animation-timeline`): reveals, the stacked "why" cards, the pinned steps.
   Browsers without scroll-driven animations, and visitors who prefer reduced motion, get the
@@ -55,7 +55,7 @@
 /* Scale only: the title keeps full contrast at every step (WCAG 1.4.3). */
 @keyframes home-steps-title {
   from {
-    scale: 1.15;
+    scale: 0.94;
   }
   to {
     scale: 1;
@@ -71,20 +71,6 @@
   .hero-rise {
     animation: home-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
     animation-delay: calc(var(--rise-step, 0) * 140ms + 150ms);
-  }
-}
-
-/* ── Reveal on scroll ───────────────────────────────────────────────────────── */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .reveal {
-      animation: home-rise linear both;
-      animation-range: entry 0% entry 80%;
-    }
-
-    main .reveal {
-      animation-timeline: view();
-    }
   }
 }
 
@@ -193,9 +179,9 @@
   }
 }
 
-/* ── Pinned steps: big title, cards crossing it from right to left ─────────── */
+/* ── Pinned steps: big title, cards sliding below it from right to left ─────────── */
 @supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 1024px) and (min-height: 700px) {
     .steps {
       height: 320vh;
       view-timeline: --steps block;
@@ -210,18 +196,19 @@
       overflow: hidden;
     }
 
-    .steps-title {
-      position: absolute;
-      inset-inline: 0;
+    .steps-pin > div {
+      padding-block: 0;
+    }
+    main:has(.showcase) .steps-title.text-3xl {
       text-align: center;
       padding-inline: 2rem;
-      font-size: clamp(3.5rem, 7vw, 7rem);
+      font-size: clamp(2.4rem, min(4.5vw, 6vh), 4.5rem);
       line-height: 1;
       animation: home-steps-title linear both;
       animation-range: contain 0% contain 30%;
     }
 
-    .steps .steps-title {
+    main:has(.showcase) .steps .steps-title.text-3xl {
       animation-timeline: --steps;
     }
 
@@ -246,7 +233,7 @@
     }
 
     .steps-track > li:nth-child(even) {
-      translate: 0 3rem;
+      translate: 0 min(3vh, 2rem);
     }
   }
 }
@@ -327,5 +314,540 @@
   .faq-icon::before,
   .faq-icon::after {
     will-change: rotate;
+  }
+}
+
+/* Full-screen property showcase */
+body:has(.showcase) {
+  --lemon: #deff73;
+  --gutter: max(5.5vw, (100vw - 100rem)/2);
+}
+.site-header:has(+ main .showcase) > div {
+  padding: 1.45rem var(--gutter);
+  border-bottom: 1px solid #ffffff36;
+}
+.site-header:has(+ main .showcase) > div > a svg,
+.site-header:has(+ main .showcase) [aria-current] {
+  color: var(--lemon);
+}
+.showcase {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: max(49rem, 100svh);
+  padding: 8rem var(--gutter) 9rem;
+  display: grid;
+  align-content: center;
+  background: #18211e;
+  color: white;
+}
+.showcase:before,
+.hero-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.showcase:before {
+  content: '';
+  z-index: -1;
+  background:
+    linear-gradient(90deg, rgba(8, 15, 14, 0.8), rgba(8, 15, 14, 0.56) 43%, transparent 84%),
+    linear-gradient(#080e10a8, transparent 32%, transparent 58%, #070d0ed9);
+}
+.hero-copy {
+  width: min(42rem, 89vw);
+}
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-weight: 700;
+  font-size: 0.73rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+}
+.kicker:before {
+  content: '';
+  width: 0.55rem;
+  height: 0.55rem;
+  background: var(--lemon);
+  border-radius: 50%;
+  box-shadow: 0 0 0 5px #deff7326;
+  margin-left: 5px;
+}
+.showcase h1 {
+  font-size: clamp(4rem, min(6.6vw, 11vh), 8.5rem);
+  line-height: 1.04;
+  letter-spacing: -0.052em;
+  font-weight: 600;
+  white-space: nowrap;
+  margin: 1.4rem 0 0.58em;
+}
+.showcase em {
+  position: relative;
+  font:
+    italic 1.15em/1 Georgia,
+    serif;
+  letter-spacing: -0.055em;
+  color: var(--lemon);
+}
+.showcase em svg {
+  position: absolute;
+  width: 72%;
+  right: 0;
+  bottom: -0.06em;
+  height: 0.17em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.showcase form,
+.showcase label,
+.showcase button,
+.hero-copy > a,
+.property-note,
+.hero-controls,
+.hero-controls div {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.showcase form {
+  background: white;
+  color: #171c1a;
+  padding: 0.48rem;
+  border-radius: 3rem;
+  box-shadow: 0 8px 40px #0002;
+  font-size: 0.94rem;
+}
+.showcase label:first-child {
+  padding: 0 1.25rem 0 1rem;
+  border-right: 1px solid #ccc;
+  font-weight: 600;
+}
+.showcase label + label {
+  flex: 1;
+  min-width: 0;
+  margin-left: 0.5rem;
+}
+.showcase select {
+  cursor: pointer;
+  padding: 0.5rem 0.3rem;
+}
+.showcase input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.6rem 0;
+}
+.showcase input::placeholder {
+  color: #626963;
+}
+.showcase button,
+.property-note > svg {
+  cursor: pointer;
+  border-radius: 99px;
+  justify-content: center;
+  height: 3.25rem;
+}
+.showcase form button {
+  background: var(--lemon);
+  font-weight: 700;
+  padding: 0 1.55rem;
+}
+.hero-copy > a {
+  margin-top: 1.45rem;
+  font-weight: 600;
+  font-size: 0.93rem;
+  width: fit-content;
+}
+.hero-copy > a svg,
+.property-note svg:first-child {
+  color: var(--lemon);
+}
+.hero-controls,
+.property-note {
+  position: absolute;
+  bottom: 2.6rem;
+}
+.hero-controls {
+  left: var(--gutter);
+  font-size: 0.875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.hero-controls button,
+.property-note > svg {
+  width: 3.25rem;
+  border: 1px solid #fffa;
+  background: #12161540;
+  backdrop-filter: blur(14px);
+}
+.hero-controls span:first-of-type {
+  margin-left: 1rem;
+}
+.hero-controls div {
+  width: 8rem;
+  gap: 0;
+}
+.hero-controls i {
+  flex: 1;
+  height: 2px;
+  background: #ffffff63;
+}
+.hero-controls i[data-current='true'] {
+  background: var(--lemon);
+}
+.property-note {
+  right: var(--gutter);
+  gap: 1.25rem;
+  font-size: 0.875rem;
+  text-shadow: 0 1px 5px #0009;
+}
+.property-note > svg {
+  padding: 0.8rem;
+}
+.property-note strong {
+  display: block;
+  font-size: 1.23rem;
+  margin-top: 0.25rem;
+}
+[data-hero-slide]:focus-visible .property-note {
+  outline: 2px solid white;
+  outline-offset: 6px;
+}
+.showcase button:hover,
+.property-note:hover > svg {
+  background: white;
+  color: #101916;
+}
+.hero-copy > a:hover svg {
+  translate: 0.5rem;
+}
+main:has(.showcase) h2 {
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+main:has(.showcase) h2.text-3xl {
+  font-size: clamp(2.35rem, 4vw, 4.6rem);
+  line-height: 1.07;
+}
+@keyframes sketch {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes open-photo {
+  from {
+    clip-path: inset(0 0 0 100%);
+    scale: 1.14;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .showcase path {
+    stroke-dasharray: 1;
+    animation: sketch 0.85s 0.65s ease-out both;
+  }
+  .showcase button,
+  .showcase svg {
+    transition:
+      background 0.3s,
+      color 0.3s,
+      translate 0.35s;
+  }
+  [data-hero-slide]:not(:first-child) img {
+    animation: open-photo 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .property-note {
+    animation: home-rise 0.6s both;
+  }
+}
+@media (max-width: 760px) {
+  .showcase {
+    padding-block: 7rem 8rem;
+    min-height: max(40rem, 100svh);
+  }
+  .showcase:before {
+    background: linear-gradient(#080e10ad, #080e108c 60%, #080e10de);
+  }
+  .showcase h1 {
+    font-size: 11.2vw;
+    margin-bottom: 0.9em;
+  }
+  .kicker {
+    font-size: clamp(0.55rem, 2.38vw, 0.7rem);
+    letter-spacing: 0.1em;
+  }
+  .showcase form {
+    border-radius: 1.5rem;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.25rem;
+    font-size: 0.85rem;
+  }
+  .showcase label:first-child {
+    padding: 0;
+    border: 0;
+  }
+  .showcase label + label {
+    grid-row: 1;
+    grid-column: span 2;
+    border-bottom: 1px solid #ddd;
+    margin: 0 0.6rem;
+  }
+  .showcase form button {
+    height: 2.8rem;
+    padding: 0 1rem;
+  }
+  .hero-controls,
+  .property-note {
+    bottom: 1.8rem;
+    gap: 0.45rem;
+  }
+  .hero-controls button,
+  .property-note > svg {
+    width: 2.6rem;
+    height: 2.6rem;
+    padding: 0.55rem;
+  }
+  .hero-controls span,
+  .hero-controls div {
+    display: none;
+  }
+  .property-note {
+    font-size: 0.72rem;
+    max-width: 60vw;
+  }
+  .property-note strong {
+    font-size: 0.87rem;
+  }
+  .property-note svg {
+    flex-shrink: 0;
+  }
+}
+
+/* Carry the cover palette through the editorial sections. */
+main:has(.showcase) .home-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: inherit;
+}
+main:has(.showcase) .home-eyebrow::before {
+  content: '';
+  width: 1.75rem;
+  height: 0.3rem;
+  background: var(--lemon);
+  border-radius: 1rem;
+  box-shadow: inset 0 0 0 1px #18211e22;
+}
+.showcase ~ section a.bg-brand-600,
+.why-card > div:first-child > span:first-child,
+section[aria-labelledby='featured-heading'] p a,
+.home-finale a {
+  background: var(--lemon);
+  color: #18211e;
+}
+section[aria-labelledby='featured-heading'],
+.home-finale {
+  background: #17221f;
+  color: white;
+}
+.home-finale p {
+  color: #dae4df;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .showcase ~ section a.rounded-full:hover {
+    translate: 0 -3px;
+    box-shadow: 0 6px 20px #1113;
+  }
+  .showcase ~ section a.rounded-full {
+    transition:
+      translate 0.3s,
+      box-shadow 0.3s;
+  }
+}
+
+/* The first featured photo is wider, so each card starts a different
+   distance from the middle of the track. Keep swipe targets still on touch. */
+@keyframes deal-photos {
+  from {
+    translate: var(--deal-x) 2rem;
+    rotate: var(--tilt);
+    scale: 0.76;
+  }
+  to {
+    translate: 0 0;
+    rotate: 0deg;
+    scale: 1;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (min-width: 64rem) and (prefers-reduced-motion: no-preference) and (hover: hover) {
+    [data-gallery-track]:has(> :nth-child(4)) {
+      view-timeline: --deal block;
+      container-type: inline-size;
+    }
+    [data-gallery-item]:nth-child(1) {
+      --deal-x: 22cqw;
+      --tilt: -12deg;
+    }
+    [data-gallery-item]:nth-child(2) {
+      --deal-x: -10cqw;
+      --tilt: -4deg;
+    }
+    [data-gallery-item]:nth-child(3) {
+      --deal-x: -24cqw;
+      --tilt: 5deg;
+    }
+    [data-gallery-item]:nth-child(4) {
+      --deal-x: -38cqw;
+      --tilt: 13deg;
+    }
+    [data-gallery-track]:has(> :nth-child(4)) > li {
+      animation: deal-photos ease-out both;
+      animation-range: entry 0% entry 90%;
+    }
+    main [data-gallery-track]:has(> :nth-child(4)) > li {
+      animation-timeline: --deal;
+    }
+  }
+}
+
+/* The fan is laid out in its resting position even without scripting. */
+.home-finale {
+  text-align: center;
+  overflow: clip;
+  padding-top: clamp(4rem, 8vw, 9rem);
+}
+.finale-fan {
+  width: min(92vw, 75rem);
+  margin: 0 auto;
+  position: relative;
+  aspect-ratio: 3;
+}
+.finale-fan img {
+  position: absolute;
+  width: 18%;
+  height: 68%;
+  left: 41%;
+  top: 0;
+  object-fit: cover;
+  border-radius: 9%;
+  transform-origin: 50% 290%;
+  rotate: var(--angle, 0deg);
+  box-shadow: 0 10px 24px #0004;
+  border: clamp(2px, 0.32vw, 5px) solid #fbfaf3;
+}
+.finale-fan img:nth-child(1) {
+  --angle: -36deg;
+}
+.finale-fan img:nth-child(2) {
+  --angle: -24deg;
+}
+.finale-fan img:nth-child(3) {
+  --angle: -12deg;
+}
+.finale-fan img:nth-child(5) {
+  --angle: 12deg;
+}
+.finale-fan img:nth-child(6) {
+  --angle: 24deg;
+}
+.finale-fan img:nth-child(7) {
+  --angle: 36deg;
+}
+.finale-copy {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 1.55rem;
+  padding: 0 5vw 6vw;
+}
+.finale-copy > svg {
+  color: var(--lemon);
+}
+.finale-copy h2 {
+  font-size: clamp(2.2rem, 6.6vw, 7.8rem);
+  font-weight: 600;
+  line-height: 1.04;
+  max-width: 16ch;
+}
+.finale-copy p {
+  max-width: 45ch;
+  font-size: clamp(1rem, 1.3vw, 1.25rem);
+}
+.finale-signature {
+  display: flex;
+  justify-content: center;
+  color: var(--lemon);
+  font-size: 21.5vw;
+  font-weight: 700;
+  letter-spacing: -0.08em;
+  padding-right: 0.08em;
+  line-height: 1.15;
+}
+@media (max-width: 640px) {
+  .finale-fan {
+    margin-bottom: 2rem;
+  }
+  .finale-copy {
+    padding-bottom: 3rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-about [data-carousel] img,
+  .why-card img,
+  [data-gallery-item] img {
+    transition: scale 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .why-card:hover img,
+  [data-gallery-item][data-active] img {
+    scale: 1.065;
+  }
+  .why-card > div:last-child {
+    overflow: hidden;
+  }
+  .home-finale a svg:last-child {
+    transition: translate 0.35s;
+  }
+  .home-finale a:hover svg:last-child {
+    translate: 0.35rem;
+  }
+}
+@keyframes hero-retreat {
+  to {
+    scale: 0.91;
+    border-radius: 4rem;
+  }
+}
+@keyframes photo-drift {
+  from {
+    translate: 0 -6%;
+    scale: 1.15;
+  }
+  to {
+    translate: 0 6%;
+    scale: 1.15;
+  }
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .showcase {
+      animation: hero-retreat linear both;
+      animation-range: exit 0% exit 90%;
+    }
+    main .showcase {
+      animation-timeline: view();
+    }
+    .home-about [data-carousel] img {
+      animation: photo-drift linear both;
+    }
+    main .home-about [data-carousel] img {
+      animation-timeline: view();
+    }
   }
 }
