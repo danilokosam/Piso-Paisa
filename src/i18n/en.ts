@@ -25,9 +25,13 @@ export const en: Dictionary = {
   },
   home: {
     title: 'Piso-Paisa · Apartments for sale and rent in Antioquia',
-    heading: 'Find your next home in Antioquia',
-    intro:
-      'Apartments for sale and rent in Medellín and across the region. We help you find the right home or investment, with confidence.',
+    heading: 'Find your',
+    secondLine: 'next home',
+    region: 'in Antioquia',
+    intro: 'Apartments for sale and rent',
+    story: ['Explore', 'Compare', 'Choose'],
+    previousHome: 'Previous property',
+    nextHome: 'Next property',
     searchLabel: 'Search by neighbourhood, town or title',
     searchPlaceholder: 'Laureles, Envigado, Rionegro…',
     operationLabel: 'Operation',

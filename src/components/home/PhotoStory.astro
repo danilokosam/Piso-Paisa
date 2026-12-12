@@ -1,0 +1,156 @@
+---
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import type { Locale } from '../../domain/shared/locale';
+import { catalogPath } from '../../i18n/routes';
+import { t } from '../../i18n/translate';
+import type { ResponsiveImage } from '../../infrastructure/responsive-image';
+
+interface Props {
+  locale: Locale;
+  photos: ResponsiveImage[];
+}
+
+const { locale, photos } = Astro.props;
+const { home } = t(locale);
+---
+
+<section class="photo-story" aria-labelledby="story-title">
+  <div class="story-pin">
+    <div class="story-copy">
+      <h2 id="story-title">
+        {home.story.map((word) => (
+          <span>
+            <ArrowRight aria-hidden="true" />
+            {word}
+          </span>
+        ))}
+      </h2>
+      <a href={catalogPath(locale)}>
+        {home.viewAll}
+        <ArrowRight size={18} />
+      </a>
+    </div>
+    <div class="story-stage" aria-hidden="true">
+      {photos.map(({ src, srcset, sizes, width, height }) => (
+        <img {src} {srcset} {sizes} {width} {height} loading="lazy" decoding="async" alt="" />
+      ))}
+    </div>
+  </div>
+</section>
+<script>
+  import { initPhotoStory } from '../../scripts/photo-story';
+  const story = document.querySelector<HTMLElement>('.photo-story');
+  if (story) initPhotoStory(story);
+</script>
+<style>
+  .photo-story {
+    background: #e5efdf;
+    color: #17221f;
+  }
+  .story-pin {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: min(4rem, 7svh) max(5.5vw, (100vw - 106rem)/2);
+    overflow: clip;
+    gap: 2rem;
+  }
+  .story-copy {
+    position: relative;
+    z-index: 1;
+  }
+  h2 {
+    font-size: min(6.6vw, 14svh, 8rem);
+    font-weight: 600;
+    line-height: 1.13;
+  }
+  span {
+    display: flex;
+    align-items: center;
+    gap: 0.12em;
+  }
+  span :global(svg) {
+    width: 0.88em;
+    height: 0.88em;
+    stroke-width: 1.55;
+    display: none;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    border-bottom: 1px solid;
+    padding-block: 0.5rem;
+    font-size: clamp(0.77rem, 1.3vw, 1.05rem);
+    font-weight: 600;
+    margin-top: 1.6rem;
+  }
+  .story-stage {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: 1%;
+    width: min(46vw, 80svh, 54rem);
+    aspect-ratio: 1;
+    flex: none;
+  }
+  img {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: cover;
+    border-radius: 6%;
+    box-shadow: 0 6px 16px #091c141a;
+  }
+  @media (max-aspect-ratio: 1/1) {
+    .story-pin {
+      flex-direction: column;
+      justify-content: center;
+      gap: 4svh;
+    }
+    .story-copy {
+      width: 100%;
+    }
+    h2 {
+      font-size: min(12vw, 7.8svh);
+    }
+    .story-stage {
+      width: min(86vw, 48svh);
+    }
+    a {
+      margin-top: 1rem;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .photo-story {
+      height: 310svh;
+    }
+    .story-pin {
+      position: sticky;
+      top: 0;
+      height: 100svh;
+      padding-block: 0;
+    }
+    .story-stage {
+      display: block;
+      position: relative;
+      transform-style: preserve-3d;
+    }
+    img {
+      position: absolute;
+      width: 23%;
+      height: 30%;
+      top: 35%;
+      left: 38.5%;
+    }
+    span :global(svg) {
+      display: block;
+    }
+    a :global(svg) {
+      transition: translate 0.3s;
+    }
+    a:hover :global(svg) {
+      translate: 0.35rem;
+    }
+  }
+</style>

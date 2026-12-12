@@ -1,4 +1,6 @@
 ---
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import ArrowLeft from '@lucide/astro/icons/arrow-left';
 import ArrowRight from '@lucide/astro/icons/arrow-right';
 import ChevronLeft from '@lucide/astro/icons/chevron-left';
 import ChevronRight from '@lucide/astro/icons/chevron-right';
@@ -16,8 +18,9 @@ import { localizedText, t } from '../i18n/translate';
 import { IMAGE_SIZES, type ResponsiveImage } from '../infrastructure/responsive-image';
 import { loadSiteData } from '../infrastructure/site-data';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { operationOf, priceSummary, whatsappUrl } from '../presentation/listing-view';
+import { priceSummary, whatsappUrl } from '../presentation/listing-view';
 import '../styles/home.css';
+import PhotoStory from './home/PhotoStory.astro';
 import PhotoMarquee from './home/PhotoMarquee.astro';
 import FaqSection from './home/FaqSection.astro';
 import ReviewsSection from './home/ReviewsSection.astro';
@@ -58,9 +61,9 @@ const withPhotos = async (items: CatalogItem[], sizes: string) =>
   ).filter(
     (entry): entry is { item: CatalogItem; photo: ResponsiveImage } => entry.photo !== undefined,
   );
-const [heroPhoto, featuredPhotos, stripPhotos, whyPhotos, stepPhotos, marqueePhotos] =
+const [heroPhotos, featuredPhotos, stripPhotos, whyPhotos, stepPhotos, marqueePhotos] =
   await Promise.all([
-    photo(featured[0], IMAGE_SIZES.homeHero),
+    withPhotos(featured, `(orientation: portrait) 120vh, ${IMAGE_SIZES.homeHero}`),
     Promise.all(featured.map((item) => photo(item, IMAGE_SIZES.homeFeatured))),
     Promise.all(stripItems.map((item) => photo(item, IMAGE_SIZES.homeStrip))),
     withPhotos(whyItems, IMAGE_SIZES.homeWhy),
@@ -91,79 +94,89 @@ const img = (p: ResponsiveImage) => ({
   page={{ kind: 'home' }}
   home
 >
-  <!-- Hero: full-bleed photo with the header floating over it. -->
-  <section class="relative isolate flex min-h-[38rem] items-center justify-center overflow-hidden bg-brand-950 px-4 pt-28 pb-16 text-center text-white sm:min-h-[42rem] lg:min-h-[min(88vh,52rem)]">
-    {heroPhoto && (
-      <img
-        {...img(heroPhoto)}
-        alt=""
-        loading="eager"
-        fetchpriority="high"
-        decoding="async"
-        class="hero-photo absolute inset-0 -z-10 size-full object-cover"
-      />
-    )}
-    <div
-      aria-hidden="true"
-      class="absolute inset-0 -z-10 bg-linear-to-b from-slate-950/75 via-slate-950/45 to-slate-950/80"
-    ></div>
-    <div class="mx-auto max-w-3xl">
-      <h1 class="hero-rise text-4xl leading-tight font-bold text-balance sm:text-5xl lg:text-6xl">
-        {dict.home.heading}
+  <section class="showcase">
+    <div aria-live="polite">
+      {heroPhotos.map(({ item, photo }, index) => (
+        <a data-hero-slide hidden={index !== 0} href={listingPath(locale, item.slug)}>
+          <img
+            {...img(photo)}
+            alt=""
+            fetchpriority={index === 0 ? 'high' : 'low'}
+            loading={index === 0 ? 'eager' : 'lazy'}
+            class="hero-photo"
+          />
+          <span class="property-note">
+            <span>
+              <span class="flex items-center gap-1.5">
+                <MapPin size={16} /> {place(item)}
+              </span>
+              <strong>
+                {priceSummary(item, locale)[0]?.amount} {priceSummary(item, locale)[0]?.suffix}
+              </strong>
+            </span>
+            <ArrowUpRight />
+          </span>
+        </a>
+      ))}
+    </div>
+    <div class="hero-copy">
+      <p class="hero-rise kicker">{dict.home.intro}</p>
+      <h1 class="hero-rise [--rise-step:1]">
+        {dict.home.heading} <br />
+        {dict.home.secondLine} <br />
+        <em>
+          {dict.home.region}
+          <svg aria-hidden="true" viewBox="0 0 400 24" preserveAspectRatio="none">
+            <path pathLength="1" d="M4 20 Q155 -5 394 9 Q340 8 301 16" />
+          </svg>
+        </em>
       </h1>
-      <p class="hero-rise mx-auto mt-5 max-w-xl text-base text-pretty text-white/85 [--rise-step:1] sm:text-lg">
-        {dict.home.intro}
-      </p>
-
-      <!-- Plain GET form to the catalog: works without JavaScript; names match the URL codec. -->
-      <form
-        action={catalog_}
-        method="get"
-        role="search"
-        class="hero-rise mx-auto mt-8 flex max-w-2xl flex-col gap-2 rounded-3xl bg-surface p-2 [--rise-step:2] text-left text-ink shadow-xl sm:flex-row sm:items-center sm:rounded-full"
-      >
-        <label class="sr-only" for="home-op">
-          {dict.home.operationLabel}
+      <form action={catalog_} method="get" role="search" class="hero-rise [--rise-step:2]">
+        <label for="home-op">
+          <span class="sr-only">{dict.home.operationLabel}</span>
+          <select id="home-op" name="op">
+            <option value="">{dict.operations.any}</option>
+            <option value="sale">{dict.operations.sale}</option>
+            <option value="rent">{dict.operations.rent}</option>
+          </select>
         </label>
-        <select
-          id="home-op"
-          name="op"
-          class="rounded-full border-0 bg-subtle px-4 py-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-brand-500 sm:w-44"
-        >
-          <option value="">{dict.operations.any}</option>
-          <option value="sale">{dict.operations.sale}</option>
-          <option value="rent">{dict.operations.rent}</option>
-        </select>
-        <label class="sr-only" for="home-q">
-          {dict.home.searchLabel}
+        <label for="home-q">
+          <MapPin size={19} />
+          <span class="sr-only">{dict.home.searchLabel}</span>
+          <input id="home-q" name="q" type="search" placeholder={dict.home.searchPlaceholder} />
         </label>
-        <input
-          id="home-q"
-          name="q"
-          type="search"
-          placeholder={dict.home.searchPlaceholder}
-          class="min-w-0 flex-1 rounded-full border-0 bg-transparent px-4 py-3 placeholder:text-faint focus-visible:outline-2 focus-visible:outline-brand-500"
-        />
-        <button
-          type="submit"
-          class="inline-flex items-center justify-center gap-2 rounded-full bg-brand-600 px-6 py-3 font-semibold text-white transition hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500"
-        >
-          <Search class="size-4" />
-          {dict.home.search}
+        <button type="submit">
+          <Search size={19} /> {dict.home.search}
         </button>
       </form>
-      <a
-        href={catalog_}
-        class="hero-rise mt-6 inline-flex items-center gap-1.5 font-medium text-white/90 underline-offset-4 [--rise-step:3] hover:underline"
-      >
+      <a href={catalog_} class="hero-rise [--rise-step:3]">
         {dict.home.viewAll}
-        <ArrowRight class="size-4" />
+        <ArrowRight size={19} />
       </a>
     </div>
+    {heroPhotos.length > 1 && (
+      <div class="hero-controls" hidden>
+        <button aria-label={dict.home.previousHome}>
+          <ArrowLeft size={21} />
+        </button>
+        <button aria-label={dict.home.nextHome}>
+          <ArrowRight size={21} />
+        </button>
+        <span aria-hidden="true">01</span>
+        <div aria-hidden="true">
+          {heroPhotos.map((_, i) => (
+            <i data-current={i === 0} />
+          ))}
+        </div>
+        <span aria-hidden="true">0{heroPhotos.length}</span>
+      </div>
+    )}
   </section>
-
+  {marqueePhotos.length === 12 && (
+    <PhotoStory locale={locale} photos={marqueePhotos.map(({ photo }) => photo)} />
+  )}
   <!-- About: text beside a photo strip (scroll-snap; arrows added by carousel.ts). -->
-  <section class="mx-auto grid max-w-7xl items-center gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[2fr_3fr] lg:px-8">
+  <section class="home-about mx-auto grid max-w-7xl items-center gap-10 px-4 py-20 sm:px-6 lg:grid-cols-[2fr_3fr] lg:px-8">
     <div class="reveal">
       <p class={eyebrow}>{dict.home.aboutEyebrow}</p>
       <h2 class="mt-3 text-3xl font-bold sm:text-4xl">{dict.home.aboutHeading}</h2>
@@ -235,8 +248,7 @@ const img = (p: ResponsiveImage) => ({
   {marqueePhotos.length > 0 && <PhotoMarquee locale={locale} photos={marqueePhotos} />}
 
   <!--
-    Featured (BR-79): on large screens an expanding gallery (the active photo is wide and shows
-    its details; hover, focus and the arrows move it). On phones a swipeable row of cards.
+    Featured (BR-79): on large screens an expanding gallery (hover, focus and the arrows expand a photo). On phones a swipeable row of cards.
     Without JavaScript the first one is active and the row still scrolls.
   -->
   {featured.length > 0 && (
@@ -260,44 +272,26 @@ const img = (p: ResponsiveImage) => ({
                 <li
                   data-gallery-item
                   data-active={index === 0 ? 'true' : undefined}
-                  class="group/item relative w-[85%] shrink-0 snap-center overflow-hidden rounded-3xl bg-brand-950 sm:w-[60%] lg:w-auto lg:min-w-0 lg:flex-1 lg:transition-[flex-grow] lg:duration-500 lg:data-[active]:flex-[3.5] motion-reduce:transition-none"
+                  class="relative w-[85%] shrink-0 snap-center overflow-hidden rounded-3xl bg-brand-950 sm:w-[60%] lg:w-auto lg:min-w-0 lg:flex-1 lg:transition-[flex-grow] lg:duration-500 lg:data-[active]:flex-[3.5] motion-reduce:transition-none"
                 >
                   <a
                     href={listingPath(locale, item.slug)}
                     class="block h-80 text-white focus-visible:outline-none lg:h-full"
                     data-focus-ring
                   >
-                    {p && (
+                    {p ? (
                       <img
                         {...img(p)}
-                        alt=""
+                        alt={localizedText(item.title, locale)}
                         loading="lazy"
                         decoding="async"
                         class="absolute inset-0 size-full object-cover"
                       />
+                    ) : (
+                      <span class="grid h-full place-items-center p-4 text-center">
+                        {localizedText(item.title, locale)}
+                      </span>
                     )}
-                    <span
-                      aria-hidden="true"
-                      class="absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-slate-950/85 to-transparent"
-                    />
-                    <span class="absolute inset-x-0 bottom-0 flex flex-wrap items-end justify-between gap-x-4 gap-y-1 p-5 transition-opacity duration-300 lg:opacity-0 lg:group-data-[active]/item:opacity-100">
-                      <span class="min-w-0">
-                        <span class="block text-lg leading-snug font-semibold text-balance">
-                          {localizedText(item.title, locale)}
-                        </span>
-                        <span class="mt-1 flex items-center gap-1 text-sm text-white/80">
-                          <MapPin class="size-4 shrink-0 text-coral-400" />
-                          {place(item)}
-                        </span>
-                      </span>
-                      <span class="text-sm font-semibold whitespace-nowrap tabular-nums">
-                        {priceSummary(item, locale)[0]?.amount}
-                        <span class="font-normal text-white/75">
-                          {priceSummary(item, locale)[0]?.suffix}
-                        </span>
-                      </span>
-                    </span>
-                    <span class="sr-only">{` · ${dict.operations[operationOf(item)]}`}</span>
                   </a>
                 </li>
               );
@@ -352,34 +346,63 @@ const img = (p: ResponsiveImage) => ({
 
   <FaqSection locale={locale} contactUrl={contactUrl || undefined} />
 
-  <!-- Call to action. -->
-  <section class="mx-auto max-w-5xl px-4 py-20 sm:px-6">
-    <div class="reveal flex flex-col items-center gap-6 rounded-3xl bg-brand-50 p-8 text-center ring-1 ring-brand-100 sm:flex-row sm:text-left dark:bg-surface dark:ring-line-soft">
-      <span
-        aria-hidden="true"
-        class="inline-flex size-16 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white"
-      >
-        <KeyRound class="size-7" />
-      </span>
-      <div class="flex-1">
-        <h2 class="text-xl font-bold sm:text-2xl">{dict.home.ctaHeading}</h2>
-        <p class="mt-1 text-ink-soft">{dict.home.ctaText}</p>
+  <section class="home-finale" aria-labelledby="finale-title">
+    {marqueePhotos.length >= 7 && (
+      <div class="finale-fan" aria-hidden="true">
+        {marqueePhotos.slice(-7).map(({ photo }) => (
+          <img {...img(photo)} alt="" loading="lazy" decoding="async" />
+        ))}
       </div>
+    )}
+    <div class="finale-copy">
+      <KeyRound aria-hidden="true" size={40} />
+      <h2 id="finale-title">{dict.home.ctaHeading}</h2>
+      <p>{dict.home.ctaText}</p>
       <a
         href={contactUrl || catalog_}
         {...(contactUrl ? { rel: 'noopener noreferrer', target: '_blank' } : {})}
-        class="inline-flex shrink-0 items-center gap-2 rounded-full bg-brand-600 px-6 py-3 font-semibold text-white transition hover:bg-brand-700"
+        class="inline-flex items-center gap-2 rounded-full px-6 py-3 font-semibold"
       >
         {contactUrl ? <MessageCircle class="size-4" /> : null}
         {contactUrl ? dict.home.ctaButton : dict.home.viewAll}
         <ArrowRight class="size-4" />
       </a>
     </div>
+    <div class="finale-signature" aria-hidden="true">
+      {Array.from(dict.site.name).map((letter) => (
+        <span>{letter}</span>
+      ))}
+    </div>
   </section>
 </BaseLayout>
 
 <script>
+  import { initWheelScroll } from '../scripts/wheel-scroll';
+  import { initLandingMotion } from '../scripts/landing-motion';
   import { initCarousel, initGallery } from '../scripts/carousel';
   for (const root of document.querySelectorAll<HTMLElement>('[data-carousel]')) initCarousel(root);
   for (const root of document.querySelectorAll<HTMLElement>('[data-gallery]')) initGallery(root);
+
+  initLandingMotion();
+  initWheelScroll();
+  const controls = document.querySelector<HTMLElement>('.hero-controls');
+  if (controls) {
+    const slides = document.querySelectorAll<HTMLAnchorElement>('[data-hero-slide]');
+    const ticks = controls.querySelectorAll('i');
+    const counter = controls.querySelector('span');
+    let index = 0;
+    controls.hidden = false;
+    controls.querySelectorAll('button').forEach((button, i) => {
+      button.addEventListener('click', () => {
+        index = (index + (i === 0 ? -1 : 1) + slides.length) % slides.length;
+        slides.forEach((slide, j) => {
+          slide.hidden = j !== index;
+        });
+        ticks.forEach((tick, j) => {
+          tick.dataset['current'] = String(j === index);
+        });
+        if (counter) counter.textContent = String(index + 1).padStart(2, '0');
+      });
+    });
+  }
 </script>

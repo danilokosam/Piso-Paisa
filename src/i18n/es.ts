@@ -28,9 +28,13 @@ export const es = {
   },
   home: {
     title: 'Piso-Paisa · Apartamentos en venta y arriendo en Antioquia',
-    heading: 'Encuentra tu próximo hogar en Antioquia',
-    intro:
-      'Apartamentos en venta y arriendo en Medellín y todo el departamento. Te acompañamos a encontrar el hogar o la inversión ideal, con confianza.',
+    heading: 'Encuentra tu',
+    secondLine: 'próximo hogar',
+    region: 'en Antioquia',
+    intro: 'Apartamentos en venta y arriendo',
+    story: ['Explora', 'Compara', 'Elige'],
+    previousHome: 'Anterior vivienda',
+    nextHome: 'Siguiente vivienda',
     searchLabel: 'Buscar por barrio, municipio o título',
     searchPlaceholder: 'Laureles, Envigado, Rionegro…',
     operationLabel: 'Operación',

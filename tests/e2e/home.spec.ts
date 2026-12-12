@@ -61,7 +61,7 @@ test.describe('featured gallery on a large screen', () => {
     await featured(page).first().scrollIntoViewIfNeeded();
   });
 
-  test('the arrows move the wide, detailed photo', async ({ page }) => {
+  test('the arrows move the wide photo', async ({ page }) => {
     await expect(featured(page).first()).toHaveAttribute('data-active', 'true');
     await page.getByRole('button', { name: 'Destacado siguiente' }).click();
     await expect(featured(page).nth(1)).toHaveAttribute('data-active', 'true');
@@ -182,7 +182,10 @@ test.describe('home page motion', () => {
       .toBeLessThan(0.97);
   });
 
-  test('the step cards cross the pinned title while scrolling', async ({ page, browserName }) => {
+  test('the step cards slide below the pinned title while scrolling', async ({
+    page,
+    browserName,
+  }) => {
     test.skip(browserName !== 'chromium', 'scroll-driven animations: checked in Chromium');
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/');
@@ -273,4 +276,149 @@ test('marquees loop seamlessly even on a very wide screen (no gap before the res
   );
   expect(rows.length).toBe(3);
   for (const row of rows) expect(row).toEqual({ sameWidths: true, coversEnd: true });
+});
+
+test('BR-79: hero controls switch the photo and listing together', async ({ page }) => {
+  await page.goto('/');
+  const current = page.locator('[data-hero-slide]:not([hidden])');
+  await expect(current.locator('.property-note')).toBeVisible();
+  const cover = await current.locator('img').getAttribute('src');
+  await page.getByRole('button', { name: 'Siguiente vivienda' }).click();
+  await expect(current.locator('img')).not.toHaveAttribute('src', cover ?? '');
+  await expect(current).toHaveAttribute(
+    'href',
+    (await featured(page).nth(1).locator('a').getAttribute('href')) ?? '',
+  );
+  await page.getByRole('button', { name: 'Anterior vivienda' }).click();
+  await expect(current.locator('img')).toHaveAttribute('src', cover ?? '');
+});
+
+for (const [width, height] of [
+  [1440, 900],
+  [390, 844],
+  [844, 390],
+  [768, 1024],
+] as const) {
+  test(`BR-79: photo sequence follows scroll at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('/');
+    const scene = page.locator('.photo-story');
+    await expect(scene.locator('img')).toHaveCount(12);
+    const sample = (progress: number) =>
+      scene.evaluate(async (el, p) => {
+        scrollTo(0, el.getBoundingClientRect().top + scrollY + (el.clientHeight - innerHeight) * p);
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const photo = el.querySelector('img');
+        const title = el.querySelector('h2');
+        if (!photo || !title) throw Error('Missing story');
+        const box = title.getBoundingClientRect();
+        return {
+          transform: getComputedStyle(photo).transform,
+          fits:
+            box.left >= 0 &&
+            box.right <= innerWidth + 1 &&
+            box.top >= -1 &&
+            box.bottom <= innerHeight + 1 &&
+            document.documentElement.scrollWidth <= innerWidth,
+        };
+      }, progress);
+    const start = await sample(0.15);
+    const ring = await sample(0.55);
+    const grid = await sample(0.95);
+    for (const frame of [start, ring, grid]) expect(frame.fits).toBe(true);
+    expect(new Set([start.transform, ring.transform, grid.transform]).size).toBe(3);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect.poll(() => scene.evaluate((el) => el.clientHeight)).toBeLessThan(height * 1.6);
+    await expect(scene.locator('img').first()).toHaveCSS('transform', 'none');
+  });
+}
+
+test('BR-79: featured photos fan out as the gallery enters', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Native view timelines');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/');
+  const gallery = page.locator('[data-gallery-track]');
+  const rotation = (top: number) =>
+    gallery.evaluate(async (el, y) => {
+      scrollTo(0, el.getBoundingClientRect().top + scrollY - y);
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      return getComputedStyle(el.children[0] as HTMLElement).rotate;
+    }, top);
+  expect(await rotation(820)).not.toBe(await rotation(250));
+});
+
+test('BR-79: each landing section moves on entry and respects reduced motion', async ({ page }) => {
+  await page.goto('/');
+  const sections = page.locator('main > section');
+  const finale = page.locator('.home-finale');
+  await expect(finale.locator('img')).toHaveCount(7);
+  for (const section of await sections.all()) {
+    await section.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+    await expect
+      .poll(() => section.evaluate((el) => el.getAnimations({ subtree: true }).length))
+      .toBeGreaterThan(0);
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect
+    .poll(() =>
+      page
+        .locator('main')
+        .evaluate(
+          (el) =>
+            el.getAnimations({ subtree: true }).filter((a) => !(a instanceof CSSTransition)).length,
+        ),
+    )
+    .toBe(0);
+  await expect(finale.getByRole('link')).toBeVisible();
+});
+
+test('BR-79: featured images have accessible links without visible captions', async ({ page }) => {
+  await page.goto('/');
+  for (const card of await featured(page).all()) {
+    await expect(card.getByRole('link')).toHaveAccessibleName(/.+/);
+    await expect(card).toHaveText('');
+    await expect(card).not.toHaveAttribute('data-number');
+  }
+});
+
+test('BR-79: the step cards stay below their heading', async ({ page }) => {
+  await page.goto('/');
+  for (const [width, height] of [
+    [1440, 900],
+    [1024, 720],
+    [1280, 600],
+    [390, 844],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    const gap = await page.locator('.steps').evaluate(async (el) => {
+      scrollTo(
+        0,
+        el.getBoundingClientRect().top + scrollY + (el.clientHeight - innerHeight) * 0.55,
+      );
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      return (
+        Math.min(...Array.from(el.querySelectorAll('li'), (li) => li.getBoundingClientRect().top)) -
+        (el.querySelector('h2')?.getBoundingClientRect().bottom ?? Infinity)
+      );
+    });
+    expect(gap).toBeGreaterThan(10);
+  }
+});
+
+test('BR-79: wheel steps ease into position and reduced motion keeps native scrolling', async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'Desktop wheel');
+  await page.goto('/');
+  const wheel = () =>
+    page.evaluate(() =>
+      document.body.dispatchEvent(
+        new WheelEvent('wheel', { deltaY: 180, bubbles: true, cancelable: true }),
+      ),
+    );
+  expect(await wheel()).toBe(false);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(180);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  expect(await wheel()).toBe(true);
 });
