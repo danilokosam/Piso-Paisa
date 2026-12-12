@@ -85,3 +85,51 @@ test.describe('listing detail page', () => {
     expect(errors).toEqual([]);
   });
 });
+
+test('BR-14: the summary links to the map and fits beside or below the photos', async ({
+  page,
+}) => {
+  await page.goto(LAURELES);
+  const summary = page.locator('.property-summary');
+  await expect(summary.getByText('$ 480.000.000 COP')).toBeVisible();
+  await expect(summary.getByTestId('characteristic')).toHaveCount(4);
+  for (const width of [1440, 1024, 768, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    const photo = await page.getByTestId('gallery-main').boundingBox();
+    const panel = await summary.boundingBox();
+    if (!photo || !panel) throw Error('Missing property overview');
+    if (width >= 1024) expect(panel.x).toBeGreaterThan(photo.x + photo.width);
+    else expect(panel.y).toBeGreaterThan(photo.y + photo.height);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    );
+  }
+  await summary.locator('a[href="#location"]').first().click();
+  await expect(page.locator('#location')).toBeInViewport();
+});
+
+test('listing photos wrap in both directions without opening the viewer', async ({ page }) => {
+  await page.goto(LAURELES);
+  const thumbs = page.getByTestId('gallery-thumb');
+  await page.locator('[data-photo-prev]').click({ timeout: 3000 });
+  await expect(thumbs.last()).toHaveAttribute('aria-current', 'true');
+  await page.locator('[data-photo-next]').click();
+  await expect(thumbs.first()).toHaveAttribute('aria-current', 'true');
+  await expect(page.locator('.pswp')).toHaveCount(0);
+});
+
+test('listing link can be copied', async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, 'clipboard', {
+      value: {
+        writeText: async (value: string) => {
+          document.body.dataset['copied'] = value;
+        },
+      },
+    }),
+  );
+  await page.goto(LAURELES);
+  await page.getByRole('button', { name: 'Copiar enlace' }).click({ timeout: 3000 });
+  await expect(page.locator('body')).toHaveAttribute('data-copied', page.url());
+  await expect(page.getByText('Enlace copiado')).toBeVisible();
+});

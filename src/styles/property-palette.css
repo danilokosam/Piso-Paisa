@@ -1,0 +1,67 @@
+/* Shared only by the catalog and property templates. */
+body {
+  --forest: #17221f;
+  --lime: #deff73;
+  --color-brand-50: #f2f8e8;
+  --color-brand-100: #e1efda;
+  --color-brand-200: #c3dfb9;
+  --color-brand-300: #a0d4ad;
+  --color-brand-400: #7eb98d;
+  --color-brand-500: #48825d;
+  --color-brand-600: #234d3d;
+  --color-brand-700: #183c30;
+  --color-brand-800: #142e25;
+  --color-brand-900: #132920;
+  --color-brand-950: #0c1e19;
+  --color-page: #f8f9f4;
+  --color-subtle: #eff4ed;
+  --color-subtle-strong: #dfe9df;
+  --color-ink: var(--forest);
+  --color-ink-soft: #32483e;
+  --color-muted: #52635a;
+  --color-faint: #63736c;
+  --color-line: #ced8cf;
+  --color-line-strong: #98aa9b;
+  --color-line-soft: #dfe7df;
+  --color-accent: #28543e;
+}
+[data-theme='dark'] body {
+  --color-page: #0d1714;
+  --color-surface: #182520;
+  --color-subtle: #203229;
+  --color-subtle-strong: #2a4036;
+  --color-ink: #f4f8ef;
+  --color-ink-soft: #d6e5db;
+  --color-muted: #b1c7bb;
+  --color-faint: #98ada1;
+  --color-line: #41584d;
+  --color-line-strong: #637e70;
+  --color-line-soft: #30453a;
+  --color-accent: var(--lime);
+  --color-brand-600: #326447;
+}
+.site-header {
+  --color-surface: var(--forest);
+  --color-line: #ffffff55;
+  --color-line-soft: #ffffff20;
+  --color-ink: #fff;
+  --color-ink-soft: #f5faf2;
+  --color-accent: var(--lime);
+  --color-subtle: #34463f;
+  color: white;
+}
+.site-header [aria-current='page'] {
+  color: var(--lime);
+}
+[data-card-cta] {
+  background: var(--lime);
+  color: var(--forest);
+}
+article:hover [data-card-cta] {
+  background: var(--forest);
+  color: var(--lime);
+}
+.card-media span:first-child {
+  background-color: #17221fe8;
+  color: white;
+}

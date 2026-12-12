@@ -163,6 +163,25 @@ function initGallery(root: HTMLElement): void {
     current: 0,
   };
 
+  for (const button of root.querySelectorAll<HTMLButtonElement>(
+    '[data-photo-prev], [data-photo-next]',
+  )) {
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      const step = button.hasAttribute('data-photo-next') ? 1 : -1;
+      select(gallery, (gallery.current + step + slides.length) % slides.length);
+      const thumb = thumbs[gallery.current];
+      const strip = thumb?.closest('ul');
+      if (thumb && strip) {
+        const offset = thumb.getBoundingClientRect().left - strip.getBoundingClientRect().left;
+        strip.scrollBy({
+          left: offset + (thumb.offsetWidth - strip.clientWidth) / 2,
+          behavior: reducedMotion() ? 'instant' : 'smooth',
+        });
+      }
+    });
+  }
+
   thumbs.forEach((thumb, index) =>
     thumb.addEventListener('click', (event) => {
       if (!isPlainClick(event)) return;
