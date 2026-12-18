@@ -31,14 +31,6 @@ jobs:
           else
             echo "enabled=true" >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/checkout@v4
-        if: steps.config.outputs.enabled == 'true'
-      - uses: oven-sh/setup-bun@v2
-        if: steps.config.outputs.enabled == 'true'
-        with:
-          bun-version-file: package.json
-      - if: steps.config.outputs.enabled == 'true'
-        run: bun install --frozen-lockfile
       - if: steps.config.outputs.enabled == 'true'
         run: sudo apt-get install -y age
       - name: Dump and encrypt
@@ -48,7 +40,10 @@ jobs:
           umask 077
           stamp="$(date -u +%Y-%m-%d)"
           mkdir -p backup
-          bunx supabase db dump --db-url "$SUPABASE_DB_URL" --data-only --schema public -f plain.sql
+          # Supabase CLI forces SET ROLE postgres. Keep the backup login read-only.
+          docker run --rm -e SUPABASE_DB_URL postgres:17-alpine sh -ec '
+            exec pg_dump --dbname="$SUPABASE_DB_URL" --enable-row-security --data-only --schema=public
+          ' > plain.sql
           test -s plain.sql
           age --recipient "$BACKUP_AGE_RECIPIENT" --output "backup/piso-paisa-$stamp.sql.age" plain.sql
           shred -u plain.sql
