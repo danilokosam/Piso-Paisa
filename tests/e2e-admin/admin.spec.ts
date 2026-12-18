@@ -65,7 +65,48 @@ test.describe('access (BR-80, BR-81)', () => {
   });
 });
 
+test('remembers the chosen theme across login, dashboard and editor', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/admin/');
+  const toggle = page.getByRole('button', { name: 'Modo oscuro' });
+  await expect(page.locator('#login')).toBeVisible();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await signInAsAdmin(page);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.locator('#create-link a').click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await toggle.click();
+  await page.reload();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+});
+
 test.describe('create', () => {
+  test('offers help once, supports replay and keeps typed text between steps', async ({ page }) => {
+    await signInAsAdmin(page);
+    await expect(page.locator('#dashboard a[href="/admin/apartamento/"]')).toHaveCount(1);
+    await page.locator('#intro').click();
+    await expect(page.locator('.driver-popover-title')).toHaveText('Crea tu anuncio');
+    await page.keyboard.press('Escape');
+    await page.reload();
+    await expect(page.locator('#dashboard')).toBeVisible();
+    await expect(page.locator('#welcome')).toBeHidden();
+    await page.locator('#guide').click();
+    await expect(page.locator('.driver-popover')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.locator('#create-link a').click();
+    await page.locator('#next').click();
+    await expect(page.getByLabel('Título (español)')).toHaveAttribute('aria-invalid', 'true');
+    await page.getByLabel('Título (español)').fill('Apartamento en el centro');
+    await page.locator('[data-go="1"]').click();
+    await page.locator('#previous').click();
+    await expect(page.getByLabel('Título (español)')).toHaveValue('Apartamento en el centro');
+    await page.locator('#guide').click();
+    await expect(page.locator('.driver-popover-title')).toHaveText('Anuncio');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('[aria-current=step]')).toHaveAccessibleName('Paso 1, Anuncio');
+  });
   test('creates a listing with compressed photos, cover and alt text', async ({ page }) => {
     const errors = collectConsoleErrors(page);
     await signInAsAdmin(page);
@@ -78,18 +119,21 @@ test.describe('create', () => {
       .getByLabel('Descripción (español)')
       .fill('Apartamento amplio y fresco, con vista a la ciudad y cerca de todo.\nSegunda línea.');
     await page.getByLabel('Precio de venta').fill('520.000.000');
+    await page.locator('#next').click();
     await page.getByLabel('Municipio').selectOption('medellin');
     await page.getByLabel('Barrio o vereda').fill('Belén');
+    await page.locator('#next').click();
     await page.getByLabel('Estrato').selectOption('4');
     await page.getByLabel('Área (m²)').fill('92,5');
     await page.getByLabel('Habitaciones').fill('3');
     await page.getByLabel('Baños').fill('2');
     await page.getByLabel('Parqueaderos').fill('1');
     await page.getByLabel('Ascensor').check();
-    await page.getByRole('button', { name: 'Agregar campo' }).click();
-    await page.getByLabel('Nombre', { exact: true }).fill('Vista');
-    await page.getByLabel('Valor', { exact: true }).fill('A la ciudad');
+    await page.getByRole('button', { name: 'Añadir detalle' }).click();
+    await page.getByLabel('¿Qué tiene?', { exact: true }).fill('Vista');
+    await page.getByLabel('¿Cómo es o dónde está?', { exact: true }).fill('A la ciudad');
 
+    await page.locator('#next').click();
     await page.getByLabel('Agregar fotos').setInputFiles([
       { name: 'sala.jpg', mimeType: 'image/jpeg', buffer: await cameraPhoto('#e76f51') },
       { name: 'cocina.jpg', mimeType: 'image/jpeg', buffer: await cameraPhoto('#264653') },
@@ -99,6 +143,7 @@ test.describe('create', () => {
     await photos.nth(1).getByLabel('Descripción de la foto (opcional)').fill('Cocina integral');
     await photos.nth(1).getByRole('button', { name: 'Usar como portada' }).click();
     await expect(photos.first().getByText('Portada', { exact: true })).toBeVisible();
+    await page.locator('#next').click();
     await page.getByLabel('Estado').selectOption('available');
 
     await page.getByRole('button', { name: 'Guardar' }).click();
@@ -130,6 +175,7 @@ test.describe('create', () => {
   }) => {
     await signInAsAdmin(page);
     await page.getByRole('link', { name: 'Nuevo apartamento' }).click();
+    await page.getByRole('button', { name: 'Ver todo el formulario' }).click();
     await page.getByLabel('Título (español)').fill('Corto');
     await page.getByRole('button', { name: 'Guardar' }).click();
 
@@ -174,6 +220,7 @@ test.describe('edit', () => {
     );
     await expect(page.getByLabel('Precio de venta')).toHaveValue('390000000');
 
+    await page.getByRole('button', { name: 'Ver todo el formulario' }).click();
     await page.getByLabel('Título (español)').fill('Apartamento renovado en Envigado');
     await page.getByTestId('photo-item').nth(1).getByRole('button', { name: 'Quitar' }).click();
     await page.getByRole('button', { name: 'Guardar' }).click();
@@ -272,6 +319,7 @@ test.describe('loading states (skeletons)', () => {
   }) => {
     await signInAsAdmin(page);
     await page.getByRole('link', { name: 'Nuevo apartamento' }).click();
+    await page.getByRole('button', { name: 'Ver todo el formulario' }).click();
     await page.getByLabel('Agregar fotos').setInputFiles([
       {
         name: 'grande.jpg',
@@ -292,6 +340,7 @@ test.describe('publishing the public site (BR-84, BR-85)', () => {
     const listing = await seedListing();
     await signInAsAdmin(page);
     await page.goto(`/admin/apartamento/?id=${listing.id}`);
+    await page.getByRole('button', { name: 'Ver todo el formulario' }).click();
     await page.getByLabel('Barrio o vereda').fill('Envigado Centro');
     await page.getByRole('button', { name: 'Guardar' }).click();
     await expect(page.getByRole('heading', { name: 'Apartamentos' })).toBeVisible();
@@ -305,6 +354,7 @@ test.describe('publishing the public site (BR-84, BR-85)', () => {
     const listing = await seedListing();
     await signInAsAdmin(page);
     await page.goto(`/admin/apartamento/?id=${listing.id}`);
+    await page.getByRole('button', { name: 'Ver todo el formulario' }).click();
     await page.getByLabel('Barrio o vereda').fill('Envigado Centro');
     await page.getByRole('button', { name: 'Guardar' }).click();
     await expect(page.locator('#flash')).toContainText('no se pudo publicar el sitio');
@@ -373,6 +423,7 @@ test.describe('accessibility (WCAG 2.1 AA, axe)', () => {
 
     await page.goto(`/admin/apartamento/?id=${listing.id}`);
     await expect(page.getByLabel('Título (español)')).toHaveValue(/Apartamento de prueba/);
+    await page.getByRole('button', { name: 'Ver todo el formulario' }).click();
     await page.getByLabel('Título (español)').fill('');
     await page.getByRole('button', { name: 'Guardar' }).click();
     await expect(page.locator('[data-error-for="title.es"]')).toBeVisible();

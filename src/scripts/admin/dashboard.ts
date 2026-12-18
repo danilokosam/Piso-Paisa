@@ -1,3 +1,4 @@
+import { dashboardGuide } from './guide';
 import type { Apartment } from '../../domain/apartment/schema';
 import {
   type ApartmentStatus,
@@ -31,6 +32,12 @@ const statusLabels = t('es').status;
 
 export async function initDashboard(): Promise<void> {
   initTooltips();
+  const password = byId<HTMLInputElement>('password');
+  const reveal = byId('reveal');
+  reveal.onclick = () => {
+    password.type = password.type === 'password' ? 'text' : 'password';
+    reveal.setAttribute('aria-pressed', String(password.type === 'text'));
+  };
   try {
     await start();
   } finally {
@@ -57,6 +64,7 @@ function showLogin(container: AdminContainer): void {
   showSession(container, null);
 
   const form = byId<HTMLFormElement>('login-form');
+  form.prepend(byId('error'));
   form.onsubmit = async (event) => {
     event.preventDefault();
     const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
@@ -82,11 +90,13 @@ function showLogin(container: AdminContainer): void {
 }
 
 async function openDashboard(container: AdminContainer, email: string): Promise<void> {
+  byId('dashboard').before(byId('error'));
   byId('login').hidden = true;
   byId('dashboard').hidden = false;
   showSession(container, email);
   byId<HTMLButtonElement>('publish-now').onclick = () => publishNow(container);
   await Promise.all([renderList(container), renderPublishStatus(container)]);
+  dashboardGuide();
 }
 
 let publishRefresh: ReturnType<typeof setTimeout> | undefined;

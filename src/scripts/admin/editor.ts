@@ -1,3 +1,6 @@
+import { mountWizard } from './wizard';
+import { ApartmentInputSchema } from '../../domain/apartment/schema';
+import { fieldErrorsOf } from '../../domain/shared/validation';
 import type { PendingUpload } from '../../application/admin-use-cases';
 import type { Apartment, ApartmentImage } from '../../domain/apartment/schema';
 import { ImageCompressionError } from '../../ports/image-compressor';
@@ -64,6 +67,7 @@ async function start(): Promise<void> {
 
 class Editor {
   readonly #form = byId<HTMLFormElement>('editor');
+  #wizard?: ReturnType<typeof mountWizard>;
   readonly #photos: PhotoItem[] = [];
   readonly #id: string;
   readonly #mode: 'create' | 'update';
@@ -89,12 +93,20 @@ class Editor {
     byId('add-attribute').addEventListener('click', () => {
       if (byId('attributes').children.length < MAX_ATTRIBUTES) this.#addAttribute();
     });
-    byId('attributes').addEventListener('click', (event) => moveOrRemove(event, 'li'));
+    byId('attributes').addEventListener('click', (event) => {
+      moveOrRemove(event, 'li');
+      this.#syncAttributeButton();
+    });
     byId<HTMLInputElement>('photo-input').addEventListener('change', (event) => {
       const input = event.currentTarget as HTMLInputElement;
       const files = [...(input.files ?? [])];
       input.value = '';
-      void this.#addPhotos(files);
+      this.#syncAlts();
+      const save = byId<HTMLButtonElement>('save');
+      input.disabled = save.disabled = true;
+      void this.#addPhotos(files).finally(() => {
+        input.disabled = save.disabled = false;
+      });
     });
     byId('photos').addEventListener('click', (event) => this.#onPhotoAction(event));
     this.#form.addEventListener('submit', (event) => {
@@ -102,6 +114,45 @@ class Editor {
       void this.#save();
     });
     this.#renderPhotos();
+    if (this.#mode === 'create') {
+      for (const option of this.#form.querySelectorAll<HTMLOptionElement>(
+        'select[name=status] option',
+      )) {
+        if (!['draft', 'available'].includes(option.value)) option.remove();
+      }
+    }
+    this.#wizard = mountWizard(this.#form, (panel) => {
+      clearFieldErrors(this.#form);
+      showError(null);
+      this.#syncAlts();
+      const result = ApartmentInputSchema.safeParse(
+        formToInput(
+          new FormData(this.#form),
+          this.#photos.map(({ src: _src, blob: _blob, ...image }) => image),
+        ),
+      );
+      const errors: Record<string, string> = {};
+      if (!result.success)
+        for (const [path, code] of Object.entries(fieldErrorsOf(result.error))) {
+          if (
+            panel.querySelector(
+              '[data-error-for="' +
+                CSS.escape(path) +
+                '"],[data-error-for="' +
+                CSS.escape(path.split('.')[0] ?? '') +
+                '"]',
+            )
+          )
+            errors[path] = code;
+        }
+      const data = new FormData(this.#form);
+      if (panel.dataset['step'] === '0' && !data.get('salePrice') && !data.get('rentPrice'))
+        errors['salePrice'] = 'apartment.priceRequired';
+      if (!Object.keys(errors).length) return true;
+      showFieldErrors(this.#form, errors);
+      this.#wizard?.reveal();
+      return false;
+    });
   }
 
   // ── Prefill ─────────────────────────────────────────────────────────
@@ -128,6 +179,11 @@ class Editor {
 
   // ── Custom attributes ───────────────────────────────────────────────
 
+  #syncAttributeButton(): void {
+    byId<HTMLButtonElement>('add-attribute').disabled =
+      byId('attributes').childElementCount >= MAX_ATTRIBUTES;
+  }
+
   #addAttribute(values: Partial<Record<string, string>> = {}): void {
     const template = byId<HTMLTemplateElement>('attribute-template');
     const row = must(template.content.firstElementChild, 'attribute row').cloneNode(
@@ -136,7 +192,10 @@ class Editor {
     for (const input of row.querySelectorAll<HTMLInputElement>('input[data-key]')) {
       input.value = values[input.dataset['key'] ?? ''] ?? '';
     }
+    const translation = row.querySelector('details');
+    if (translation && (values['labelEn'] || values['valueEn'])) translation.open = true;
     byId('attributes').append(row);
+    this.#syncAttributeButton();
     if (Object.keys(values).length === 0) row.querySelector('input')?.focus();
   }
 
@@ -280,12 +339,14 @@ class Editor {
     progress.hidden = true;
 
     if (result.ok) {
+      this.#wizard?.saved();
       queueFlash([e.saved, warningsText(result.warnings)].join(' ').trim());
       return location.assign('/admin/');
     }
     if (result.fieldErrors) {
       showFieldErrors(this.#form, result.fieldErrors);
-      return showError('save.invalid');
+      showError('save.invalid');
+      return this.#wizard?.reveal();
     }
     showError(result.error);
   }

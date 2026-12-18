@@ -2,6 +2,9 @@
 import '../styles/global.css';
 import '../styles/admin.css';
 import Building from '@lucide/astro/icons/building';
+import CircleHelp from '@lucide/astro/icons/circle-question-mark';
+import Sun from '@lucide/astro/icons/sun';
+import Moon from '@lucide/astro/icons/moon';
 import LogOut from '@lucide/astro/icons/log-out';
 import { adminText } from '../i18n/admin';
 
@@ -18,6 +21,7 @@ const { title } = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
+    <script is:inline src="/theme-init.js"></script>
     <title>{title} · {adminText.title} · Piso-Paisa</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
@@ -26,9 +30,23 @@ const { title } = Astro.props;
       <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
         <a href="/admin/" class="flex items-center gap-2 font-bold text-accent">
           <Building class="size-5" />
-          Piso-Paisa · {adminText.title}
+          Piso Paisa
         </a>
+        <button
+          id="theme-toggle"
+          type="button"
+          hidden
+          aria-pressed="false"
+          aria-label="Modo oscuro"
+          title="Cambiar entre modo claro y oscuro"
+        >
+          <Moon size={20} class="dark:hidden" />
+          <Sun size={20} class="hidden dark:block" />
+        </button>
         <div id="session" hidden class="flex items-center gap-3 text-sm">
+          <button id="guide" type="button">
+            <CircleHelp size={18} /> Ver guía
+          </button>
           <span id="session-email" class="max-sm:sr-only"></span>
           <button
             id="sign-out"
@@ -48,3 +66,6 @@ const { title } = Astro.props;
     </main>
   </body>
 </html>
+<script>
+  import '../scripts/theme-toggle';
+</script>

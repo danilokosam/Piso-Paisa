@@ -1,4 +1,9 @@
 ---
+import FileText from '@lucide/astro/icons/file-text';
+import MapPin from '@lucide/astro/icons/map-pin';
+import Sofa from '@lucide/astro/icons/sofa';
+import ArrowRight from '@lucide/astro/icons/arrow-right';
+import Send from '@lucide/astro/icons/send';
 import ArrowDown from '@lucide/astro/icons/arrow-down';
 import ArrowLeft from '@lucide/astro/icons/arrow-left';
 import ArrowUp from '@lucide/astro/icons/arrow-up';
@@ -15,6 +20,17 @@ import { adminText } from '../../../i18n/admin';
 import { t } from '../../../i18n/translate';
 import AdminLayout from '../../../layouts/AdminLayout.astro';
 
+const steps = [
+  [FileText, 'Anuncio', 'Escribe el título, la descripción y al menos un precio.'],
+  [MapPin, 'Ubicación', 'Indica el municipio y el barrio. Tú decides si muestras la dirección.'],
+  [Sofa, 'Detalles', 'Completa las características y marca las comodidades que tiene.'],
+  [
+    ImagePlus,
+    'Fotos',
+    'Añade una foto para publicar. Puedes dejar este paso para después si guardas un borrador.',
+  ],
+  [Send, 'Revisión', 'Comprueba los datos y elige quién podrá ver el anuncio.'],
+] as const;
 const e = adminText.editor;
 const es = t('es');
 const municipalityOptions = [
@@ -71,192 +87,309 @@ const iconButton = `inline-flex items-center gap-1 ${smallButton}`;
     </div>
   </div>
 
-  <form id="editor" class="space-y-6" novalidate hidden>
-    <fieldset class={fieldset}>
-      <legend class={legend}>{e.texts}</legend>
-      <AdminField label={e.titleEs} name="title.es" attrs={{ maxlength: 120, required: true }} />
-      <AdminField label={e.titleEn} name="title.en" attrs={{ maxlength: 120 }} />
-      <AdminField
-        label={e.descriptionEs}
-        name="description.es"
-        type="textarea"
-        attrs={{ maxlength: 5000, required: true }}
-      />
-      <AdminField
-        label={e.descriptionEn}
-        name="description.en"
-        type="textarea"
-        attrs={{ maxlength: 5000 }}
-      />
-    </fieldset>
-
-    <fieldset class={fieldset}>
-      <legend class={legend}>{e.prices}</legend>
-      <p class="text-sm text-muted">{e.pricesHint}</p>
-      <div class="grid gap-4 sm:grid-cols-3">
-        <AdminField label={e.salePrice} name="salePrice" attrs={{ inputmode: 'numeric' }} />
-        <AdminField label={e.rentPrice} name="rentPrice" attrs={{ inputmode: 'numeric' }} />
-        <AdminField label={e.adminFee} name="adminFee" attrs={{ inputmode: 'numeric' }} />
-      </div>
-    </fieldset>
-
-    <fieldset class={fieldset}>
-      <legend class={legend}>{e.location}</legend>
-      <div class="grid gap-4 sm:grid-cols-2">
-        <AdminField
-          label={e.municipality}
-          name="municipalityId"
-          type="select"
-          options={municipalityOptions}
-        />
-        <AdminField label={e.neighborhood} name="neighborhood" attrs={{ maxlength: 80 }} />
-      </div>
-      <AdminField
-        label={e.address}
-        name="address"
-        attrs={{ maxlength: 150, autocomplete: 'off' }}
-        hint={e.locationHint}
-      />
-      <div>
-        <label class="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            name="showExactLocation"
-            aria-describedby="f-showExactLocation-error"
-          />
-          {e.showExactLocation}
-        </label>
-        <p
-          id="f-showExactLocation-error"
-          data-error-for="showExactLocation"
-          class="mt-1 text-sm text-red-700"
-          hidden
-        ></p>
-      </div>
-      <div class="grid gap-4 sm:grid-cols-2">
-        <AdminField label={e.latitude} name="latitude" attrs={{ inputmode: 'decimal' }} />
-        <AdminField label={e.longitude} name="longitude" attrs={{ inputmode: 'decimal' }} />
-      </div>
-    </fieldset>
-
-    <fieldset class={fieldset}>
-      <legend class={legend}>{e.characteristics}</legend>
-      <div class="grid gap-4 sm:grid-cols-3">
-        <AdminField
-          label={e.stratum}
-          name="stratum"
-          type="select"
-          options={[
-            { value: '', label: e.choose },
-            ...[1, 2, 3, 4, 5, 6].map((n) => ({ value: String(n), label: String(n) })),
-          ]}
-        />
-        <AdminField label={e.areaM2} name="areaM2" attrs={{ inputmode: 'decimal' }} />
-        <AdminField label={e.bedrooms} name="bedrooms" attrs={{ inputmode: 'numeric' }} />
-        <AdminField label={e.bathrooms} name="bathrooms" attrs={{ inputmode: 'decimal' }} />
-        <AdminField label={e.parkingSpots} name="parkingSpots" attrs={{ inputmode: 'numeric' }} />
-        <AdminField label={e.floor} name="floor" attrs={{ inputmode: 'numeric' }} />
-        <AdminField label={e.yearBuilt} name="yearBuilt" attrs={{ inputmode: 'numeric' }} />
-      </div>
-    </fieldset>
-
-    <fieldset class={fieldset}>
-      <legend class={legend}>{e.amenities}</legend>
-      <div class="grid gap-2 sm:grid-cols-3">
-        {AMENITIES.map((a) => (
-          <label class="flex items-center gap-2 text-sm">
-            <input type="checkbox" name="amenities" value={a} />
-            {es.amenities[a]}
-          </label>
+  <form id="editor" novalidate hidden>
+    <nav id="step-nav" aria-label="Pasos del anuncio">
+      <div class="step-menu">
+        {steps.map(([Icon, label], i) => (
+          <button type="button" data-go={i} aria-label={`Paso ${i + 1}, ${label}`}>
+            <Icon size={20} />
+            <span>
+              <b>{i + 1}. </b>
+              {label}
+            </span>
+          </button>
         ))}
       </div>
-      <p data-error-for="amenities" class="text-sm text-red-700" hidden></p>
-    </fieldset>
-
-    <fieldset class={fieldset}>
-      <legend class={legend}>{e.customAttributes}</legend>
-      <p class="text-sm text-muted">{e.customAttributesHint}</p>
-      <ol id="attributes" class="space-y-3"></ol>
-      <p data-error-for="customAttributes" class="text-sm text-red-700" hidden></p>
-      <button
-        id="add-attribute"
-        type="button"
-        class="inline-flex items-center gap-1 rounded border border-line px-2 py-1 text-sm"
-      >
-        <Plus class="size-4" />
-        {e.addAttribute}
+      <button type="button" id="all-steps">
+        Ver todo el formulario
       </button>
-    </fieldset>
+    </nav>
+    <div class="step-body">
+      <section data-step="0" class="step-panel">
+        <div class="step-title" tabindex="-1">
+          <small>Paso 1 de 5</small>
+          <h2>{steps[0][1]}</h2>
+          <p>{steps[0][2]}</p>
+        </div>
+        <fieldset class={fieldset}>
+          <legend class={legend}>{e.texts}</legend>
+          <AdminField
+            label={e.titleEs}
+            name="title.es"
+            hint="Mínimo 10 caracteres."
+            attrs={{
+              placeholder: 'Ej. Apartamento en Laureles',
+              maxlength: 120,
+              required: true,
+            }}
+          />
+          <AdminField
+            label={e.descriptionEs}
+            name="description.es"
+            hint="Mínimo 30 caracteres."
+            type="textarea"
+            attrs={{
+              maxlength: 5000,
+              required: true,
+              placeholder: 'Cuenta qué lo hace especial, cómo son los espacios y qué hay cerca.',
+            }}
+          />
+          <details id="english">
+            <summary>Añadir traducción al inglés (opcional)</summary>
+            <AdminField label={e.titleEn} name="title.en" attrs={{ maxlength: 120 }} />{' '}
+            <AdminField
+              label={e.descriptionEn}
+              name="description.en"
+              type="textarea"
+              attrs={{ maxlength: 5000 }}
+            />
+          </details>
+        </fieldset>
 
-    <fieldset class={fieldset}>
-      <legend class={legend}>{e.photos}</legend>
-      <p class="text-sm text-muted">{e.photosHint}</p>
-      <label
-        for="photo-input"
-        class="inline-flex cursor-pointer items-center gap-2 rounded bg-slate-800 px-3 py-2 text-sm text-white"
-      >
-        <ImagePlus class="size-4" />
-        {e.addPhotos}
-      </label>
-      <input
-        id="photo-input"
-        type="file"
-        accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
-        multiple
-        class="sr-only"
-      />
-      <p id="photo-progress" role="status" class="text-sm text-ink-soft" hidden></p>
-      <ul id="photo-errors" class="list-disc pl-5 text-sm text-red-700"></ul>
-      <ol id="photos" class="grid gap-3 sm:grid-cols-2"></ol>
-      <ol id="photo-pending" class="grid gap-3 sm:grid-cols-2" aria-hidden="true"></ol>
-      <p data-error-for="images" class="text-sm text-red-700" hidden></p>
-    </fieldset>
+        <fieldset class={fieldset}>
+          <legend class={legend}>{e.prices}</legend>
+          <p class="text-sm text-muted">{e.pricesHint}</p>
+          <div class="grid gap-4 sm:grid-cols-3">
+            <AdminField
+              label={e.salePrice}
+              name="salePrice"
+              attrs={{ placeholder: 'Ej. 350.000.000', inputmode: 'numeric' }}
+            />
+            <AdminField
+              label={e.rentPrice}
+              name="rentPrice"
+              attrs={{ placeholder: 'Ej. 1.800.000', inputmode: 'numeric' }}
+            />
+            <AdminField
+              label={e.adminFee}
+              name="adminFee"
+              attrs={{ placeholder: 'Opcional', inputmode: 'numeric' }}
+            />
+          </div>
+        </fieldset>
+      </section>
+      <section data-step="1" class="step-panel">
+        <div class="step-title" tabindex="-1">
+          <small>Paso 2 de 5</small>
+          <h2>{steps[1][1]}</h2>
+          <p>{steps[1][2]}</p>
+        </div>
+        <fieldset class={fieldset}>
+          <legend class={legend}>{e.location}</legend>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <AdminField
+              label={e.municipality}
+              name="municipalityId"
+              type="select"
+              options={municipalityOptions}
+            />
+            <AdminField label={e.neighborhood} name="neighborhood" attrs={{ maxlength: 80 }} />
+          </div>
+          <AdminField
+            label={e.address}
+            name="address"
+            attrs={{ maxlength: 150, autocomplete: 'off' }}
+            hint={e.locationHint}
+          />
+          <div>
+            <label class="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                name="showExactLocation"
+                aria-describedby="f-showExactLocation-error"
+              />
+              {e.showExactLocation}
+            </label>
+            <p
+              id="f-showExactLocation-error"
+              data-error-for="showExactLocation"
+              class="mt-1 text-sm text-red-700"
+              hidden
+            ></p>
+          </div>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <AdminField label={e.latitude} name="latitude" attrs={{ inputmode: 'decimal' }} />
+            <AdminField label={e.longitude} name="longitude" attrs={{ inputmode: 'decimal' }} />
+          </div>
+        </fieldset>
+      </section>
+      <section data-step="2" class="step-panel">
+        <div class="step-title" tabindex="-1">
+          <small>Paso 3 de 5</small>
+          <h2>{steps[2][1]}</h2>
+          <p>{steps[2][2]}</p>
+        </div>
+        <fieldset class={fieldset}>
+          <legend class={legend}>{e.characteristics}</legend>
+          <div class="grid gap-4 sm:grid-cols-3">
+            <AdminField
+              label={e.stratum}
+              name="stratum"
+              type="select"
+              options={[
+                { value: '', label: e.choose },
+                ...[1, 2, 3, 4, 5, 6].map((n) => ({ value: String(n), label: String(n) })),
+              ]}
+            />
+            <AdminField label={e.areaM2} name="areaM2" attrs={{ inputmode: 'decimal' }} />
+            <AdminField label={e.bedrooms} name="bedrooms" attrs={{ inputmode: 'numeric' }} />
+            <AdminField label={e.bathrooms} name="bathrooms" attrs={{ inputmode: 'decimal' }} />
+            <AdminField
+              label={e.parkingSpots}
+              name="parkingSpots"
+              attrs={{ inputmode: 'numeric' }}
+            />
+            <AdminField label={e.floor} name="floor" attrs={{ inputmode: 'numeric' }} />
+            <AdminField label={e.yearBuilt} name="yearBuilt" attrs={{ inputmode: 'numeric' }} />
+          </div>
+        </fieldset>
 
-    <fieldset class={fieldset}>
-      <legend class={legend}>{e.status}</legend>
-      <AdminField
-        label={e.status}
-        name="status"
-        type="select"
-        options={APARTMENT_STATUSES.map((s) => ({ value: s, label: es.status[s] }))}
-      />
-    </fieldset>
+        <fieldset class={fieldset}>
+          <legend class={legend}>{e.amenities}</legend>
+          <p class="text-muted">{e.amenitiesHint}</p>
+          <div class="grid gap-2 sm:grid-cols-3">
+            {AMENITIES.map((a) => (
+              <label class="flex items-center gap-2 text-sm">
+                <input type="checkbox" name="amenities" value={a} />
+                {es.amenities[a]}
+              </label>
+            ))}
+          </div>
+          <p data-error-for="amenities" class="text-sm text-red-700" hidden></p>
+        </fieldset>
 
-    <p data-error-for="_" class="text-sm text-red-700" hidden></p>
-    <div class="flex items-center gap-4">
-      <button
-        id="save"
-        type="submit"
-        class="inline-flex items-center gap-2 rounded bg-brand-600 px-6 py-2 font-semibold text-white disabled:opacity-60"
-        data-busy-text={e.saving}
-      >
-        <Save class="size-4" />
-        <span data-label>{e.save}</span>
-      </button>
-      <a href="/admin/" class="text-sm text-accent underline">
-        {e.back}
-      </a>
+        <fieldset class={fieldset}>
+          <legend class={legend}>{e.customAttributes}</legend>
+          <p>{e.customAttributesHint}</p>
+          <div class="rounded-xl bg-brand-50 p-4">
+            <p class="mb-2 font-semibold text-accent">Ejemplo de cómo se verá en el anuncio</p>
+            <dl class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1">
+              <dt class="text-muted">Sauna</dt>
+              <dd>En la terraza del edificio</dd>
+              <dt class="text-muted">Vista</dt>
+              <dd>A las montañas</dd>
+            </dl>
+          </div>
+          <p class="text-sm text-muted">{e.customAttributesScope}</p>
+          <ol id="attributes" class="space-y-3"></ol>
+          <p data-error-for="customAttributes" class="text-sm text-red-700" hidden></p>
+          <button
+            id="add-attribute"
+            type="button"
+            class="inline-flex items-center gap-1 rounded border border-line px-2 py-1 text-sm"
+          >
+            <Plus class="size-4" />
+            {e.addAttribute}
+          </button>
+        </fieldset>
+      </section>
+      <section data-step="3" class="step-panel">
+        <div class="step-title" tabindex="-1">
+          <small>Paso 4 de 5</small>
+          <h2>{steps[3][1]}</h2>
+          <p>{steps[3][2]}</p>
+        </div>
+        <fieldset class={fieldset}>
+          <legend class={legend}>{e.photos}</legend>
+          <p class="text-sm text-muted">{e.photosHint}</p>
+          <label
+            for="photo-input"
+            class="inline-flex cursor-pointer items-center gap-2 rounded bg-slate-800 px-3 py-2 text-sm text-white"
+          >
+            <ImagePlus class="size-4" />
+            {e.addPhotos}
+          </label>
+          <input
+            id="photo-input"
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+            multiple
+            class="sr-only"
+          />
+
+          <ul id="photo-errors" class="list-disc pl-5 text-sm text-red-700"></ul>
+          <ol id="photos" class="grid gap-3 sm:grid-cols-2"></ol>
+          <ol id="photo-pending" class="grid gap-3 sm:grid-cols-2" aria-hidden="true"></ol>
+          <p data-error-for="images" class="text-sm text-red-700" hidden></p>
+        </fieldset>
+      </section>
+      <section data-step="4" class="step-panel">
+        <div class="step-title" tabindex="-1">
+          <small>Paso 5 de 5</small>
+          <h2>{steps[4][1]}</h2>
+          <p>{steps[4][2]}</p>
+        </div>
+        <div id="review"></div>
+        <fieldset class={fieldset}>
+          <legend class={legend}>{e.status}</legend>
+          <AdminField
+            label={e.status}
+            name="status"
+            type="select"
+            options={APARTMENT_STATUSES.map((s) => ({ value: s, label: es.status[s] }))}
+          />
+        </fieldset>
+
+        <p id="visibility-note" role="status"></p>
+      </section>
+      <p data-error-for="_" class="text-sm text-red-700" hidden></p>
+      <p id="photo-progress" role="status" hidden></p>
+      <div class="wizard-actions">
+        <button type="button" id="previous">
+          <ArrowLeft size={18} /> Atrás
+        </button>
+        <button type="button" id="next" class="primary">
+          <span></span>
+          <ArrowRight size={18} />
+        </button>
+        <button
+          id="save"
+          type="submit"
+          class="inline-flex items-center gap-2 rounded bg-brand-600 px-6 py-2 font-semibold text-white disabled:opacity-60"
+          data-busy-text={e.saving}
+        >
+          <Save class="size-4" />
+          <span data-label>{e.save}</span>
+        </button>
+      </div>
     </div>
   </form>
 
   <template id="attribute-template">
-    <li
-      class="grid gap-2 rounded border border-line-soft p-3 sm:grid-cols-[1fr_1fr_1fr_1fr_auto]"
-      data-testid="attribute-row"
-    >
-      {(['labelEs', 'labelEn', 'valueEs', 'valueEn'] as const).map((key) => (
-        <label class="text-xs">
-          {e[key]}
-          <input
-            name={`customAttributes.${key}`}
-            data-key={key}
-            class="mt-1 w-full rounded border border-line px-2 py-1 text-sm"
-            maxlength={key.startsWith('label') ? 40 : 120}
-          />
-          <span data-error-key={key} class="block text-red-700" hidden></span>
-        </label>
-      ))}
-      <div class="flex items-end gap-1">
+    <li class="space-y-3 rounded-xl border border-line bg-subtle p-4" data-testid="attribute-row">
+      <div class="grid gap-3 sm:grid-cols-2">
+        {(['labelEs', 'valueEs'] as const).map((key) => (
+          <label>
+            {e[key]}
+            <input
+              name={`customAttributes.${key}`}
+              data-key={key}
+              placeholder={key === 'labelEs' ? 'Ej. Sauna' : 'Ej. En la terraza del edificio'}
+              class="mt-1 w-full rounded border border-line px-2 py-1"
+              maxlength={key.startsWith('label') ? 40 : 120}
+            />
+            <span data-error-key={key} class="block text-red-700" hidden></span>
+          </label>
+        ))}
+      </div>
+      <details>
+        <summary>Traducción al inglés (opcional)</summary>
+        <div class="grid gap-3 sm:grid-cols-2">
+          {(['labelEn', 'valueEn'] as const).map((key) => (
+            <label>
+              {e[key]}
+              <input
+                name={`customAttributes.${key}`}
+                data-key={key}
+                class="mt-1 w-full rounded border border-line px-2 py-1"
+                maxlength={key.startsWith('label') ? 40 : 120}
+              />
+              <span data-error-key={key} class="block text-red-700" hidden></span>
+            </label>
+          ))}
+        </div>
+      </details>
+      <div class="flex justify-end gap-2">
         <button type="button" data-action="up" class={smallButton} aria-label={e.moveUp}>
           <ArrowUp class="size-4" />
         </button>
