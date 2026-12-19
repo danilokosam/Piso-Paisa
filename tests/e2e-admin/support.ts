@@ -103,9 +103,13 @@ export async function signIn(page: Page, email = ADMIN_EMAIL): Promise<void> {
   await page.getByRole('button', { name: 'Entrar' }).click();
 }
 
+export function dashboardHeading(page: Page) {
+  return page.getByRole('heading', { level: 1, name: 'Apartamentos', exact: true });
+}
+
 export async function signInAsAdmin(page: Page): Promise<void> {
   await signIn(page);
-  await expect(page.getByRole('heading', { name: 'Apartamentos' })).toBeVisible();
+  await expect(dashboardHeading(page)).toBeVisible();
 }
 
 /** Fails the test on any console error, including CSP violations. */

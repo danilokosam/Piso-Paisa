@@ -4,6 +4,7 @@ import {
   ADMIN_EMAIL,
   cameraPhoto,
   collectConsoleErrors,
+  dashboardHeading,
   ensureUser,
   PASSWORD,
   resetData,
@@ -39,7 +40,7 @@ test.describe('access (BR-80, BR-81)', () => {
   test('a signed-in user who is not an admin cannot enter', async ({ page }) => {
     await signIn(page, VISITOR_EMAIL);
     await expect(page.getByRole('alert')).toHaveText('Este usuario no es administrador.');
-    await expect(page.getByRole('heading', { name: 'Apartamentos' })).toBeHidden();
+    await expect(dashboardHeading(page)).toBeHidden();
   });
 
   test('the editor sends visitors without a session back to the login', async ({ page }) => {
@@ -91,6 +92,7 @@ test.describe('create', () => {
     await page.keyboard.press('Escape');
     await page.reload();
     await expect(page.locator('#dashboard')).toBeVisible();
+    await expect(page.locator('#page-skeleton')).toBeHidden();
     await expect(page.locator('#welcome')).toBeHidden();
     await page.locator('#guide').click();
     await expect(page.locator('.driver-popover')).toBeVisible();
@@ -343,7 +345,7 @@ test.describe('publishing the public site (BR-84, BR-85)', () => {
     await page.getByRole('button', { name: 'Ver todo el formulario' }).click();
     await page.getByLabel('Barrio o vereda').fill('Envigado Centro');
     await page.getByRole('button', { name: 'Guardar' }).click();
-    await expect(page.getByRole('heading', { name: 'Apartamentos' })).toBeVisible();
+    await expect(dashboardHeading(page)).toBeVisible();
     await expect(page.getByTestId('publish-status')).toContainText('Publicando los cambios');
     await expect(page.getByRole('button', { name: 'Publicar ahora' })).toBeHidden();
     expect(rebuild.calls).toBe(1);
